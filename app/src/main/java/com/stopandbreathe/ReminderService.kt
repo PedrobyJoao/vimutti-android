@@ -24,11 +24,14 @@ data class ReminderStatus(
     val connected: Boolean = false,
     val screenState: ScreenState = ScreenState.ON_AND_LOCKED,
     val mapAppActive: Boolean = false,
-    val showing: Boolean = false,
+    val activeLevel: ReminderLevel? = null,
+    val nextLevel: ReminderLevel = ReminderLevel.MINI,
     val remainingSeconds: Long = 0,
     val countdownSeconds: Long = 0,
     val error: String? = null,
-)
+) {
+    val showing: Boolean get() = activeLevel != null
+}
 
 class ReminderService : AccessibilityService() {
     companion object {
@@ -285,7 +288,8 @@ class ReminderService : AccessibilityService() {
             connected = connected,
             screenState = session.screenState,
             mapAppActive = session.mapAppActive,
-            showing = session.showing,
+            activeLevel = session.activeLevel,
+            nextLevel = session.nextLevel,
             remainingSeconds = session.remainingSeconds,
             countdownSeconds = session.countdownSeconds,
             error = error,
@@ -314,8 +318,5 @@ class ReminderService : AccessibilityService() {
         super.onDestroy()
     }
 
-    private fun newSession() = ReminderSession(
-        ReminderConfig.INTERVAL_MILLIS,
-        ReminderConfig.COUNTDOWN_MILLIS,
-    )
+    private fun newSession() = ReminderSession(ReminderConfig.SCHEDULE)
 }

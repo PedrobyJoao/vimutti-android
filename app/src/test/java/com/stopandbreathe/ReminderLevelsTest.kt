@@ -1,0 +1,193 @@
+package com.stopandbreathe
+
+import com.stopandbreathe.ReminderLevel.LONG
+import com.stopandbreathe.ReminderLevel.MINI
+import com.stopandbreathe.ReminderLevel.REST
+import com.stopandbreathe.ScreenState.OFF
+import com.stopandbreathe.ScreenState.ON_AND_LOCKED
+import com.stopandbreathe.ScreenState.ON_AND_UNLOCKED
+import org.junit.Assert.*
+import org.junit.Test
+
+class ReminderLevelsTest {
+    private val schedule = ReminderSchedule(
+        mini = ReminderTiming(60_000, 10_000),
+        long = ReminderTiming(180_000, 30_000),
+        rest = ReminderTiming(720_000, 60_000),
+    )
+    private val session = ReminderSession(schedule)
+
+    @Test fun `defaults provide the three required intervals and durations`() {
+        val defaults = ReminderConfig.SCHEDULE
+        assertEquals(ReminderTiming(600_000, 20_000), defaults.mini)
+        assertEquals(ReminderTiming(1_800_000, 300_000), defaults.long)
+        assertEquals(ReminderTiming(7_200_000, 1_800_000), defaults.rest)
+        val fresh = ReminderSession()
+        assertEquals(600_000L, fresh.intervalRemainingMillis(MINI))
+        assertEquals(1_800_000L, fresh.intervalRemainingMillis(LONG))
+        assertEquals(7_200_000L, fresh.intervalRemainingMillis(REST))
+    }
+
+    @Test fun `unlocked time advances all counters without input events`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(30_000, ON_AND_UNLOCKED)
+        assertRemaining(30_000, 150_000, 690_000)
+        assertEquals(MINI, session.nextLevel)
+        assertNull(session.dueLevel)
+    }
+
+    @Test fun `Mini freezes all counters even while hidden and waiting for dismissal`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(165_000, ON_AND_UNLOCKED)
+        session.show(165_000)
+        assertEquals(MINI, session.activeLevel)
+        session.update(168_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(169_000, ON_AND_LOCKED)
+        session.update(170_000, OFF)
+        session.update(900_000, OFF)
+        assertEquals(0L, session.countdownRemainingMillis)
+        assertRemaining(0, 15_000, 555_000)
+        assertFalse(session.dismiss(900_000))
+
+        session.update(901_000, ON_AND_UNLOCKED, mapAppActive = false)
+        assertEquals(MINI, session.activeLevel)
+        assertRemaining(0, 15_000, 555_000)
+        assertTrue(session.dismiss(901_000))
+        assertRemaining(60_000, 15_000, 555_000)
+        assertEquals(LONG, session.nextLevel)
+        assertEquals(15L, session.remainingSeconds)
+        session.update(916_000, ON_AND_UNLOCKED)
+        assertEquals(LONG, session.dueLevel)
+        assertRemaining(45_000, 0, 540_000)
+    }
+
+    @Test fun `Long takes precedence over Mini and resets only those two counters`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(180_000, ON_AND_UNLOCKED)
+        assertEquals(LONG, session.dueLevel)
+        session.show(180_000)
+        assertEquals(LONG, session.activeLevel)
+        assertEquals(30_000L, session.countdownRemainingMillis)
+        assertFalse(session.dismiss(209_999))
+        assertTrue(session.dismiss(210_000))
+        assertRemaining(60_000, 180_000, 540_000)
+        assertFalse(session.isDue)
+    }
+
+    @Test fun `Rest takes precedence over both smaller levels and resets all counters`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(720_000, ON_AND_UNLOCKED)
+        assertEquals(REST, session.dueLevel)
+        session.show(720_000)
+        assertEquals(REST, session.activeLevel)
+        assertEquals(60_000L, session.countdownRemainingMillis)
+        assertTrue(session.dismiss(780_000))
+        assertRemaining(60_000, 180_000, 720_000)
+        assertEquals(MINI, session.nextLevel)
+        assertNull(session.activeLevel)
+    }
+
+    @Test fun `repeated smaller reminders preserve progress toward Long and Rest`() {
+        session.update(0, ON_AND_UNLOCKED)
+        var now = 0L
+        val expected = listOf(
+            MINI, MINI, LONG, MINI, MINI, LONG,
+            MINI, MINI, LONG, MINI, MINI, REST,
+        )
+        for (level in expected) {
+            now += 60_000
+            session.update(now, ON_AND_UNLOCKED)
+            assertEquals(level, session.dueLevel)
+            session.show(now)
+            now += schedule[level].durationMillis
+            assertTrue(session.dismiss(now))
+        }
+        assertRemaining(60_000, 180_000, 720_000)
+    }
+
+    @Test fun `idle recovery uses each interval and one snapshot across polling and transitions`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(54_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(60_000, ON_AND_LOCKED, mapAppActive = false)
+        session.update(63_000, OFF)
+        session.update(66_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(72_000, ON_AND_UNLOCKED, mapAppActive = false)
+        // 54s used, then 18s idle: 70%, 90%, and 97.5% retained.
+        assertRemaining(22_200, 131_400, 667_350)
+
+        val unpolled = ReminderSession(schedule)
+        unpolled.update(0, ON_AND_UNLOCKED)
+        unpolled.update(54_000, OFF)
+        unpolled.update(72_000, ON_AND_UNLOCKED)
+        for (level in ReminderLevel.entries) {
+            assertEquals(
+                session.intervalRemainingMillis(level),
+                unpolled.intervalRemainingMillis(level),
+            )
+        }
+    }
+
+    @Test fun `full idle recovery of Mini does not erase larger tier usage`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(54_000, ON_AND_LOCKED)
+        session.update(114_000, OFF)
+        assertRemaining(60_000, 144_000, 670_500)
+        session.update(234_000, ON_AND_UNLOCKED, mapAppActive = true)
+        assertRemaining(60_000, 180_000, 679_500)
+        session.update(774_000, ON_AND_UNLOCKED, mapAppActive = false)
+        assertRemaining(60_000, 180_000, 720_000)
+        assertFalse(session.isDue)
+    }
+
+    @Test fun `failed display does not start countdown or prevent a larger level becoming due`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(60_000, ON_AND_UNLOCKED)
+        assertEquals(MINI, session.dueLevel)
+        // No show() until a window is successfully added.
+        session.update(180_000, ON_AND_UNLOCKED)
+        assertNull(session.activeLevel)
+        assertNull(session.countdownRemainingMillis)
+        assertEquals(LONG, session.dueLevel)
+        session.show(180_000)
+        assertEquals(LONG, session.activeLevel)
+        assertEquals(30_000L, session.countdownRemainingMillis)
+    }
+
+    @Test fun `a display failure pause ends when the reminder becomes normally hidden`() {
+        for (hidden in listOf(OFF, ON_AND_LOCKED, ON_AND_UNLOCKED)) {
+            val timer = ReminderSession(schedule)
+            timer.update(0, ON_AND_UNLOCKED)
+            timer.update(60_000, ON_AND_UNLOCKED)
+            timer.show(60_000)
+            timer.update(63_000, ON_AND_UNLOCKED, countdownPaused = true)
+            timer.update(90_000, hidden, mapAppActive = hidden == ON_AND_UNLOCKED)
+            assertEquals(7_000L, timer.countdownRemainingMillis)
+            timer.update(93_000, hidden)
+            assertEquals(4_000L, timer.countdownRemainingMillis)
+            assertEquals(120_000L, timer.intervalRemainingMillis(LONG))
+            timer.update(100_000, ON_AND_UNLOCKED, mapAppActive = false)
+            assertTrue(timer.dismiss(100_000))
+            assertEquals(120_000L, timer.intervalRemainingMillis(LONG))
+        }
+    }
+
+    @Test fun `fresh session has no counters or active reminder from an older session`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(180_000, ON_AND_UNLOCKED)
+        session.show(180_000)
+        val fresh = ReminderSession(schedule)
+        fresh.update(999_000, ON_AND_UNLOCKED)
+        assertEquals(60_000L, fresh.intervalRemainingMillis(MINI))
+        assertEquals(180_000L, fresh.intervalRemainingMillis(LONG))
+        assertEquals(720_000L, fresh.intervalRemainingMillis(REST))
+        assertNull(fresh.activeLevel)
+        assertNull(fresh.countdownRemainingMillis)
+        assertFalse(fresh.isDue)
+    }
+
+    private fun assertRemaining(mini: Long, long: Long, rest: Long) {
+        assertEquals(mini, session.intervalRemainingMillis(MINI))
+        assertEquals(long, session.intervalRemainingMillis(LONG))
+        assertEquals(rest, session.intervalRemainingMillis(REST))
+    }
+}

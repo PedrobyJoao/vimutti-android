@@ -1,19 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="introduction">
-        StopAndBreathe is an open-source app that interrupts
-        mindless phone usage with a short breathing break. After
-        every %1$d minutes of screen usage, a reminder is displayed
-        which you can dismiss after %2$d seconds.\n\n
-
-        We encourage you to actually breathe in and breathe out
-        slowly and with awareness until the dismiss timer is done. (You
-        may also say, mentally or out loud, these beautiful
-        mindful phrases.)
+        StopAndBreathe is an open-source app for mindful breathing reminders.\n\n
+        %1$s\n\n
+        Each level tracks screen time independently, including reading
+        and watching videos. Larger reminders take priority.
+        Dismissing a reminder resets that level and smaller levels.\n\n
+        Time with the screen off, locked, or in supported map apps
+        reduces accumulated screen time. All levels pause during a
+        reminder until you dismiss it. Its countdown continues even
+        when hidden by the lock screen or maps.\n\n
+        Breathe in and out slowly, with awareness, until the countdown
+        ends. Then tap Dismiss when you are ready.
     </string>
+    <string name="reminder_schedule">%1$s: after %2$s of screen time, dismiss after %3$s.</string>
+    <string name="reminder_level_mini">Mini</string>
+    <string name="reminder_level_long">Long</string>
+    <string name="reminder_level_rest">Rest</string>
     <string name="introduction_preview">
         StopAndBreathe is an open-source app that interrupts
-        mindless scrolling with a short breathing break.
+        mindless scrolling with mindful breathing reminders.
     </string>
     <string name="enable_accessibility">Enable accessibility</string>
     <string name="accessibility_title">Accessibility service</string>
@@ -49,16 +55,12 @@
     <string name="early_version_title">Coming features</string>
     <string name="upcoming_features_placeholder">
         \n
-        • <b>Reminder levels</b>\n
-        Different levels of breathing breaks (mini, long
-        and rest). e.g.: after 1 hour of screen time, 5 min
-        of break.\n\n
         • <b>Customize your reminder levels</b>\n
-        Choose usage limits and break lengths for each level.\n\n
+        Choose screen-time intervals and reminder durations for each level.\n\n
         • <b>App language</b>\n
         Choose your preferred language.\n\n
         • <b>Weekly schedules</b>\n
-        Set stricter limits or longer breaks on specific days.\n\n
+        Set stricter limits or longer reminders on specific days.\n\n
         • <b>Reminder recovery</b>\n
         Optionally restore reminder progress after a reboot.\n\n
         • <b>Google Calendar integration</b>\n
@@ -90,28 +92,33 @@
         Access enabled — waiting for Android to connect.
     </string>
     <string name="status_next_reminder">
-        Reminders active · next in %1$s.
+        Reminders active · next: %1$s in %2$s of screen time.
     </string>
-    <string name="status_maps_idle">Resting — map app active.</string>
+    <string name="status_maps_idle">Recovering screen time — map app active. Next: %1$s in %2$s of screen time.</string>
     <string name="status_maps_reminder">
-        Map app active — reminder hidden. %1$s remaining;
+        Map app active — %1$s reminder hidden. %2$s remaining;
         dismiss after leaving maps.
     </string>
     <string name="status_reminder_active">
-        Breathing reminder active — %1$s remaining.
+        %1$s reminder active — %2$s remaining.
     </string>
-    <string name="status_reminder_paused">
-        Reminder paused on the lock screen — %1$s remaining.
+    <string name="status_reminder_locked">
+        %1$s reminder hidden on the lock screen — %2$s remaining.
+        Countdown continues; dismiss after unlocking.
     </string>
     <string name="status_reminder_hidden">
-        Reminder hidden while the screen is off — %1$s remaining.
+        %1$s reminder hidden while the screen is off — %2$s remaining.
+        Countdown continues; dismiss after unlocking.
     </string>
     <string name="status_ready_to_dismiss">
-        Breathing reminder ready to dismiss.
+        %1$s reminder ready to dismiss.
     </string>
     <string name="status_idle">
-        Resting — waiting for the screen to be on and unlocked.
+        Recovering screen time — waiting for the screen to be on and
+        unlocked. Next: %1$s in %2$s of screen time.
     </string>
     <string name="duration_seconds">%1$d sec</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d hr</string>
     <string name="duration_minutes_seconds">%1$d min %2$d sec</string>
 </resources>

@@ -2,14 +2,15 @@
 
 This Android app provides periodic mindful-breathing reminders.
 
-Every `n` minutes, it displays a full-screen popup window containing a mindful message.
-The window cannot be dismissed through its own controls until `s` seconds have
-elapsed and should remain visible over ordinary apps.
+Every `n` minutes, it displays a full-screen popup window containing a
+mindful message. The window cannot be dismissed through its own
+controls until `s` seconds have elapsed and should remain visible over
+ordinary apps.
 
 ## Docs
 
-- Software requirements: `docs/requirements.md`
-- Roadmap: `docs/roadmap.md`
+- Software requirements: `docs/requirements.md` (do not modify it)
+- Roadmap: `docs/roadmap.md` (do not modify it)
 
 ## Main code files
 

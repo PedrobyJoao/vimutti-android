@@ -3,8 +3,11 @@ package com.stopandbreathe
 object ReminderConfig {
     
     // User facing config
-    const val INTERVAL_MINUTES = 15L
-    const val COUNTDOWN_SECONDS = 20L
+    val SCHEDULE = ReminderSchedule(
+        mini = ReminderTiming(10 * 60_000L, 20_000L),
+        long = ReminderTiming(30 * 60_000L, 5 * 60_000L),
+        rest = ReminderTiming(2 * 60 * 60_000L, 30 * 60_000L),
+    )
 
     const val MESSAGE_MIN_TEXT_SP = 16f
     const val MESSAGE_MAX_TEXT_SP = 26f
@@ -23,9 +26,6 @@ object ReminderConfig {
     )
 
     // CONSTANTS for internal implementation
-    const val INTERVAL_MILLIS = INTERVAL_MINUTES * 60_000L
-    const val COUNTDOWN_MILLIS = COUNTDOWN_SECONDS * 1_000L
-
     const val INTERVAL_CHECK_MILLIS = 1_000L
     const val COUNTDOWN_CHECK_MILLIS = 200L
     const val UI_REFRESH_MILLIS = 500L

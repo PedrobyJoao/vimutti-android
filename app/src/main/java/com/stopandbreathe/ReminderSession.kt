@@ -8,24 +8,19 @@ enum class ScreenState {
 
 /** In-memory timing; callers supply monotonic milliseconds. */
 class ReminderSession(
-    private val intervalMillis: Long,
-    private val countdownMillis: Long,
+    private val schedule: ReminderSchedule = ReminderConfig.SCHEDULE,
 ) {
-    init {
-        require(intervalMillis > 0)
-        require(countdownMillis > 0)
-    }
-
     private var updatedAt: Long? = null
     private var idleSince: Long? = null
-    private var idleAccumulatedMillis = 0L
+    private val accumulatedMillis = LongArray(ReminderLevel.entries.size)
+    private var idleAccumulatedMillis = accumulatedMillis.copyOf()
     private var countdownPaused = false
 
     var screenState = ScreenState.ON_AND_LOCKED
         private set
     var mapAppActive = false
         private set
-    var intervalRemainingMillis = intervalMillis
+    var activeLevel: ReminderLevel? = null
         private set
     var countdownRemainingMillis: Long? = null
         private set
@@ -35,13 +30,26 @@ class ReminderSession(
         get() = screenState != ScreenState.ON_AND_UNLOCKED ||
             mapAppActive
     
-    // Ready: active use, interval elapsed, no current reminder.
+    /** Earliest counter, with the largest level winning ties. */
+    val nextLevel: ReminderLevel
+        get() = ReminderLevel.entries.reversed().minBy {
+            intervalRemainingMillis(it)
+        }
+    val intervalRemainingMillis: Long
+        get() = intervalRemainingMillis(nextLevel)
+    val dueLevel: ReminderLevel?
+        get() = if (!idle && !showing && intervalRemainingMillis == 0L) {
+            nextLevel
+        } else null
     val isDue: Boolean
-        get() = !idle && !showing && intervalRemainingMillis == 0L
+        get() = dueLevel != null
     val remainingSeconds: Long
         get() = seconds(intervalRemainingMillis)
     val countdownSeconds: Long
         get() = seconds(countdownRemainingMillis ?: 0L)
+
+    fun intervalRemainingMillis(level: ReminderLevel): Long =
+        schedule[level].intervalMillis - accumulatedMillis[level.ordinal]
 
     /** Account for the old state before screen/app transitions. */
     fun update(
@@ -54,27 +62,32 @@ class ReminderSession(
         require(elapsed >= 0)
         val remaining = countdownRemainingMillis
         if (remaining != null) {
-            if (this.screenState != ScreenState.ON_AND_LOCKED &&
-                !this.countdownPaused
-            ) {
+            // Only a display failure pauses time, never lock/off/maps.
+            if (!this.countdownPaused || idle) {
                 countdownRemainingMillis =
                     (remaining - elapsed).coerceAtLeast(0)
             }
         } else if (!idle) {
-            intervalRemainingMillis = (intervalRemainingMillis -
-                elapsed).coerceAtLeast(0)
+            for (level in ReminderLevel.entries) {
+                val index = level.ordinal
+                accumulatedMillis[index] = (accumulatedMillis[index] +
+                    elapsed).coerceAtMost(schedule[level].intervalMillis)
+            }
         } else {
             idleSince?.let { start ->
                 val idleMillis = now - start
-                // Use the original snapshot, not each polled value.
-                val recovered = if (idleMillis >= intervalMillis) {
-                    idleAccumulatedMillis
-                } else {
-                    (idleAccumulatedMillis.toDouble() *
-                        idleMillis / intervalMillis).toLong()
+                for (level in ReminderLevel.entries) {
+                    val interval = schedule[level].intervalMillis
+                    val original = idleAccumulatedMillis[level.ordinal]
+                    // One snapshot for the entire idle period; each
+                    // tier recovers proportionally to its own interval.
+                    val recovered = if (idleMillis >= interval) {
+                        original
+                    } else {
+                        (original.toDouble() * idleMillis / interval).toLong()
+                    }
+                    accumulatedMillis[level.ordinal] = original - recovered
                 }
-                intervalRemainingMillis = intervalMillis -
-                    idleAccumulatedMillis + recovered
             }
         }
         val nextIdle = screenState != ScreenState.ON_AND_UNLOCKED ||
@@ -83,28 +96,33 @@ class ReminderSession(
             idleSince = null
         } else if (idleSince == null) {
             idleSince = now
-            idleAccumulatedMillis =
-                intervalMillis - intervalRemainingMillis
+            idleAccumulatedMillis = accumulatedMillis.copyOf()
         }
         updatedAt = now
         this.screenState = screenState
         this.mapAppActive = mapAppActive
-        this.countdownPaused = countdownPaused
+        this.countdownPaused = countdownPaused && !nextIdle
     }
 
     /** Call only after the window has been added successfully. */
     fun show(now: Long) {
         update(now, screenState)
         if (showing) return
-        check(isDue)
-        countdownRemainingMillis = countdownMillis
+        val level = checkNotNull(dueLevel)
+        activeLevel = level
+        countdownRemainingMillis = schedule[level].durationMillis
+        idleSince = null
     }
 
     fun dismiss(now: Long): Boolean {
         update(now, screenState)
         if (idle || countdownRemainingMillis != 0L) return false
+        val completed = checkNotNull(activeLevel)
+        for (level in ReminderLevel.entries) {
+            if (level <= completed) accumulatedMillis[level.ordinal] = 0L
+        }
+        activeLevel = null
         countdownRemainingMillis = null
-        intervalRemainingMillis = intervalMillis
         return true
     }
 

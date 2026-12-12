@@ -14,7 +14,7 @@
     </string>
     <string name="accessibility_description">
         A simple, gentle, but strict, mindful reminder that blocks
-        phone usage until the rest countdown finishes. Reminders start
+        phone usage until the reminder countdown finishes. Reminders start
         automatically, including after reboot. Screen-content access is disabled.
         Does not read screen text, routes or locations, or store or transmit app
         history. System controls may remain available.

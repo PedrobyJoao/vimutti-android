@@ -63,7 +63,13 @@ class MapAppTrackerTest {
         }
     }
 
-    private fun newSession() = ReminderSession(60_000, 10_000).apply {
+    private fun newSession() = ReminderSession(
+        ReminderSchedule(
+            mini = ReminderTiming(60_000, 10_000),
+            long = ReminderTiming(180_000, 30_000),
+            rest = ReminderTiming(720_000, 60_000),
+        ),
+    ).apply {
         update(
             0, ON_AND_UNLOCKED, mapAppActive = tracker.mapAppActive,
         )

@@ -64,8 +64,15 @@ class MainActivity : Activity() {
 
         findViewById<TextView>(R.id.introduction).text = getString(
             R.string.introduction,
-            ReminderConfig.INTERVAL_MINUTES,
-            ReminderConfig.COUNTDOWN_SECONDS,
+            ReminderLevel.entries.joinToString("\n") { level ->
+                val timing = ReminderConfig.SCHEDULE[level]
+                getString(
+                    R.string.reminder_schedule,
+                    levelName(level),
+                    duration(timing.intervalMillis / 1_000),
+                    duration(timing.durationMillis / 1_000),
+                )
+            },
         )
         statusText = findViewById(R.id.reminder_status)
         enableButton = findViewById<Button>(R.id.enable_accessibility)
@@ -168,39 +175,54 @@ class MainActivity : Activity() {
             !state.connected ->
                 getString(R.string.status_connecting)
             state.error != null -> state.error
-            state.mapAppActive &&
-                state.screenState == ScreenState.ON_AND_UNLOCKED ->
-                if (state.showing) {
-                    getString(
-                        R.string.status_maps_reminder,
-                        duration(state.countdownSeconds),
-                    )
-                } else getString(R.string.status_maps_idle)
             state.showing -> {
                 val message = when {
+                    state.mapAppActive &&
+                        state.screenState == ScreenState.ON_AND_UNLOCKED ->
+                        R.string.status_maps_reminder
                     state.screenState == ScreenState.ON_AND_LOCKED ->
-                        R.string.status_reminder_paused
+                        R.string.status_reminder_locked
                     state.screenState == ScreenState.OFF ->
                         R.string.status_reminder_hidden
                     state.countdownSeconds > 0 ->
                         R.string.status_reminder_active
                     else -> R.string.status_ready_to_dismiss
                 }
-                getString(message, duration(state.countdownSeconds))
+                getString(
+                    message, levelName(checkNotNull(state.activeLevel)),
+                    duration(state.countdownSeconds),
+                )
             }
-            state.screenState != ScreenState.ON_AND_UNLOCKED ->
-                getString(R.string.status_idle)
-            else -> getString(
-                R.string.status_next_reminder,
-                duration(state.remainingSeconds),
-            )
+            else -> {
+                val message = when {
+                    state.screenState != ScreenState.ON_AND_UNLOCKED ->
+                        R.string.status_idle
+                    state.mapAppActive -> R.string.status_maps_idle
+                    else -> R.string.status_next_reminder
+                }
+                getString(
+                    message, levelName(state.nextLevel),
+                    duration(state.remainingSeconds),
+                )
+            }
         }
     }
 
-    private fun duration(seconds: Long): String = if (seconds < 60) {
-        getString(R.string.duration_seconds, seconds)
-    } else {
-        getString(
+    private fun levelName(level: ReminderLevel): String = getString(
+        when (level) {
+            ReminderLevel.MINI -> R.string.reminder_level_mini
+            ReminderLevel.LONG -> R.string.reminder_level_long
+            ReminderLevel.REST -> R.string.reminder_level_rest
+        },
+    )
+
+    private fun duration(seconds: Long): String = when {
+        seconds < 60 -> getString(R.string.duration_seconds, seconds)
+        seconds % 3_600 == 0L ->
+            getString(R.string.duration_hours, seconds / 3_600)
+        seconds % 60 == 0L ->
+            getString(R.string.duration_minutes, seconds / 60)
+        else -> getString(
             R.string.duration_minutes_seconds,
             seconds / 60, seconds % 60,
         )
