@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager

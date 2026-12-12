@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "StopAndBreathe"
+rootProject.name = "Vimutti"
 include(":app")

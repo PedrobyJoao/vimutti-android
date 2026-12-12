@@ -1,4 +1,4 @@
-# StopAndBreathe: enforcement options
+# Vimutti: enforcement options
 
 Screen pinning is excluded because each new session requires system
 confirmation. None of the options below requires root; untested

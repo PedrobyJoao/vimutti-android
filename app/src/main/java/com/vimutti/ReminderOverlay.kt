@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 import android.annotation.SuppressLint
 import android.content.Context

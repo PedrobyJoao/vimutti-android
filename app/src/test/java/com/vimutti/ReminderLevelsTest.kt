@@ -1,11 +1,11 @@
-package com.stopandbreathe
+package com.vimutti
 
-import com.stopandbreathe.ReminderLevel.LONG
-import com.stopandbreathe.ReminderLevel.MINI
-import com.stopandbreathe.ReminderLevel.REST
-import com.stopandbreathe.ScreenState.OFF
-import com.stopandbreathe.ScreenState.ON_AND_LOCKED
-import com.stopandbreathe.ScreenState.ON_AND_UNLOCKED
+import com.vimutti.ReminderLevel.LONG
+import com.vimutti.ReminderLevel.MINI
+import com.vimutti.ReminderLevel.REST
+import com.vimutti.ScreenState.OFF
+import com.vimutti.ScreenState.ON_AND_LOCKED
+import com.vimutti.ScreenState.ON_AND_UNLOCKED
 import org.junit.Assert.*
 import org.junit.Test
 

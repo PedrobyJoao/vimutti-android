@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.StopAndBreathe"
-        parent="Theme.StopAndBreathe.Base">
+    <style name="Theme.Vimutti"
+        parent="Theme.Vimutti.Base">
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:navigationBarColor">
             @color/reminder_background_bottom

@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 /** Last-known map estimate, not authoritative window focus. */
 internal class MapAppTracker(

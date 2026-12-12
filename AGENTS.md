@@ -1,4 +1,4 @@
-# StopAndBreathe
+# Vimutti
 
 This Android app provides periodic mindful-breathing reminders.
 
@@ -14,7 +14,7 @@ ordinary apps.
 
 ## Main code files
 
-Under `app/src/main/java/com/stopandbreathe/`:
+Under `app/src/main/java/com/vimutti/`:
 
 - `MainActivity.kt`: accessibility setup and reminder status.
 - `ReminderService.kt`: automatic accessibility service and overlays.

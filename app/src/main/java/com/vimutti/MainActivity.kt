@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
@@ -22,7 +22,7 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private val repository =
-        "https://github.com/PedrobyJoao/StopAndBreath"
+        "https://github.com/PedrobyJoao/vimutti-android"
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var statusText: TextView
     private lateinit var enableButton: Button

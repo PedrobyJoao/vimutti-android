@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "com.stopandbreathe"
+    namespace = "com.vimutti"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.stopandbreathe"
+        applicationId = "com.vimutti"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

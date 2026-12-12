@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="introduction">
-        StopAndBreathe is an open-source app for mindful breathing reminders.\n\n
+        Vimutti is an open-source app for mindful breathing reminders.\n\n
         %1$s\n\n
         Each level tracks screen time independently, including reading
         and watching videos. Larger reminders take priority.
@@ -18,7 +18,7 @@
     <string name="reminder_level_long">Long</string>
     <string name="reminder_level_rest">Rest</string>
     <string name="introduction_preview">
-        StopAndBreathe is an open-source app that interrupts
+        Vimutti is an open-source app that interrupts
         mindless scrolling with mindful breathing reminders.
     </string>
     <string name="enable_accessibility">Enable accessibility</string>
@@ -71,7 +71,7 @@
     <string name="setup_title">Enable accessibility</string>
     <string name="setup_steps">
         1. Tap “Open settings” below.\n\n
-        2. Find StopAndBreathe, usually under “Installed apps” or
+        2. Find Vimutti, usually under “Installed apps” or
         “Downloaded apps”.\n\n
         3. Turn on the service and review Android’s confirmation.
         This allows reminders to block ordinary touches until their

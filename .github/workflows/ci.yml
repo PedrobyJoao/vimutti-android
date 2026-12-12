@@ -164,7 +164,7 @@ jobs:
             echo '::error::Tag no longer matches the built commit'
             exit 1
           }
-          apk="stop-and-breathe-$TAG.apk"
+          apk="vimutti-$TAG.apk"
           test -s release-apk/app-release.apk
           mv release-apk/app-release.apk "$apk"
           notes='Production-signed APK for direct installation.'

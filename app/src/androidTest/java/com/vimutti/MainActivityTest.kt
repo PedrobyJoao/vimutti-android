@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 import android.content.Intent
 import android.widget.TextView

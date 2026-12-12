@@ -1,6 +1,6 @@
-package com.stopandbreathe
+package com.vimutti
 
-import com.stopandbreathe.ScreenState.ON_AND_UNLOCKED
+import com.vimutti.ScreenState.ON_AND_UNLOCKED
 import org.junit.Assert.*
 import org.junit.Test
 

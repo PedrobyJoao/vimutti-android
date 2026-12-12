@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 import android.content.res.Configuration
 import android.graphics.Rect
@@ -101,7 +101,7 @@ class ReminderOverlayTest {
         config.fontScale = fontScale
         val context = ContextThemeWrapper(
             target.createConfigurationContext(config),
-            R.style.Theme_StopAndBreathe,
+            R.style.Theme_Vimutti,
         )
         return ReminderOverlay(context, message)
     }

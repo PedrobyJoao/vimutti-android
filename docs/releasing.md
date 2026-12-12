@@ -17,4 +17,4 @@ git push origin v0.1
 ```
 
 CI checks that the tag matches the version and references a commit
-on `main`. The release asset is `stop-and-breathe-vX.Y.Z.apk`.
+on `main`. The release asset is `vimutti-vX.Y.Z.apk`.

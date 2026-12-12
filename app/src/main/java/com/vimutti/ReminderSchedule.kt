@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 /** Order defines reminder precedence and which counters dismissal resets. */
 enum class ReminderLevel { MINI, LONG, REST }

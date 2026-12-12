@@ -6,4 +6,4 @@
     android:canRetrieveWindowContent="false"
     android:description="@string/accessibility_description"
     android:isAccessibilityTool="false"
-    android:settingsActivity="com.stopandbreathe.MainActivity" />
+    android:settingsActivity="com.vimutti.MainActivity" />

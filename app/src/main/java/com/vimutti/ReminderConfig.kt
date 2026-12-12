@@ -1,4 +1,4 @@
-package com.stopandbreathe
+package com.vimutti
 
 object ReminderConfig {
     
