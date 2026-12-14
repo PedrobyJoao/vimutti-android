@@ -17,8 +17,8 @@ We already have some app blockers which may come handy but sometimes
 just not flexible enough to our crazy routines. What if we could have
 just a reminder? That block us for a few seconds, not for hours.
 
-Vimutti comes as a simple, gentle, but strict, reminder to
-breathe and be aware of the present moment.
+Vimutti comes as a simple, gentle, but strict, reminder to breathe and
+be aware of the present moment.
 
 It breaks the spell of an infinite reward system that our smartphones
 provide. It gives some rest to our precious brains.
@@ -115,44 +115,9 @@ user data.
 
 It will come in the next version: v0.2
 
-## Run locally
+## Contribute
 
-Requires Android 8.0+ (API 26) on a device or emulator.
-
-### Standard setup
-
-Install JDK 21 and the Android SDK (via Android Studio):
-
-- Android SDK Platform 36
-- Build Tools 36.0.0
-- Platform Tools
-
-Set `ANDROID_HOME` to your Android SDK directory.
-
-### Nix setup
-
-With Nix flakes enabled, enter the development shell:
-
-```sh
-nix develop
-```
-
-This provides Java, Android Studio, and the Android SDK.
-
-### Build, run, and test
-
-Run these from the project root, using either setup above:
-
-```sh
-# Build the debug APK
-./gradlew assembleDebug
-
-# Install on a running emulator or USB-debugging device
-./gradlew installDebug
-
-# Run unit tests
-./gradlew testDebugUnitTest
-```
+Refer to [contributing docs](CONTRIBUTING.md)
 
 ### Features:
 
