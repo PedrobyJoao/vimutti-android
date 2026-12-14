@@ -59,61 +59,35 @@ level's interval clears its accumulated time.
 
 Some apps are considered as idle such as maps, banks...
 
-### Permissons
+### Security and data privacy
 
-I tried to use as few permissions as possible. Although, to get to the
-level of strictness that I wanted, the app needed to be used as an
-accessibility service.
+Vimutti is **NOT** an accessibility service!
 
-Android doesn't have a very narrowed set of permissions for
-accessibility services, so even though we're only displaying the
-reminder screen and detecting window changes (for idle apps), Android
-will ask users to provide super broad permissions which btw one of
-them is literally set to `false` in the app configuration itself.
+- Vimutti can NOT read your screen content!!!
+- Vimutti does NOT transmit or share your data
+- Vimutti does NOT need internet access
+- Vimutti does NOT save your app-usage history.
+- Vimutti does NOT read other apps’ notifications.
+- Vimutti does NOT access your location, contacts, camera or
+  microphone.
 
-The permissions set by the app as an accessibility service are:
+Most of the screen-usage control apps work as accessibility services
+whereas user has to grant access to screen content which is obviously
+very sensible data.
 
-```
-android:canRetrieveWindowContent="false"
-android:accessibilityEventTypes="typeWindowStateChanged"
-android:accessibilityFeedbackType="feedbackGeneric"
-```
+> When these apps are open source, it's _almost_ fine. But it's just
+> insane to grant accessibility permissions to proprietary apps.
 
-> See app configured permissions here:
-> `./app/src/main/res/xml/reminder_accessibility_service.xml`
+As a normal application, Vimutti uses the following **permissions**:
 
-For the end user, Android will ask you to give the following
-permissions to the app:
+1. **Display over other apps**: just the ability to show the reminder
+   overlay.
+2. **Usage Access**: needed to not show and count as idle times the
+   usage of certain apps such as maps, banks... (you don't want
+   reminders when you're using maps haha)
+3. **Notifications (optional)**
 
-1. View and control screen: it can read screen content and display
-   content over other apps
-2. View and perform actions: it can track your interactions with an
-   app or a hardware sensor, and interact with apps on your behalf
-
-While literally in the app config, we set
-`android:canRetrieveWindowContent="false"`.
-
-**So no, the app isn't configured to read your screen content!!!**
-
-The app only needs ability to:
-
-- Display over other apps for the reminder
-- Track window changes for apps considered as idle time
-
-You can read [How: overlay accessibility](./docs/how.md) and
-[Other possible Hows](./docs/possible_hows.md) to see more.
-
-## Security and data privacy
-
-Besides the narrow permissions configured in the app as explained
-above, being open source is already something towards supporting
-privacy and security.
-
-But open sourcing is not enough, so we plan to have in the CI/CD some
-sec scanners to identify vulnerabilities, and possibly, bad usage of
-user data.
-
-It will come in the next version: v0.2
+TODO: security scam in the pipeline
 
 ## Contribute
 
