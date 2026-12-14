@@ -30,12 +30,12 @@
 
             <TextView
                 style="@style/Breathe.Heading"
-                android:text="@string/accessibility_title" />
+                android:text="@string/access_title" />
 
             <TextView
                 style="@style/Breathe.Body"
                 android:layout_marginTop="12dp"
-                android:text="@string/accessibility_summary" />
+                android:text="@string/access_summary" />
 
             <LinearLayout style="@style/Breathe.ListRow">
 
@@ -45,7 +45,7 @@
 
                 <TextView
                     style="@style/Breathe.ListText"
-                    android:text="@string/accessibility_reminder" />
+                    android:text="@string/overlay_access_summary" />
             </LinearLayout>
 
             <LinearLayout style="@style/Breathe.ListRow">
@@ -56,13 +56,13 @@
 
                 <TextView
                     style="@style/Breathe.ListText"
-                    android:text="@string/accessibility_detection" />
+                    android:text="@string/usage_access_summary" />
             </LinearLayout>
 
             <TextView
                 style="@style/Breathe.Body"
                 android:layout_marginTop="16dp"
-                android:text="@string/accessibility_content_notice"
+                android:text="@string/screen_content_notice"
                 android:textStyle="bold" />
 
             <TextView
@@ -84,17 +84,27 @@
                 android:textColor="@color/text_primary" />
 
             <Button
-                android:id="@+id/enable_accessibility"
+                android:id="@+id/enable_reminders"
                 style="@style/Breathe.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/accent"
                 android:minHeight="48dp"
-                android:text="@string/enable_accessibility"
+                android:text="@string/start_reminders"
                 android:textAllCaps="false"
                 android:textColor="@android:color/white"
                 android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/stop_reminders"
+                style="@style/Breathe.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:text="@string/stop_reminders"
+                android:textAllCaps="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -111,9 +121,9 @@
                 android:text="@string/automatic_reminders" />
 
             <TextView
-                android:id="@+id/manage_accessibility"
+                android:id="@+id/manage_access"
                 style="@style/Breathe.Link"
-                android:text="@string/manage_accessibility" />
+                android:text="@string/manage_access" />
         </LinearLayout>
 
         <LinearLayout

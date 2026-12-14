@@ -1,11 +1,11 @@
 package com.vimutti
 
-import android.accessibilityservice.AccessibilityServiceInfo
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,7 +14,6 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.WindowInsets
-import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.ScrollView
 import android.widget.TextView
@@ -26,6 +25,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var statusText: TextView
     private lateinit var enableButton: Button
+    private lateinit var stopButton: Button
 
     private val refresh = object : Runnable {
         override fun run() {
@@ -75,13 +75,17 @@ class MainActivity : Activity() {
             },
         )
         statusText = findViewById(R.id.reminder_status)
-        enableButton = findViewById<Button>(R.id.enable_accessibility)
-            .apply { setOnClickListener { showSetup() } }
-        findViewById<View>(R.id.manage_accessibility)
-            .setOnClickListener {
-                if (accessibilityEnabled()) openSettings()
-                else showSetup()
+        enableButton = findViewById<Button>(R.id.enable_reminders)
+            .apply { setOnClickListener { setupOrStart() } }
+        stopButton = findViewById<Button>(R.id.stop_reminders).apply {
+            setOnClickListener {
+                ReminderService.setEnabled(this@MainActivity, false)
+                stopService(Intent(this@MainActivity, ReminderService::class.java))
+                updateStatus()
             }
+        }
+        findViewById<View>(R.id.manage_access)
+            .setOnClickListener { showSetup() }
         findViewById<View>(R.id.security_details)
             .setOnClickListener { showSecurity() }
         link(findViewById(R.id.footer_source_link), repository)
@@ -99,10 +103,33 @@ class MainActivity : Activity() {
             .setTitle(R.string.setup_title)
             .setMessage(R.string.setup_steps)
             .setNegativeButton(R.string.not_now, null)
-            .setPositiveButton(R.string.open_settings) { _, _ ->
-                openSettings()
+            .setPositiveButton(R.string.overlay_settings) { _, _ ->
+                openOverlaySettings()
             }
+            .setNeutralButton(R.string.usage_settings) { _, _ -> openUsageSettings() }
             .show()
+    }
+
+    private fun setupOrStart() {
+        val access = ReminderAccess.read(this)
+        when {
+            !access.overlay -> openOverlaySettings()
+            !access.usage -> openUsageSettings()
+            else -> {
+                ReminderService.setEnabled(this, true)
+                ReminderService.start(this)
+                // Notification visibility is optional, never a prerequisite
+                // for starting the foreground service.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                    !getPreferences(MODE_PRIVATE).getBoolean("notifications_asked", false)
+                ) {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_asked", true).apply()
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                }
+                updateStatus()
+            }
+        }
     }
 
     private fun showSecurity() {
@@ -114,13 +141,17 @@ class MainActivity : Activity() {
         link(dialog.findViewById(R.id.source_link), repository)
         link(
             dialog.findViewById(R.id.configuration_link),
-            "$repository/blob/main/app/src/main/res/xml/" +
-                "reminder_accessibility_service.xml#L6",
+            "$repository/blob/main/app/src/main/AndroidManifest.xml",
         )
     }
 
-    private fun openSettings() = openIntent(
-        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+    private fun openOverlaySettings() = openIntent(
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+        R.string.settings_unavailable,
+    )
+
+    private fun openUsageSettings() = openIntent(
+        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
         R.string.settings_unavailable,
     )
 
@@ -143,6 +174,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (ReminderService.enabled(this) && ReminderAccess.read(this).ready &&
+            !ReminderService.status.connected
+        ) ReminderService.start(this)
         handler.removeCallbacks(refresh)
         refresh.run()
     }
@@ -152,29 +186,23 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    private fun accessibilityEnabled(): Boolean {
-        val manager = getSystemService(
-            AccessibilityManager::class.java,
-        )
-        val target = ComponentName(this, ReminderService::class.java)
-        return manager.getEnabledAccessibilityServiceList(
-            AccessibilityServiceInfo.FEEDBACK_ALL_MASK,
-        ).any { service ->
-            val info = service.resolveInfo.serviceInfo
-            ComponentName(info.packageName, info.name) == target
-        }
-    }
-
     private fun updateStatus() {
-        val enabled = accessibilityEnabled()
-        enableButton.visibility = if (enabled) View.GONE
-        else View.VISIBLE
+        val access = ReminderAccess.read(this)
         val state = ReminderService.status
+        val enabled = ReminderService.enabled(this)
+        enableButton.visibility = if (access.ready && enabled && state.connected) View.GONE else View.VISIBLE
+        enableButton.setText(when {
+            !access.overlay -> R.string.grant_overlay
+            !access.usage -> R.string.grant_usage
+            else -> R.string.start_reminders
+        })
+        stopButton.visibility = if (enabled) View.VISIBLE else View.GONE
         statusText.text = when {
-            !enabled -> getString(R.string.status_access_needed)
-            !state.connected ->
-                getString(R.string.status_connecting)
+            !access.overlay -> getString(R.string.status_overlay_needed)
+            !access.usage -> getString(R.string.status_usage_needed)
+            !enabled -> getString(R.string.status_stopped)
             state.error != null -> state.error
+            !state.connected -> getString(R.string.status_not_running)
             state.showing -> {
                 val message = when {
                     state.mapAppActive &&

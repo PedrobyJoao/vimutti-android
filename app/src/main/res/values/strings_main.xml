@@ -6,7 +6,7 @@
         Each level tracks screen time independently, including reading
         and watching videos. Larger reminders take priority.
         Dismissing a reminder resets that level and smaller levels.\n\n
-        Time with the screen off, locked, or in supported map apps
+        Time with the screen off, locked, or with a supported map app in the foreground
         reduces accumulated screen time. All levels pause during a
         reminder until you dismiss it. Its countdown continues even
         when hidden by the lock screen or maps.\n\n
@@ -21,36 +21,40 @@
         Vimutti is an open-source app that interrupts
         mindless scrolling with mindful breathing reminders.
     </string>
-    <string name="enable_accessibility">Enable accessibility</string>
-    <string name="accessibility_title">Accessibility service</string>
-    <string name="accessibility_summary">
-        Android doesn\'t have much narrow permissions for accessbility
-        services, so it asks for more permissions than the app is
-        actually configured to use.
-        This app is configured to:
+    <string name="start_reminders">Start reminders</string>
+    <string name="stop_reminders">Stop reminders</string>
+    <string name="grant_overlay">Allow display over other apps</string>
+    <string name="grant_usage">Allow Usage Access</string>
+    <string name="access_title">Two required special accesses</string>
+    <string name="access_summary">
+        Grant both accesses below, then tap Start reminders:
     </string>
     <string name="list_item_one" translatable="false">1.</string>
     <string name="list_item_two" translatable="false">2.</string>
-    <string name="accessibility_reminder">
-        Display blocking reminders over ordinary apps.
+    <string name="overlay_access_summary">
+        Display over other apps: show breathing reminders over ordinary apps.
     </string>
-    <string name="accessibility_detection">
-        Receive window-change metadata to recognize apps being
-        used that should be excluded from accumulated screen time.
+    <string name="usage_access_summary">
+        Usage Access: check which app is in the foreground every 5 seconds
+        while the screen is on and unlocked. Browsing supported maps counts
+        as idle; background navigation does not.
     </string>
-    <string name="accessibility_content_notice">
-        Screen-content retrieval is disabled!
+    <string name="screen_content_notice">
+        No screen-content reading, screen capture, or notification access.
     </string>
     <string name="automatic_reminders_title">
         Automatic reminders
     </string>
     <string name="automatic_reminders">
-        Reminders start automatically once access is enabled,
-        including after reboot and unlock. To stop them, turn off
-        the service in Android accessibility settings.
+        After you tap Start reminders, a foreground service keeps them running
+        and attempts to restart after reboot. Android or your device may stop
+        it; open Vimutti to resume. Timing resets if the service is recreated.
+        Tap Stop reminders here to stop automatic operation. Notification
+        permission only controls whether its ongoing status appears in the
+        notification drawer; reminders work without it.
     </string>
-    <string name="manage_accessibility">
-        Manage accessibility access
+    <string name="manage_access">
+        Manage special access
     </string>
     <string name="early_version_title">Coming features</string>
     <string name="upcoming_features_placeholder">
@@ -68,29 +72,33 @@
     <string name="app_version">Version %1$s</string>
     <string name="footer_source">Source</string>
     <string name="report_problem">Report a problem ↗</string>
-    <string name="setup_title">Enable accessibility</string>
+    <string name="setup_title">Set up reminders</string>
     <string name="setup_steps">
-        1. Tap “Open settings” below.\n\n
-        2. Find Vimutti, usually under “Installed apps” or
-        “Downloaded apps”.\n\n
-        3. Turn on the service and review Android’s confirmation.
-        This allows reminders to block ordinary touches until their
-        countdown ends.\n\n
-        4. Return here to check that reminders are active.\n\n
-        Settings names vary by device. You can turn off the same
-        service at any time to stop reminders.
+        1. Allow Vimutti to display over other apps.\n\n
+        2. Enable Usage Access for Vimutti so foreground map use counts
+        as idle time. No app history is saved or sent.\n\n
+        3. Return here and tap Start reminders. Both accesses are required.\n\n
+        Settings names vary by device. You can revoke either access in
+        Android Settings at any time; reminders will stop.
     </string>
     <string name="not_now">Not now</string>
-    <string name="open_settings">Open settings</string>
+    <string name="overlay_settings">Overlay settings</string>
+    <string name="usage_settings">Usage settings</string>
     <string name="settings_unavailable">
-        Accessibility settings are unavailable on this device.
+        These settings are unavailable on this device. Find Vimutti under Special app access in Android Settings.
     </string>
     <string name="status_access_needed">
-        Enable accessibility to start reminders.
+        Display over other apps and Usage Access are both required. Grant them and tap Start reminders.
     </string>
-    <string name="status_connecting">
-        Access enabled — waiting for Android to connect.
-    </string>
+    <string name="status_overlay_needed">Allow display over other apps before starting reminders.</string>
+    <string name="status_usage_needed">Allow Usage Access before starting reminders.</string>
+    <string name="status_stopped">Reminders stopped. Both accesses are ready.</string>
+    <string name="status_not_running">Reminders are not running. Tap Start reminders to resume.</string>
+    <string name="service_start_failed">Android could not start reminders. Return to Vimutti and tap Start reminders to retry.</string>
+    <string name="usage_check_failed">Could not check the foreground app. Reminders stopped. Check Usage Access, then tap Start reminders to retry.</string>
+    <string name="overlay_failed">Could not display the reminder. Check display over other apps access. Retrying shortly.</string>
+    <string name="notification_channel">Breathing reminders</string>
+    <string name="notification_running">Reminders running · tap to view status or stop</string>
     <string name="status_next_reminder">
         Reminders active · next: %1$s in %2$s of screen time.
     </string>

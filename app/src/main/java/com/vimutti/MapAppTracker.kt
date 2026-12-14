@@ -1,33 +1,40 @@
 package com.vimutti
 
-/** Last-known map estimate, not authoritative window focus. */
-internal class MapAppTracker(
-    private val mapPackages: Set<String>,
-    private val ownActivityClass: String,
-) {
-    // Default to normal startup scheduling, not a map exemption.
-    var mapAppActive = false
-        private set
+/** Activity lifecycle metadata only; no screen content or retained history. */
+internal class MapAppTracker(private val mapPackages: Set<String>) {
+    enum class Event { RESUMED, PAUSED, STOPPED }
 
-    /** Use metadata only; retain no event history. */
-    fun onWindowChanged(
-        app: String?,
-        className: String?,
-        ownPackage: String,
-        isKeyboardPackage: Boolean,
-    ): Boolean {
-        if (app.isNullOrBlank()) return false
-        // Ignore delayed overlay events, even after window removal.
-        // Our real activity still counts as returning to this app.
-        if (app == ownPackage && className != ownActivityClass) {
-            return false
+    private data class Activity(val app: String, val name: String?)
+    private var foreground: Activity? = null
+    private var paused = false
+    private var systemUiActive = false
+
+    val mapAppActive: Boolean
+        get() = foreground?.app in mapPackages && (!paused || systemUiActive)
+
+    fun onEvent(event: Event, app: String?, name: String?) {
+        if (app.isNullOrBlank()) return
+        // Usage events describe activities, not overlay/IME windows. A real
+        // keyboard settings activity or our own activity is a normal switch.
+        if (app == "com.android.systemui") {
+            systemUiActive = event == Event.RESUMED
+            return
         }
-        // Preserve map idle time while typing. This package-level
-        // heuristic also ignores keyboard settings activities.
-        if (isKeyboardPackage) return false
-        // System UI panels (e.g. volume) are not app switches.
-        if (app == "com.android.systemui") return false
-        mapAppActive = app in mapPackages
-        return true
+        val activity = Activity(app, name)
+        when (event) {
+            Event.RESUMED -> {
+                foreground = activity
+                paused = false
+                systemUiActive = false
+            }
+            Event.PAUSED -> if (foreground == activity) paused = true
+            Event.STOPPED -> if (foreground == activity) foreground = null
+        }
+    }
+
+    fun reset() {
+        foreground = null
+        paused = false
+        systemUiActive = false
     }
 }

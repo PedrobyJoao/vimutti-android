@@ -134,16 +134,15 @@ class ReminderSession(
     */
     fun nextUpdateDelayMillis(): Long? = when (screenState) {
         ScreenState.OFF -> null
-        ScreenState.ON_AND_LOCKED -> ReminderConfig.INTERVAL_CHECK_MILLIS
+        ScreenState.ON_AND_LOCKED -> ReminderConfig.LOCK_CHECK_MILLIS
         ScreenState.ON_AND_UNLOCKED -> if (mapAppActive) {
-            ReminderConfig.INTERVAL_CHECK_MILLIS
-        } else if (showing) {
+            ReminderConfig.APP_USAGE_POLL_MILLIS
+        } else if (showing && countdownSeconds > 0) {
             ReminderConfig.COUNTDOWN_CHECK_MILLIS
+        } else if (showing) {
+            ReminderConfig.APP_USAGE_POLL_MILLIS
         } else {
-            minOf(
-                ReminderConfig.INTERVAL_CHECK_MILLIS,
-                intervalRemainingMillis.coerceAtLeast(1),
-            )
+            intervalRemainingMillis.coerceAtLeast(1)
         }
     }
 

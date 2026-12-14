@@ -16,13 +16,13 @@
         <TextView
             style="@style/Breathe.Heading"
             android:layout_marginTop="20dp"
-            android:text="@string/security_accessibility_title"
+            android:text="@string/security_access_title"
             android:textSize="16sp" />
 
         <TextView
             style="@style/Breathe.Body"
             android:layout_marginTop="8dp"
-            android:text="@string/security_accessibility_summary" />
+            android:text="@string/security_access_summary" />
 
         <View style="@style/Breathe.Divider" />
 
@@ -36,17 +36,8 @@
             <TextView
                 style="@style/Breathe.Body"
                 android:layout_marginTop="12dp"
-                android:text="@string/window_content_title"
+                android:text="@string/screen_content_title"
                 android:textStyle="bold" />
-
-            <TextView
-                style="@style/Breathe.Body"
-                android:layout_marginTop="8dp"
-                android:breakStrategy="simple"
-                android:fontFamily="monospace"
-                android:hyphenationFrequency="none"
-                android:text="@string/window_content_configuration"
-                android:textSize="14sp" />
 
             <TextView
                 style="@style/Breathe.Body"
@@ -56,22 +47,13 @@
             <TextView
                 style="@style/Breathe.Body"
                 android:layout_marginTop="16dp"
-                android:text="@string/window_events_title"
+                android:text="@string/usage_events_title"
                 android:textStyle="bold" />
 
             <TextView
                 style="@style/Breathe.Body"
                 android:layout_marginTop="8dp"
-                android:breakStrategy="simple"
-                android:fontFamily="monospace"
-                android:hyphenationFrequency="none"
-                android:text="@string/window_events_configuration"
-                android:textSize="14sp" />
-
-            <TextView
-                style="@style/Breathe.Body"
-                android:layout_marginTop="8dp"
-                android:text="@string/window_events_summary" />
+                android:text="@string/usage_events_summary" />
 
             <TextView
                 android:id="@+id/configuration_link"

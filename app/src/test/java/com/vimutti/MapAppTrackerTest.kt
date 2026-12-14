@@ -1,77 +1,66 @@
 package com.vimutti
 
-import com.vimutti.ScreenState.ON_AND_UNLOCKED
+import com.vimutti.MapAppTracker.Event.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class MapAppTrackerTest {
-    private val tracker = MapAppTracker(
-        mapPackages = setOf("test.maps"),
-        ownActivityClass = "test.reminders.MainActivity",
-    )
+    private val tracker = MapAppTracker(setOf("test.maps"))
 
-    private fun window(
-        app: String? = "test.maps",
-        className: String? = null,
-        isKeyboardPackage: Boolean = false,
-    ) = tracker.onWindowChanged(
-        app, className, "test.reminders", isKeyboardPackage,
-    )
-
-    @Test fun `fresh tracker does not exempt use`() {
+    @Test fun `foreground map browsing is idle without navigation events`() {
         assertFalse(tracker.mapAppActive)
-        val session = newSession()
-        session.update(60_000, ON_AND_UNLOCKED)
-        assertTrue(session.isDue)
-    }
-
-    @Test fun `accepted app switches update map estimate`() {
-        assertTrue(window())
+        tracker.onEvent(RESUMED, "test.maps", "Map")
         assertTrue(tracker.mapAppActive)
-        assertTrue(window("test.other"))
+        tracker.onEvent(RESUMED, "test.maps.other", "Other")
         assertFalse(tracker.mapAppActive)
-        // IDs must match exactly, not by prefix.
-        assertTrue(window("test.maps.other"))
+    }
+
+    @Test fun `background map pause cannot replace a different foreground app`() {
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.onEvent(RESUMED, "test.browser", "Browser")
+        tracker.onEvent(PAUSED, "test.maps", "Map")
         assertFalse(tracker.mapAppActive)
-        assertTrue(window())
+    }
+
+    @Test fun `paused foreground map no longer exempts background navigation`() {
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.onEvent(PAUSED, "test.maps", "Map")
+        assertFalse(tracker.mapAppActive)
+    }
+
+    @Test fun `activity transitions and delayed pauses do not clear the new map activity`() {
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.onEvent(RESUMED, "test.maps", "Search")
+        tracker.onEvent(PAUSED, "test.maps", "Map")
+        tracker.onEvent(STOPPED, "test.maps", "Map")
         assertTrue(tracker.mapAppActive)
-    }
-
-    @Test fun `overlay preserves maps but own activity exits`() {
-        window()
-        assertFalse(window("test.reminders", "Overlay"))
-        assertFalse(window("test.reminders"))
-        assertTrue(tracker.mapAppActive)
-        assertTrue(window(
-            "test.reminders", "test.reminders.MainActivity",
-        ))
+        tracker.onEvent(PAUSED, "test.maps", "Search")
         assertFalse(tracker.mapAppActive)
     }
 
-    @Test fun `ignored events preserve map estimate`() {
-        for (mapActive in listOf(false, true)) {
-            window(if (mapActive) "test.maps" else "test.other")
-            assertFalse(window(null))
-            assertFalse(window(""))
-            assertFalse(window(" "))
-            assertFalse(window("test.reminders", "Overlay"))
-            assertFalse(window("com.android.systemui"))
-            assertFalse(window(
-                "test.keyboard", isKeyboardPackage = true,
-            ))
-            assertEquals(mapActive, tracker.mapAppActive)
-        }
+    @Test fun `system UI preserves underlying map until it stops or another app resumes`() {
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.onEvent(PAUSED, "test.maps", "Map")
+        tracker.onEvent(RESUMED, "com.android.systemui", "Panel")
+        assertTrue(tracker.mapAppActive)
+        tracker.onEvent(STOPPED, "test.maps", "Map")
+        assertFalse(tracker.mapAppActive)
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.onEvent(RESUMED, "com.android.systemui", "Panel")
+        tracker.onEvent(RESUMED, "com.vimutti", "MainActivity")
+        assertFalse(tracker.mapAppActive)
     }
 
-    private fun newSession() = ReminderSession(
-        ReminderSchedule(
-            mini = ReminderTiming(60_000, 10_000),
-            long = ReminderTiming(180_000, 30_000),
-            rest = ReminderTiming(720_000, 60_000),
-        ),
-    ).apply {
-        update(
-            0, ON_AND_UNLOCKED, mapAppActive = tracker.mapAppActive,
-        )
+    @Test fun `keyboard settings are a real activity switch unlike keyboard windows`() {
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.onEvent(RESUMED, "test.keyboard", "Settings")
+        assertFalse(tracker.mapAppActive)
+    }
+
+    @Test fun `reset and recreation cannot inherit a stale map exemption`() {
+        tracker.onEvent(RESUMED, "test.maps", "Map")
+        tracker.reset()
+        assertFalse(tracker.mapAppActive)
+        assertFalse(MapAppTracker(setOf("test.maps")).mapAppActive)
     }
 }

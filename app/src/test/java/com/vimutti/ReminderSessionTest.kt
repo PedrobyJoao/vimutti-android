@@ -154,7 +154,7 @@ class ReminderSessionTest {
         assertFalse(session.showing)
         // No busy loop when the interval is zero but maps is active.
         assertEquals(
-            ReminderConfig.INTERVAL_CHECK_MILLIS,
+            ReminderConfig.APP_USAGE_POLL_MILLIS,
             session.nextUpdateDelayMillis(),
         )
         session.update(90_000, ON_AND_UNLOCKED, mapAppActive = false)
@@ -278,14 +278,14 @@ class ReminderSessionTest {
         // Model the screen remaining on but locked.
         session.update(100_000, ON_AND_LOCKED)
         val delay = session.nextUpdateDelayMillis()
-        assertEquals(ReminderConfig.INTERVAL_CHECK_MILLIS, delay)
+        assertEquals(ReminderConfig.LOCK_CHECK_MILLIS, delay)
         session.update(100_000 + delay!!, ON_AND_LOCKED)
         assertEquals(0L, session.countdownSeconds)
 
         // Model the caller reporting that the phone is unlocked.
         session.update(110_000, ON_AND_UNLOCKED)
         assertEquals(
-            ReminderConfig.COUNTDOWN_CHECK_MILLIS,
+            ReminderConfig.APP_USAGE_POLL_MILLIS,
             session.nextUpdateDelayMillis(),
         )
     }
@@ -298,7 +298,7 @@ class ReminderSessionTest {
         assertEquals(40_000L, session.intervalRemainingMillis)
         assertFalse(session.isDue)
         assertEquals(
-            ReminderConfig.INTERVAL_CHECK_MILLIS,
+            ReminderConfig.LOCK_CHECK_MILLIS,
             session.nextUpdateDelayMillis(),
         )
         // Idle lasts through this timestamp: 41s have recovered.
@@ -306,9 +306,23 @@ class ReminderSessionTest {
         assertEquals(41_000L, session.intervalRemainingMillis)
         assertFalse(session.isDue)
         assertEquals(
-            ReminderConfig.INTERVAL_CHECK_MILLIS,
+            41_000L,
             session.nextUpdateDelayMillis(),
         )
+    }
+
+    @Test fun `normal interval waits until due instead of one second ticks`() {
+        session.update(0, ON_AND_UNLOCKED)
+        assertEquals(60_000L, session.nextUpdateDelayMillis())
+        session.update(59_950, ON_AND_UNLOCKED)
+        assertEquals(50L, session.nextUpdateDelayMillis())
+    }
+
+    @Test fun `visible countdown uses its own fast timer until dismissal is ready`() {
+        showReminder()
+        assertEquals(ReminderConfig.COUNTDOWN_CHECK_MILLIS, session.nextUpdateDelayMillis())
+        session.update(70_000, ON_AND_UNLOCKED)
+        assertEquals(ReminderConfig.APP_USAGE_POLL_MILLIS, session.nextUpdateDelayMillis())
     }
 
     @Test fun `dismiss checks time even between UI updates`() {

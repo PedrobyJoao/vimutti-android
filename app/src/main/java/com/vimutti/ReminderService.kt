@@ -1,14 +1,21 @@
 package com.vimutti
 
-import android.accessibilityservice.AccessibilityService
+import android.app.AppOpsManager
 import android.app.KeyguardManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
@@ -16,8 +23,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityEvent
-import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 
 data class ReminderStatus(
@@ -33,29 +38,57 @@ data class ReminderStatus(
     val showing: Boolean get() = activeLevel != null
 }
 
-class ReminderService : AccessibilityService() {
+class ReminderService : Service() {
     companion object {
-        // Process-local estimate survives service recreation. It does
-        // not keep timing, event history, or any Android Context.
-        private val mapApps = MapAppTracker(
-            ReminderConfig.MAP_APP_PACKAGES,
-            MainActivity::class.java.name,
-        )
-
         // Main-thread only. No timing or status is persisted.
         var status = ReminderStatus()
             private set
+
+        fun enabled(context: Context): Boolean = context
+            .getSharedPreferences("reminders", MODE_PRIVATE)
+            .getBoolean("enabled", false)
+
+        fun setEnabled(context: Context, enabled: Boolean) {
+            context.getSharedPreferences("reminders", MODE_PRIVATE)
+                .edit().putBoolean("enabled", enabled).apply()
+        }
+
+        fun start(context: Context): Boolean {
+            if (!ReminderAccess.read(context).ready) return false
+            return try {
+                context.startForegroundService(Intent(context, ReminderService::class.java))
+                true
+            } catch (_: IllegalStateException) {
+                status = ReminderStatus(error = context.getString(R.string.service_start_failed))
+                false
+            } catch (_: SecurityException) {
+                status = ReminderStatus(error = context.getString(R.string.service_start_failed))
+                false
+            }
+        }
     }
 
     private val handler = Handler(Looper.getMainLooper())
     private var session = newSession()
     private lateinit var windows: WindowManager
+    private lateinit var foreground: ForegroundUsage
+    private lateinit var appOps: AppOpsManager
+    private var nextUsageCheck = 0L
     private var overlay: View? = null
     private var dismissButton: Button? = null
     private var message: String? = null
     private var connected = false
     private var receiverRegistered = false
     private var error: String? = null
+
+    private val accessChanged = AppOpsManager.OnOpChangedListener { _, _ ->
+        handler.post {
+            if (connected) {
+                if (ReminderAccess.read(this).ready) updateReminder()
+                else stopWithError(R.string.status_access_needed)
+            }
+        }
+    }
 
     private val update = Runnable { updateReminder() }
     private val screenReceiver = object : BroadcastReceiver() {
@@ -73,12 +106,14 @@ class ReminderService : AccessibilityService() {
         }
     }
 
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        cleanup()
+    override fun onCreate() {
+        super.onCreate()
         windows = getSystemService(WindowManager::class.java)
+        foreground = ForegroundUsage(AndroidUsageEvents(this)::read)
+        appOps = getSystemService(AppOpsManager::class.java)
+        appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, packageName, accessChanged)
+        appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, accessChanged)
         session = newSession()
-        error = null
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -95,37 +130,76 @@ class ReminderService : AccessibilityService() {
             registerReceiver(screenReceiver, filter)
         }
         receiverRegistered = true
-        connected = true
-        updateReminder()
     }
 
-    // Only package/class metadata is used, never screen content.
-    override fun onAccessibilityEvent(
-        event: AccessibilityEvent?,
-    ) {
-        if (!connected || event?.eventType !=
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-        ) return
-        if (currentScreenState() != ScreenState.ON_AND_UNLOCKED) {
-            return
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!enabled(this) || !ReminderAccess.read(this).ready) {
+            stopWithError(R.string.status_access_needed)
+            return START_NOT_STICKY
         }
-        val app = event.packageName?.toString()
-        val inputMethods = getSystemService(
-            InputMethodManager::class.java,
-        )
-        if (mapApps.onWindowChanged(
-            app = app,
-            className = event.className?.toString(),
-            ownPackage = packageName,
-            isKeyboardPackage =
-                inputMethods.enabledInputMethodList.any {
-                    it.packageName == app
-                },
-        )) updateReminder()
+        if (!connected) {
+            try {
+                showNotification()
+            } catch (_: RuntimeException) {
+                stopWithError(R.string.service_start_failed)
+                return START_NOT_STICKY
+            }
+            connected = true
+        }
+        updateReminder()
+        return START_STICKY
     }
 
-    override fun onInterrupt() {
-        // Interrupting feedback must not dismiss a reminder.
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun showNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        val channel = "reminders"
+        manager.createNotificationChannel(NotificationChannel(
+            channel, getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW,
+        ))
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = Notification.Builder(this, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.notification_running))
+            .setContentIntent(open)
+            .setOngoing(true)
+            .build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(1, notification)
+        }
+    }
+
+    private fun stopWithError(reason: Int) {
+        error = getString(reason)
+        connected = false
+        handler.removeCallbacks(update)
+        removeOverlay()
+        status = ReminderStatus(error = error)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun checkForeground(): Boolean {
+        if (!ReminderAccess.read(this).ready) {
+            stopWithError(R.string.status_access_needed)
+            return false
+        }
+        return try {
+            foreground.check()
+            nextUsageCheck = SystemClock.elapsedRealtime() + ReminderConfig.APP_USAGE_POLL_MILLIS
+            true
+        } catch (_: RuntimeException) {
+            // Never display a reminder based on stale detection after failure.
+            stopWithError(R.string.usage_check_failed)
+            false
+        }
     }
 
     private fun isScreenOn(): Boolean =
@@ -148,10 +222,27 @@ class ReminderService : AccessibilityService() {
     ) {
         handler.removeCallbacks(update)
         if (!connected) return
+        val unlocked = screenState == ScreenState.ON_AND_UNLOCKED
+        var checked = false
+        if (unlocked && (SystemClock.elapsedRealtime() >= nextUsageCheck ||
+            session.screenState != ScreenState.ON_AND_UNLOCKED)
+        ) {
+            if (!checkForeground()) return
+            checked = true
+        }
         session.update(
             SystemClock.elapsedRealtime(), screenState,
-            mapAppActive = mapApps.mapAppActive,
+            mapAppActive = foreground.mapAppActive,
         )
+        // A due timer or unlock may arrive between polls. Check again before
+        // adding any window, including restoration of the same reminder.
+        if (unlocked && overlay == null && (session.isDue || session.showing) && !checked) {
+            if (!checkForeground()) return
+            session.update(
+                SystemClock.elapsedRealtime(), screenState,
+                mapAppActive = foreground.mapAppActive,
+            )
+        }
         var delay = session.nextUpdateDelayMillis()
 
         if (session.screenState != ScreenState.ON_AND_UNLOCKED ||
@@ -181,8 +272,7 @@ class ReminderService : AccessibilityService() {
                     SystemClock.elapsedRealtime(), screenState,
                     countdownPaused = true,
                 )
-                error = "Could not display the breathing reminder. " +
-                    "Check accessibility access in Settings."
+                error = getString(R.string.overlay_failed)
                 delay = ReminderConfig.OVERLAY_RETRY_MILLIS
             }
         }
@@ -190,7 +280,12 @@ class ReminderService : AccessibilityService() {
         publishStatus()
         // Keep checking a lit lock screen even if USER_PRESENT is
         // missed. Screen-off cancels checks until the next broadcast.
-        // No foreground service, exact alarm, or wake lock is needed.
+        // Handler timers do not wake the phone. No usage queries while locked
+        // or off, and countdown rendering does not trigger extra usage polls.
+        if (unlocked) {
+            val pollDelay = (nextUsageCheck - SystemClock.elapsedRealtime()).coerceAtLeast(1)
+            delay = delay?.let { minOf(it, pollDelay) } ?: pollDelay
+        }
         if (delay != null) handler.postDelayed(update, delay)
     }
 
@@ -217,10 +312,13 @@ class ReminderService : AccessibilityService() {
             setOnClickListener {
                 // Recheck the real screen state and monotonic timer;
                 // disabled styling alone is not the dismissal guard.
+                if (currentScreenState() == ScreenState.ON_AND_UNLOCKED && !checkForeground()) {
+                    return@setOnClickListener
+                }
                 session.update(
                     SystemClock.elapsedRealtime(),
                     currentScreenState(),
-                    mapAppActive = mapApps.mapAppActive,
+                    mapAppActive = this@ReminderService.foreground.mapAppActive,
                 )
                 if (session.dismiss(SystemClock.elapsedRealtime())) {
                     removeOverlay()
@@ -255,8 +353,9 @@ class ReminderService : AccessibilityService() {
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.OPAQUE,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -267,7 +366,6 @@ class ReminderService : AccessibilityService() {
         windows.addView(root, params)
         overlay = root
         dismissButton = dismiss
-        root.requestFocus()
         root.requestApplyInsets()
     }
 
@@ -305,12 +403,8 @@ class ReminderService : AccessibilityService() {
         }
         removeOverlay()
         message = null
-        status = ReminderStatus()
-    }
-
-    override fun onUnbind(intent: Intent?): Boolean {
-        cleanup()
-        return super.onUnbind(intent)
+        appOps.stopWatchingMode(accessChanged)
+        status = ReminderStatus(error = error)
     }
 
     override fun onDestroy() {

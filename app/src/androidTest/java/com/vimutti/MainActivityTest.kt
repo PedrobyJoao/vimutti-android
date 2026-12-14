@@ -1,6 +1,7 @@
 package com.vimutti
 
 import android.content.Intent
+import android.widget.Button
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -30,6 +31,14 @@ class MainActivityTest {
                 assertTrue(introduction.contains(
                     "Rest: after 2 hr of screen time, dismiss after 30 min.",
                 ))
+                val access = ReminderAccess.read(activity)
+                val expected = when {
+                    !access.overlay -> R.string.grant_overlay
+                    !access.usage -> R.string.grant_usage
+                    else -> R.string.start_reminders
+                }
+                assertTrue(activity.findViewById<Button>(R.id.enable_reminders)
+                    .text == activity.getString(expected))
             }
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
