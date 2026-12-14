@@ -1,132 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="introduction">
-        Vimutti is an open-source app for mindful breathing reminders.\n\n
-        %1$s\n\n
-        Each level tracks screen time independently, including reading
-        and watching videos. Larger reminders take priority.
-        Dismissing a reminder resets that level and smaller levels.\n\n
-        Time with the screen off, locked, or with a supported map app in the foreground
-        reduces accumulated screen time. All levels pause during a
-        reminder until you dismiss it. Its countdown continues even
-        when hidden by the lock screen or maps.\n\n
-        Breathe in and out slowly, with awareness, until the countdown
-        ends. Then tap Dismiss when you are ready.
+        Vimutti is a non-invasive, flexible, open-source tool that helps you use your phone more consciously by periodically reminding you to take a break from uninterrupted screen usage.
     </string>
-    <string name="reminder_schedule">%1$s: after %2$s of screen time, dismiss after %3$s.</string>
     <string name="reminder_level_mini">Mini</string>
     <string name="reminder_level_long">Long</string>
     <string name="reminder_level_rest">Rest</string>
-    <string name="introduction_preview">
-        Vimutti is an open-source app that interrupts
-        mindless scrolling with mindful breathing reminders.
-    </string>
-    <string name="start_reminders">Start reminders</string>
-    <string name="stop_reminders">Stop reminders</string>
-    <string name="grant_overlay">Allow display over other apps</string>
-    <string name="grant_usage">Allow Usage Access</string>
-    <string name="access_title">Two required special accesses</string>
+    <string name="enable_permissions">Enable permissions</string>
+    <string name="next_reminder_label">Next reminder · %1$s</string>
+    <string name="less_than_a_minute">Less than a minute</string>
+    <plurals name="next_reminder_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="permissions_collapsed">Manage permissions</string>
+    <string name="permissions_expanded">Manage permissions</string>
+    <string name="permissions_expand">Manage permissions, collapsed. Expand</string>
+    <string name="permissions_collapse">Manage permissions, expanded. Collapse</string>
+    <string name="overlay_allowed">Display over other apps · Allowed ↗</string>
+    <string name="overlay_not_allowed">Display over other apps · Not allowed ↗</string>
+    <string name="usage_allowed">Usage Access · Allowed ↗</string>
+    <string name="usage_not_allowed">Usage Access · Not allowed ↗</string>
+    <string name="notifications_allowed">Notifications · Allowed ↗</string>
+    <string name="notifications_not_allowed">Notifications · Not allowed ↗</string>
+    <string name="access_title">Permissions</string>
     <string name="access_summary">
-        Grant both accesses below, then tap Start reminders:
+        Reminders start automatically once both required permissions are enabled.
     </string>
     <string name="list_item_one" translatable="false">1.</string>
     <string name="list_item_two" translatable="false">2.</string>
+    <string name="list_item_three" translatable="false">3.</string>
     <string name="overlay_access_summary">
-        Display over other apps: show breathing reminders over ordinary apps.
+        Display over other apps: just the ability to show the reminder overlay.
     </string>
     <string name="usage_access_summary">
-        Usage Access: check which app is in the foreground every 5 seconds
-        while the screen is on and unlocked. Browsing supported maps counts
-        as idle; background navigation does not.
+        Usage Access: needed to avoid reminders and count time spent in certain apps as idle.
     </string>
     <string name="screen_content_notice">
-        No screen-content reading, screen capture, or notification access.
+        Vimutti can NOT read your screen content!!!
     </string>
-    <string name="automatic_reminders_title">
-        Automatic reminders
-    </string>
-    <string name="automatic_reminders">
-        After you tap Start reminders, a foreground service keeps them running
-        and attempts to restart after reboot. Android or your device may stop
-        it; open Vimutti to resume. Timing resets if the service is recreated.
-        Tap Stop reminders here to stop automatic operation. Notification
-        permission only controls whether its ongoing status appears in the
-        notification drawer; reminders work without it.
-    </string>
-    <string name="manage_access">
-        Manage special access
-    </string>
-    <string name="early_version_title">Coming features</string>
-    <string name="upcoming_features_placeholder">
-        \n
-        • <b>Customize your reminder levels</b>\n
-        Choose screen-time intervals and reminder durations for each level.\n\n
-        • <b>App language</b>\n
-        Choose your preferred language.\n\n
-        • <b>Weekly schedules</b>\n
-        Set stricter limits or longer reminders on specific days.\n\n
-        • <b>Reminder recovery</b>\n
-        Optionally restore reminder progress after a reboot.\n\n
-        • <b>Google Calendar integration</b>\n
-    </string>
+    <string name="notification_access_summary">Notifications (optional): enable notifying before a reminder comes</string>
+    <string name="data_usage_link">Read more about data usage</string>
+    <string name="stop_instruction">To stop reminders, turn off either required permission in Android Settings.</string>
+    <string name="how_collapsed">How</string>
+    <string name="how_expanded">How</string>
+    <string name="how_expand">How, collapsed. Expand</string>
+    <string name="how_collapse">How, expanded. Collapse</string>
+    <string name="reminder_levels_title">Reminder levels</string>
+    <string name="reminder_schedule">• %1$s: %2$s break every %3$s of screen time.</string>
+    <plurals name="break_seconds">
+        <item quantity="one">%d-second</item>
+        <item quantity="other">%d-second</item>
+    </plurals>
+    <plurals name="break_minutes">
+        <item quantity="one">%d-minute</item>
+        <item quantity="other">%d-minute</item>
+    </plurals>
+    <plurals name="break_hours">
+        <item quantity="one">%d-hour</item>
+        <item quantity="other">%d-hour</item>
+    </plurals>
+    <plurals name="schedule_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="schedule_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="schedule_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="screen_time_title">Screen time and idle time</string>
+    <string name="screen_time_summary">Screen time counts while your screen is on and unlocked, even when you’re reading or watching something without touching it.</string>
+    <string name="idle_time_summary">Turning the screen off or locking your phone counts as idle. Some apps, such as maps, also count as idle while you’re using them. We’re still adding more, including banking apps—not all apps are supported yet.</string>
     <string name="app_version">Version %1$s</string>
     <string name="footer_source">Source</string>
     <string name="report_problem">Report a problem ↗</string>
-    <string name="setup_title">Set up reminders</string>
-    <string name="setup_steps">
-        1. Allow Vimutti to display over other apps.\n\n
-        2. Enable Usage Access for Vimutti so foreground map use counts
-        as idle time. No app history is saved or sent.\n\n
-        3. Return here and tap Start reminders. Both accesses are required.\n\n
-        Settings names vary by device. You can revoke either access in
-        Android Settings at any time; reminders will stop.
-    </string>
-    <string name="not_now">Not now</string>
-    <string name="overlay_settings">Overlay settings</string>
-    <string name="usage_settings">Usage settings</string>
     <string name="settings_unavailable">
         These settings are unavailable on this device. Find Vimutti under Special app access in Android Settings.
     </string>
     <string name="status_access_needed">
-        Display over other apps and Usage Access are both required. Grant them and tap Start reminders.
+        Display over other apps and Usage Access are both required.
     </string>
     <string name="status_overlay_needed">Allow display over other apps before starting reminders.</string>
     <string name="status_usage_needed">Allow Usage Access before starting reminders.</string>
     <string name="status_stopped">Reminders stopped. Both accesses are ready.</string>
-    <string name="status_not_running">Reminders are not running. Tap Start reminders to resume.</string>
-    <string name="service_start_failed">Android could not start reminders. Return to Vimutti and tap Start reminders to retry.</string>
-    <string name="usage_check_failed">Could not check the foreground app. Reminders stopped. Check Usage Access, then tap Start reminders to retry.</string>
+    <string name="status_not_running">Reminders are starting.</string>
+    <string name="service_start_failed">Android could not start reminders. Tap Enable permissions to retry.</string>
+    <string name="usage_check_failed">Could not check the foreground app. Reminders stopped. Check Usage Access, then reopen Vimutti to retry.</string>
     <string name="overlay_failed">Could not display the reminder. Check display over other apps access. Retrying shortly.</string>
     <string name="notification_channel">Breathing reminders</string>
-    <string name="notification_running">Reminders running · tap to view status or stop</string>
-    <string name="status_next_reminder">
-        Reminders active · next: %1$s in %2$s of screen time.
-    </string>
-    <string name="status_maps_idle">Recovering screen time — map app active. Next: %1$s in %2$s of screen time.</string>
-    <string name="status_maps_reminder">
-        Map app active — %1$s reminder hidden. %2$s remaining;
-        dismiss after leaving maps.
-    </string>
-    <string name="status_reminder_active">
-        %1$s reminder active — %2$s remaining.
-    </string>
-    <string name="status_reminder_locked">
-        %1$s reminder hidden on the lock screen — %2$s remaining.
-        Countdown continues; dismiss after unlocking.
-    </string>
-    <string name="status_reminder_hidden">
-        %1$s reminder hidden while the screen is off — %2$s remaining.
-        Countdown continues; dismiss after unlocking.
-    </string>
-    <string name="status_ready_to_dismiss">
-        %1$s reminder ready to dismiss.
-    </string>
-    <string name="status_idle">
-        Recovering screen time — waiting for the screen to be on and
-        unlocked. Next: %1$s in %2$s of screen time.
-    </string>
-    <string name="duration_seconds">%1$d sec</string>
-    <string name="duration_minutes">%1$d min</string>
-    <string name="duration_hours">%1$d hr</string>
-    <string name="duration_minutes_seconds">%1$d min %2$d sec</string>
+    <string name="notification_running">Reminders running · tap to view status</string>
 </resources>

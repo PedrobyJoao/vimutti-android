@@ -83,6 +83,23 @@
         <item name="android:fontFamily">@font/dm_sans</item>
     </style>
     <style name="Breathe.Button" parent="Breathe.Button.Base" />
+    <style name="Breathe.Disclosure" parent="Breathe.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:drawableEnd">@drawable/disclosure_chevron</item>
+        <item name="android:drawablePadding">16dp</item>
+    </style>
+    <style name="Breathe.PrivacyRow" parent="Breathe.ListRow">
+        <item name="android:layout_marginTop">6dp</item>
+    </style>
     <style name="Breathe.Card">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

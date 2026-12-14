@@ -17,6 +17,16 @@ class ReminderLevelsTest {
     )
     private val session = ReminderSession(schedule)
 
+    @Test fun `next reminder chooses the longest level when intervals tie exactly`() {
+        val tied = ReminderSession(ReminderSchedule(
+            mini = ReminderTiming(60_000, 10_000),
+            long = ReminderTiming(60_000, 30_000),
+            rest = ReminderTiming(60_000, 60_000),
+        ))
+        assertEquals(REST, tied.nextLevel)
+        assertEquals(60L, tied.remainingSeconds)
+    }
+
     @Test fun `defaults provide the three required intervals and durations`() {
         val defaults = ReminderConfig.SCHEDULE
         assertEquals(ReminderTiming(600_000, 20_000), defaults.mini)

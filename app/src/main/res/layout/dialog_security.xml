@@ -2,105 +2,39 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
-
-        <TextView
-            style="@style/Breathe.Heading"
-            android:text="@string/security_title" />
-
-        <TextView
-            style="@style/Breathe.Heading"
-            android:layout_marginTop="20dp"
-            android:text="@string/security_access_title"
-            android:textSize="16sp" />
-
-        <TextView
-            style="@style/Breathe.Body"
-            android:layout_marginTop="8dp"
-            android:text="@string/security_access_summary" />
-
-        <View style="@style/Breathe.Divider" />
-
-        <LinearLayout style="@style/Breathe.Section">
-
-            <TextView
-                style="@style/Breathe.Heading"
-                android:text="@string/security_configuration_title"
-                android:textSize="16sp" />
-
-            <TextView
-                style="@style/Breathe.Body"
-                android:layout_marginTop="12dp"
-                android:text="@string/screen_content_title"
-                android:textStyle="bold" />
-
-            <TextView
-                style="@style/Breathe.Body"
-                android:layout_marginTop="8dp"
-                android:text="@string/screen_content_summary" />
-
-            <TextView
-                style="@style/Breathe.Body"
-                android:layout_marginTop="16dp"
-                android:text="@string/usage_events_title"
-                android:textStyle="bold" />
-
-            <TextView
-                style="@style/Breathe.Body"
-                android:layout_marginTop="8dp"
-                android:text="@string/usage_events_summary" />
-
-            <TextView
-                android:id="@+id/configuration_link"
-                style="@style/Breathe.Link"
-                android:layout_marginTop="4dp"
-                android:text="@string/view_configuration" />
+        <TextView style="@style/Breathe.Heading" android:text="@string/security_title" />
+        <TextView style="@style/Breathe.Body" android:layout_marginTop="16dp" android:text="@string/security_access_summary" android:textStyle="bold" />
+        <LinearLayout style="@style/Breathe.PrivacyRow" android:layout_marginTop="16dp">
+            <TextView style="@style/Breathe.ListNumber" android:text="@string/privacy_bullet" android:importantForAccessibility="no" />
+            <TextView style="@style/Breathe.ListText" android:text="@string/privacy_no_screen" />
         </LinearLayout>
-
-        <View style="@style/Breathe.Divider" />
-
-        <TextView
-            style="@style/Breathe.Heading"
-            android:text="@string/security_privacy_title"
-            android:textSize="16sp" />
-
-        <TextView
-            style="@style/Breathe.Body"
-            android:layout_marginTop="8dp"
-            android:text="@string/privacy_summary" />
-
-        <View style="@style/Breathe.Divider" />
-
-        <TextView
-            style="@style/Breathe.Heading"
-            android:text="@string/security_source_title"
-            android:textSize="16sp" />
-
-        <TextView
-            style="@style/Breathe.Body"
-            android:layout_marginTop="8dp"
-            android:text="@string/open_source_summary" />
-
-        <TextView
-            style="@style/Breathe.Body"
-            android:layout_marginTop="16dp"
-            android:text="@string/security_scan_todo" />
-
-        <TextView
-            android:id="@+id/source_link"
-            style="@style/Breathe.Link"
-            android:layout_marginTop="4dp"
-            android:text="@string/view_source" />
-
-        <View style="@style/Breathe.Divider" />
-
-        <TextView
-            style="@style/Breathe.Body"
-            android:text="@string/blocking_summary" />
+        <LinearLayout style="@style/Breathe.PrivacyRow">
+            <TextView style="@style/Breathe.ListNumber" android:text="@string/privacy_bullet" android:importantForAccessibility="no" />
+            <TextView style="@style/Breathe.ListText" android:text="@string/privacy_no_sharing" />
+        </LinearLayout>
+        <LinearLayout style="@style/Breathe.PrivacyRow">
+            <TextView style="@style/Breathe.ListNumber" android:text="@string/privacy_bullet" android:importantForAccessibility="no" />
+            <TextView style="@style/Breathe.ListText" android:text="@string/privacy_no_internet" />
+        </LinearLayout>
+        <LinearLayout style="@style/Breathe.PrivacyRow">
+            <TextView style="@style/Breathe.ListNumber" android:text="@string/privacy_bullet" android:importantForAccessibility="no" />
+            <TextView style="@style/Breathe.ListText" android:text="@string/privacy_no_history" />
+        </LinearLayout>
+        <LinearLayout style="@style/Breathe.PrivacyRow">
+            <TextView style="@style/Breathe.ListNumber" android:text="@string/privacy_bullet" android:importantForAccessibility="no" />
+            <TextView style="@style/Breathe.ListText" android:text="@string/privacy_no_notifications" />
+        </LinearLayout>
+        <LinearLayout style="@style/Breathe.PrivacyRow">
+            <TextView style="@style/Breathe.ListNumber" android:text="@string/privacy_bullet" android:importantForAccessibility="no" />
+            <TextView style="@style/Breathe.ListText" android:text="@string/privacy_no_sensors" />
+        </LinearLayout>
+        <TextView style="@style/Breathe.Body" android:layout_marginTop="16dp" android:text="@string/usage_events_summary" />
+        <TextView style="@style/Breathe.Body" android:layout_marginTop="16dp" android:text="@string/open_source_summary" />
+        <TextView android:id="@+id/source_link" style="@style/Breathe.Link" android:text="@string/view_source" />
     </LinearLayout>
 </ScrollView>

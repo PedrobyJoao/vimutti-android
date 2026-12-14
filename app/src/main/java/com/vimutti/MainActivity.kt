@@ -3,6 +3,7 @@ package com.vimutti
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -25,7 +26,9 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var statusText: TextView
     private lateinit var enableButton: Button
-    private lateinit var stopButton: Button
+    private var setupStep: String? = null
+    private var howExpanded = false
+    private var permissionsExpanded = false
 
     private val refresh = object : Runnable {
         override fun run() {
@@ -62,32 +65,51 @@ class MainActivity : Activity() {
         }
         scroll.requestApplyInsets()
 
-        findViewById<TextView>(R.id.introduction).text = getString(
-            R.string.introduction,
+        setupStep = savedInstanceState?.getString("setup_step")
+        howExpanded = savedInstanceState?.getBoolean("how_expanded") ?: false
+        permissionsExpanded = savedInstanceState?.getBoolean("permissions_expanded") ?: false
+        findViewById<TextView>(R.id.reminder_levels).text =
             ReminderLevel.entries.joinToString("\n") { level ->
                 val timing = ReminderConfig.SCHEDULE[level]
                 getString(
                     R.string.reminder_schedule,
                     levelName(level),
-                    duration(timing.intervalMillis / 1_000),
-                    duration(timing.durationMillis / 1_000),
+                    scheduleDuration(timing.durationMillis / 1_000, compound = true),
+                    scheduleDuration(timing.intervalMillis / 1_000),
                 )
-            },
-        )
+            }
         statusText = findViewById(R.id.reminder_status)
         enableButton = findViewById<Button>(R.id.enable_reminders)
-            .apply { setOnClickListener { setupOrStart() } }
-        stopButton = findViewById<Button>(R.id.stop_reminders).apply {
-            setOnClickListener {
-                ReminderService.setEnabled(this@MainActivity, false)
-                stopService(Intent(this@MainActivity, ReminderService::class.java))
-                updateStatus()
-            }
+            .apply { setOnClickListener { continueSetup() } }
+        findViewById<View>(R.id.how_toggle).setOnClickListener {
+            howExpanded = !howExpanded
+            updateHow()
         }
-        findViewById<View>(R.id.manage_access)
-            .setOnClickListener { showSetup() }
+        updateHow()
+        findViewById<View>(R.id.permissions_toggle).setOnClickListener {
+            permissionsExpanded = !permissionsExpanded
+            updateStatus()
+        }
         findViewById<View>(R.id.security_details)
             .setOnClickListener { showSecurity() }
+        findViewById<View>(R.id.footer_data_usage)
+            .setOnClickListener { showSecurity() }
+        findViewById<View>(R.id.manage_overlay).setOnClickListener {
+            openIntent(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                R.string.settings_unavailable,
+            )
+        }
+        findViewById<View>(R.id.manage_usage).setOnClickListener {
+            manageUsageAccess()
+        }
+        findViewById<View>(R.id.manage_notifications).setOnClickListener {
+            openIntent(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+                R.string.settings_unavailable,
+            )
+        }
         link(findViewById(R.id.footer_source_link), repository)
         link(findViewById(R.id.report_link), "$repository/issues")
         @Suppress("DEPRECATION")
@@ -98,38 +120,76 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun showSetup() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.setup_title)
-            .setMessage(R.string.setup_steps)
-            .setNegativeButton(R.string.not_now, null)
-            .setPositiveButton(R.string.overlay_settings) { _, _ ->
-                openOverlaySettings()
-            }
-            .setNeutralButton(R.string.usage_settings) { _, _ -> openUsageSettings() }
-            .show()
+    private fun updateHow() {
+        findViewById<View>(R.id.how_content).visibility =
+            if (howExpanded) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.how_toggle).apply {
+            isActivated = howExpanded
+            setText(if (howExpanded) R.string.how_expanded else R.string.how_collapsed)
+            contentDescription = getString(
+                if (howExpanded) R.string.how_collapse else R.string.how_expand,
+            )
+        }
     }
 
-    private fun setupOrStart() {
+    private fun continueSetup() {
         val access = ReminderAccess.read(this)
         when {
-            !access.overlay -> openOverlaySettings()
-            !access.usage -> openUsageSettings()
-            else -> {
-                ReminderService.setEnabled(this, true)
-                ReminderService.start(this)
-                // Notification visibility is optional, never a prerequisite
-                // for starting the foreground service.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                    !getPreferences(MODE_PRIVATE).getBoolean("notifications_asked", false)
-                ) {
-                    getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_asked", true).apply()
-                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-                }
-                updateStatus()
-            }
+            !access.overlay -> openSetup("overlay", Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"),
+            ))
+            !access.usage -> openSetup("usage", Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            else -> startReminders()
         }
+    }
+
+    private fun startReminders() {
+        setupStep = null
+        if (ReminderAccess.read(this).ready) {
+            ReminderService.setEnabled(this, true)
+            val started = ReminderService.status.connected || ReminderService.start(this)
+            // Notification visibility is optional, never a prerequisite
+            // for starting the foreground service.
+            if (started && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                !getPreferences(MODE_PRIVATE).getBoolean("notifications_asked", false)
+            ) {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_asked", true).apply()
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+            }
+            updateStatus()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun openSetup(step: String, intent: Intent) {
+        setupStep = step
+        try {
+            startActivityForResult(intent, 2)
+        } catch (_: ActivityNotFoundException) {
+            setupStep = null
+            Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("Uses the platform activity result API")
+    public override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 2) return
+        val step = setupStep ?: return
+        setupStep = null
+        val access = ReminderAccess.read(this)
+        // Settings commonly returns RESULT_CANCELED even when access was granted.
+        if ((step == "overlay" && access.overlay) || (step == "usage" && access.ready)) {
+            continueSetup()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("setup_step", setupStep)
+        outState.putBoolean("how_expanded", howExpanded)
+        outState.putBoolean("permissions_expanded", permissionsExpanded)
+        super.onSaveInstanceState(outState)
     }
 
     private fun showSecurity() {
@@ -139,21 +199,7 @@ class MainActivity : Activity() {
             .show()
         dialog.window?.setTitle(getString(R.string.security_title))
         link(dialog.findViewById(R.id.source_link), repository)
-        link(
-            dialog.findViewById(R.id.configuration_link),
-            "$repository/blob/main/app/src/main/AndroidManifest.xml",
-        )
     }
-
-    private fun openOverlaySettings() = openIntent(
-        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
-        R.string.settings_unavailable,
-    )
-
-    private fun openUsageSettings() = openIntent(
-        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-        R.string.settings_unavailable,
-    )
 
     private fun link(view: View, url: String) {
         view.setOnClickListener {
@@ -172,11 +218,24 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun manageUsageAccess() {
+        // App-specific Usage Access settings were added in Android 10.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                startActivity(Intent(
+                    Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"),
+                ))
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Some devices only provide the generic list.
+            }
+        }
+        openIntent(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), R.string.settings_unavailable)
+    }
+
     override fun onResume() {
         super.onResume()
-        if (ReminderService.enabled(this) && ReminderAccess.read(this).ready &&
-            !ReminderService.status.connected
-        ) ReminderService.start(this)
+        if (setupStep == null && ReminderAccess.read(this).ready) startReminders()
         handler.removeCallbacks(refresh)
         refresh.run()
     }
@@ -190,49 +249,50 @@ class MainActivity : Activity() {
         val access = ReminderAccess.read(this)
         val state = ReminderService.status
         val enabled = ReminderService.enabled(this)
-        enableButton.visibility = if (access.ready && enabled && state.connected) View.GONE else View.VISIBLE
-        enableButton.setText(when {
-            !access.overlay -> R.string.grant_overlay
-            !access.usage -> R.string.grant_usage
-            else -> R.string.start_reminders
-        })
-        stopButton.visibility = if (enabled) View.VISIBLE else View.GONE
+        val running = access.ready && enabled && state.connected && state.error == null
+        findViewById<View>(R.id.next_reminder_card).visibility = if (running) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.permissions_heading).visibility = if (running) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.permissions_toggle).apply {
+            visibility = if (running) View.VISIBLE else View.GONE
+            isActivated = permissionsExpanded
+            setText(if (permissionsExpanded) R.string.permissions_expanded else R.string.permissions_collapsed)
+            contentDescription = getString(
+                if (permissionsExpanded) R.string.permissions_collapse else R.string.permissions_expand,
+            )
+        }
+        findViewById<View>(R.id.permissions_content).visibility =
+            if (!running || permissionsExpanded) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.permission_management).visibility = if (running) View.VISIBLE else View.GONE
+        enableButton.visibility = if (running) View.GONE else View.VISIBLE
+        statusText.visibility = if (running) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.manage_overlay).setText(
+            if (access.overlay) R.string.overlay_allowed else R.string.overlay_not_allowed,
+        )
+        findViewById<TextView>(R.id.manage_usage).setText(
+            if (access.usage) R.string.usage_allowed else R.string.usage_not_allowed,
+        )
+        findViewById<TextView>(R.id.manage_notifications).setText(
+            if (getSystemService(NotificationManager::class.java).areNotificationsEnabled())
+                R.string.notifications_allowed else R.string.notifications_not_allowed,
+        )
+        if (running) {
+            findViewById<TextView>(R.id.next_reminder_label).text = getString(
+                R.string.next_reminder_label, levelName(state.nextLevel),
+            )
+            val minutes = reminderMinutes(state.remainingSeconds)
+            findViewById<TextView>(R.id.next_reminder_time).text = if (minutes == null) {
+                getString(R.string.less_than_a_minute)
+            } else {
+                resources.getQuantityString(R.plurals.next_reminder_minutes, minutes.toInt(), minutes)
+            }
+        }
         statusText.text = when {
             !access.overlay -> getString(R.string.status_overlay_needed)
             !access.usage -> getString(R.string.status_usage_needed)
             !enabled -> getString(R.string.status_stopped)
             state.error != null -> state.error
             !state.connected -> getString(R.string.status_not_running)
-            state.showing -> {
-                val message = when {
-                    state.mapAppActive &&
-                        state.screenState == ScreenState.ON_AND_UNLOCKED ->
-                        R.string.status_maps_reminder
-                    state.screenState == ScreenState.ON_AND_LOCKED ->
-                        R.string.status_reminder_locked
-                    state.screenState == ScreenState.OFF ->
-                        R.string.status_reminder_hidden
-                    state.countdownSeconds > 0 ->
-                        R.string.status_reminder_active
-                    else -> R.string.status_ready_to_dismiss
-                }
-                getString(
-                    message, levelName(checkNotNull(state.activeLevel)),
-                    duration(state.countdownSeconds),
-                )
-            }
-            else -> {
-                val message = when {
-                    state.screenState != ScreenState.ON_AND_UNLOCKED ->
-                        R.string.status_idle
-                    state.mapAppActive -> R.string.status_maps_idle
-                    else -> R.string.status_next_reminder
-                }
-                getString(
-                    message, levelName(state.nextLevel),
-                    duration(state.remainingSeconds),
-                )
-            }
+            else -> ""
         }
     }
 
@@ -244,15 +304,22 @@ class MainActivity : Activity() {
         },
     )
 
-    private fun duration(seconds: Long): String = when {
-        seconds < 60 -> getString(R.string.duration_seconds, seconds)
-        seconds % 3_600 == 0L ->
-            getString(R.string.duration_hours, seconds / 3_600)
-        seconds % 60 == 0L ->
-            getString(R.string.duration_minutes, seconds / 60)
-        else -> getString(
-            R.string.duration_minutes_seconds,
-            seconds / 60, seconds % 60,
+    private fun scheduleDuration(seconds: Long, compound: Boolean = false): String = when {
+        seconds % 3_600 == 0L -> resources.getQuantityString(
+            if (compound) R.plurals.break_hours else R.plurals.schedule_hours,
+            (seconds / 3_600).toInt(), seconds / 3_600,
+        )
+        seconds % 60 == 0L -> resources.getQuantityString(
+            if (compound) R.plurals.break_minutes else R.plurals.schedule_minutes,
+            (seconds / 60).toInt(), seconds / 60,
+        )
+        else -> resources.getQuantityString(
+            if (compound) R.plurals.break_seconds else R.plurals.schedule_seconds,
+            seconds.toInt(), seconds,
         )
     }
 }
+
+/** Null selects the short, non-numeric label, including when a reminder is due. */
+internal fun reminderMinutes(seconds: Long): Long? =
+    if (seconds < 60) null else seconds / 60 + if (seconds % 60 == 0L) 0 else 1

@@ -7,7 +7,7 @@
         <item quantity="other">Dismiss (%d seconds)</item>
     </plurals>
     <string name="security_title">
-        Read more about app\'s security
+        Data usage
     </string>
     <string name="browser_unavailable">
         No app is available to open this link.
