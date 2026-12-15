@@ -36,3 +36,9 @@ Run these from the project root, using either setup above:
 # Run unit tests
 ./gradlew testDebugUnitTest
 ```
+
+#### Test release-please
+
+```bash
+npm test --prefix .github/tests
+```

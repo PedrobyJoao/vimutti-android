@@ -12,8 +12,16 @@ android {
         applicationId = "com.vimutti"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        val releaseVersion = rootProject.file("version.txt").readText().trim()
+        versionName = releaseVersion
+        val versionParts = requireNotNull(
+            Regex("(0|[1-9][0-9]{0,3})[.](0|[1-9][0-9]{0,2})[.](0|[1-9][0-9]{0,2})")
+                .matchEntire(releaseVersion)
+        ) { "Expected bounded SemVer: major 0..2099, minor/patch 0..999" }
+        val (major, minor, patch) = versionParts.groupValues.drop(1).map(String::toInt)
+        require(major <= 2099) { "Version major must be at most 2099" }
+        // Ordered like SemVer, positive, and at most Android's 2,100,000,000 limit.
+        versionCode = major * 1_000_000 + minor * 1_000 + patch + 1
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
     }
