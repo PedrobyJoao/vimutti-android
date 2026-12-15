@@ -170,19 +170,22 @@ class ReminderPostponeTest {
     }
 
     @Test fun `full idle recovery cancels pending reminder without clearing larger tiers`() {
-        postpone()
-        session.update(postponedAt, OFF)
-        session.update(postponedAt + 599_999, ON_AND_LOCKED)
+        show(at = 1_790_000)
+        val at = 1_793_000L
+        assertTrue(session.postpone(at))
+        session.update(at, OFF)
+        session.update(at + 599_999, ON_AND_LOCKED)
         assertEquals(MINI, session.activeLevel)
-        session.update(postponedAt + 600_000, ON_AND_UNLOCKED)
+        assertEquals(599_999L, session.intervalRemainingMillis(MINI))
+        session.update(at + 600_000, ON_AND_UNLOCKED)
         assertNull(session.activeLevel)
         assertFalse(session.showing)
         assertFalse(session.isDue)
         assertEquals(600_000L, session.intervalRemainingMillis(MINI))
-        assertEquals(1_400_000L, session.intervalRemainingMillis(LONG))
-        assertEquals(6_650_000L, session.intervalRemainingMillis(REST))
-        session.show(postponedAt + 1_200_000)
-        assertTrue(session.postpone(postponedAt + 1_203_000))
+        assertEquals(610_000L, session.intervalRemainingMillis(LONG))
+        assertEquals(6_010_000L, session.intervalRemainingMillis(REST))
+        session.show(at + 1_200_000)
+        assertTrue(session.postpone(at + 1_203_000))
     }
 
     @Test fun `fully recovering a smaller tier does not cancel postponed Long`() {
@@ -209,7 +212,22 @@ class ReminderPostponeTest {
         assertFalse(session.isDue)
         assertEquals(600_000L, session.intervalRemainingMillis(MINI))
         assertEquals(1_800_000L, session.intervalRemainingMillis(LONG))
-        assertEquals(5_850_000L, session.intervalRemainingMillis(REST))
+        assertEquals(7_200_000L, session.intervalRemainingMillis(REST))
+    }
+
+    @Test fun `Rest postponement survives until its last millisecond of usage recovers`() {
+        show(at = 7_200_000)
+        assertTrue(session.postpone(7_203_000))
+        session.update(7_203_000, OFF)
+        session.update(14_402_999, ON_AND_LOCKED)
+        assertEquals(REST, session.activeLevel)
+        assertEquals(7_199_999L, session.intervalRemainingMillis(REST))
+        session.update(14_403_000, ON_AND_UNLOCKED)
+        assertNull(session.activeLevel)
+        assertEquals(600_000L, session.intervalRemainingMillis(MINI))
+        assertEquals(1_800_000L, session.intervalRemainingMillis(LONG))
+        assertEquals(7_200_000L, session.intervalRemainingMillis(REST))
+        assertFalse(session.isDue)
     }
 
     @Test fun `pending reminder retains identity while other counters advance then normal priority resumes`() {

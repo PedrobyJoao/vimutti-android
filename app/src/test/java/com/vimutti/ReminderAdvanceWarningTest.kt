@@ -71,10 +71,10 @@ class ReminderAdvanceWarningTest {
         assertNull(session.advanceWarningLevel)
         assertNull(session.nextUpdateDelayMillis())
         session.update(120_000, ON_AND_UNLOCKED)
-        // Half the interval idle recovers half the 60s used: 90s remain.
-        assertEquals(90_000L, session.intervalRemainingMillis)
+        // 60s idle cancels all 60s used: a full 120s remains.
+        assertEquals(120_000L, session.intervalRemainingMillis)
         assertNull(session.takeAdvanceWarning())
-        session.update(150_000, ON_AND_UNLOCKED)
+        session.update(180_000, ON_AND_UNLOCKED)
         assertEquals(MINI, session.takeAdvanceWarning())
     }
 
@@ -89,6 +89,22 @@ class ReminderAdvanceWarningTest {
         session.update(92_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(MINI, session.advanceWarningLevel)
         assertNull(session.takeAdvanceWarning())
+    }
+
+    @Test fun `warning rearms only after idle recovers beyond the exact threshold`() {
+        session.update(0, ON_AND_UNLOCKED)
+        session.update(90_000, ON_AND_UNLOCKED)
+        assertEquals(MINI, session.takeAdvanceWarning())
+        session.update(90_000, OFF)
+        session.update(120_000, ON_AND_UNLOCKED)
+        assertEquals(60_000L, session.intervalRemainingMillis)
+        assertNull(session.takeAdvanceWarning())
+        session.update(120_000, OFF)
+        session.update(120_001, ON_AND_UNLOCKED)
+        assertEquals(60_001L, session.intervalRemainingMillis)
+        assertNull(session.takeAdvanceWarning())
+        session.update(120_002, ON_AND_UNLOCKED)
+        assertEquals(MINI, session.takeAdvanceWarning())
     }
 
     @Test fun `threshold reached entering maps is deferred until active use resumes`() {

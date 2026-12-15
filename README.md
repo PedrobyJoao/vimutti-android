@@ -54,8 +54,8 @@ notifications or close the reminder itself.
 
 Screen time counts while the screen is on and unlocked, including
 reading and watching movies without touching the phone. Time away
-reduces each counter proportionally: an idle period as long as that
-level's interval clears its accumulated time.
+reduces every counter one-to-one: one minute idle cancels one minute
+of accumulated screen time.
 
 The following categories of apps do not count as screen time: maps,
 finance, transport, utilities, work, authentication, government and
@@ -84,9 +84,9 @@ As a normal application, Vimutti uses the following **permissions**:
 
 1. **Display over other apps**: just the ability to show the reminder
    overlay.
-2. **Usage Access**: needed to hide reminders and exclude supported apps
-   from screen time, such as maps and banking apps (you don't want
-   reminders when you're using maps haha)
+2. **Usage Access**: needed to hide reminders and exclude supported
+   apps from screen time, such as maps and banking apps (you don't
+   want reminders when you're using maps haha)
 3. **Notifications (optional)**
 
 TODO: security scam in the pipeline
@@ -99,21 +99,17 @@ Refer to [contributing docs](CONTRIBUTING.md)
 
 - [x] basic reminder functionality with a _non-annoying_ idle time
       tracking
-- [x] supported maps apps do not count as screen time. No reminder shall
-      be shown while using them!
-- [x] more apps excluded from screen time: finance, transport, utilities,
-      work, authentication, government and e-readers. Not all apps are
+- [x] supported apps do not count as screen time. No reminder shall be
+      shown while using them: finance, transport, utilities, work,
+      authentication, government and e-readers. Not all apps are
       supported.
-- [ ] automatic language detection
-  - [ ] some different languages: english, pt-br, spanish...
+- [x] reminder levels (mini, long and rest)
+- [ ] pt-br, spanish
 - [ ] calendar: if you have any specific work to do, e.g.: meeting, in
       your cellphone, you can select a date and time to disable the
       reminder.
   - [ ] google calendar integration: events disable reminder
-- [x] reminder levels (mini, long and rest)
   - [ ] strictness levels for specific days
-- [ ] EXTREME-STRICT option: save last reminder info when phone goes
-      off, keep blocking on recovery
 - [ ] feat: kids version (different messages)
 - [ ] maybe allow users to choose if they want strict version with
       accessibility permission or less strict version without

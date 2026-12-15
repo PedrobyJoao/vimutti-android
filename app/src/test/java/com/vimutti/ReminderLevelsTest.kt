@@ -115,15 +115,15 @@ class ReminderLevelsTest {
         assertRemaining(60_000, 180_000, 720_000)
     }
 
-    @Test fun `idle recovery uses each interval and one snapshot across polling and transitions`() {
+    @Test fun `idle subtracts equal time from every tier across polling and transitions`() {
         session.update(0, ON_AND_UNLOCKED)
         session.update(54_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(60_000, ON_AND_LOCKED, idleAppActive = false)
         session.update(63_000, OFF)
         session.update(66_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(72_000, ON_AND_UNLOCKED, idleAppActive = false)
-        // 54s used, then 18s idle: 70%, 90%, and 97.5% retained.
-        assertRemaining(22_200, 131_400, 667_350)
+        // All three counters retain 36s after 54s use and 18s idle.
+        assertRemaining(24_000, 144_000, 684_000)
 
         val unpolled = ReminderSession(schedule)
         unpolled.update(0, ON_AND_UNLOCKED)
@@ -139,14 +139,18 @@ class ReminderLevelsTest {
 
     @Test fun `full idle recovery of Mini does not erase larger tier usage`() {
         session.update(0, ON_AND_UNLOCKED)
-        session.update(54_000, ON_AND_LOCKED)
-        session.update(114_000, OFF)
-        assertRemaining(60_000, 144_000, 670_500)
-        session.update(234_000, ON_AND_UNLOCKED, idleAppActive = true)
-        assertRemaining(60_000, 180_000, 679_500)
-        session.update(774_000, ON_AND_UNLOCKED, idleAppActive = false)
+        session.update(240_000, ON_AND_LOCKED)
+        assertRemaining(0, 0, 480_000)
+        session.update(300_000, OFF)
+        assertRemaining(60_000, 60_000, 540_000)
+        session.update(420_000, ON_AND_UNLOCKED, idleAppActive = true)
+        assertRemaining(60_000, 180_000, 660_000)
+        session.update(900_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertRemaining(60_000, 180_000, 720_000)
         assertFalse(session.isDue)
+        // Excess idle is not stored for any tier.
+        session.update(901_000, ON_AND_UNLOCKED)
+        assertRemaining(59_000, 179_000, 719_000)
     }
 
     @Test fun `failed display does not start countdown or prevent a larger level becoming due`() {

@@ -45,7 +45,7 @@ class ReminderSessionTest {
         assertTrue(session.isDue)
     }
 
-    @Test fun `idle recovery scales with the configured interval`() {
+    @Test fun `idle cancels usage one to one regardless of configured interval`() {
         for (interval in listOf(60_000L, 600_000L)) {
             val timer = ReminderSession(
                 ReminderSchedule(
@@ -59,47 +59,47 @@ class ReminderSessionTest {
             timer.update(0, ON_AND_UNLOCKED)
             timer.update(used, ON_AND_LOCKED)
             timer.update(used + interval / 10, ON_AND_UNLOCKED)
-            // 90% used * 90% retained = 81% used, leaving 19%.
+            // 90% used minus 10% idle = 80% used, leaving 20%.
             assertEquals(
-                interval * 19 / 100,
+                interval / 5,
                 timer.intervalRemainingMillis,
             )
         }
     }
 
-    @Test fun `idle polling does not compound recovery`() {
+    @Test fun `idle polling and state transitions preserve one to one recovery`() {
         session.update(0, ON_AND_UNLOCKED)
         session.update(30_000, ON_AND_LOCKED)
-        // 15s idle clears 25% of 30s used: 37.5s remain.
+        // 15s idle clears 15s of 30s used.
         session.update(45_000, OFF)
-        assertEquals(37_500L, session.intervalRemainingMillis)
+        assertEquals(45_000L, session.intervalRemainingMillis)
         
-        // 30s total idle halves the original 30s used: 45s remain.
-        // Switching between locked and off keeps one idle snapshot.
+        // 30s total idle clears all 30s used, across locked/off transitions.
         session.update(60_000, ON_AND_LOCKED)
-        assertEquals(45_000L, session.intervalRemainingMillis)
+        assertEquals(60_000L, session.intervalRemainingMillis)
         session.update(60_000, ON_AND_UNLOCKED)
-        assertEquals(45_000L, session.intervalRemainingMillis)
+        assertEquals(60_000L, session.intervalRemainingMillis)
 
         // A new idle period starts from the newly accumulated usage.
         session.update(70_000, ON_AND_LOCKED)
-        // 25s used, then 30s idle: 12.5s used and 47.5s remain.
+        // 10s new use, then 30s idle clears it again.
         session.update(100_000, ON_AND_UNLOCKED)
-        assertEquals(47_500L, session.intervalRemainingMillis)
+        assertEquals(60_000L, session.intervalRemainingMillis)
     }
 
-    @Test fun `idle clears usage at interval boundary and beyond`() {
+    @Test fun `idle clears usage at the exact millisecond without saving excess credit`() {
         session.update(0, ON_AND_UNLOCKED)
         session.update(54_000, ON_AND_LOCKED)
-        session.update(113_999, ON_AND_LOCKED)
-        // The formula leaves 0.9ms used; recovery rounds down to ms.
+        session.update(107_999, ON_AND_LOCKED)
+        // 53,999ms idle leaves exactly one millisecond used.
         assertEquals(59_999L, session.intervalRemainingMillis)
-        // A full 60s idle period clears usage; longer idle adds no credit.
-        session.update(114_000, ON_AND_LOCKED)
+        session.update(108_000, ON_AND_LOCKED)
         assertEquals(60_000L, session.intervalRemainingMillis)
         session.update(600_000, ON_AND_UNLOCKED)
         assertEquals(60_000L, session.intervalRemainingMillis)
         assertFalse(session.isDue)
+        session.update(600_001, ON_AND_UNLOCKED)
+        assertEquals(59_999L, session.intervalRemainingMillis)
     }
 
     @Test fun `due but unshown reminder also receives recovery`() {
@@ -125,12 +125,12 @@ class ReminderSessionTest {
         assertEquals(ON_AND_UNLOCKED, session.screenState)
         assertTrue(session.idleAppActive)
 
-        // 30s in maps recovers half of the 30s previously used.
+        // 30s in maps cancels all 30s previously used.
         session.update(60_000, ON_AND_UNLOCKED, idleAppActive = false)
-        assertEquals(45_000L, session.intervalRemainingMillis)
-        session.update(104_999, ON_AND_UNLOCKED)
+        assertEquals(60_000L, session.intervalRemainingMillis)
+        session.update(119_999, ON_AND_UNLOCKED)
         assertFalse(session.isDue)
-        session.update(105_000, ON_AND_UNLOCKED)
+        session.update(120_000, ON_AND_UNLOCKED)
         assertTrue(session.isDue)
     }
 
@@ -138,12 +138,12 @@ class ReminderSessionTest {
         session.update(0, ON_AND_UNLOCKED)
         session.update(30_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(40_000, ON_AND_UNLOCKED)
-        assertEquals(35_000L, session.intervalRemainingMillis)
+        assertEquals(40_000L, session.intervalRemainingMillis)
         session.update(45_000, ON_AND_LOCKED, idleAppActive = false)
         session.update(50_000, OFF)
         session.update(60_000, ON_AND_UNLOCKED, idleAppActive = true)
-        assertEquals(45_000L, session.intervalRemainingMillis)
-        // A full interval of uninterrupted idle clears all usage.
+        assertEquals(60_000L, session.intervalRemainingMillis)
+        // Further uninterrupted idle keeps usage at zero.
         session.update(90_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(60_000L, session.intervalRemainingMillis)
     }

@@ -174,9 +174,9 @@ class ReminderServiceWindowTest {
         assertNull(advanceNotification())
         power.turnScreenOn(true)
         mainLooper.idle()
-        // 60s idle recovers 54 of the 540s used; 114s now remain.
-        assertEquals(114L, ReminderService.status.remainingSeconds)
-        advance(53_999)
+        // 60s idle cancels 60 of the 540s used; 120s now remain.
+        assertEquals(120L, ReminderService.status.remainingSeconds)
+        advance(59_999)
         assertNull(advanceNotification())
         advance(1)
         assertNotNull(advanceNotification())
@@ -206,7 +206,7 @@ class ReminderServiceWindowTest {
         }
         assertFalse(ReminderService.status.idleAppActive)
         assertNull(advanceNotification())
-        advanceUntil("recovered timer reaches warning threshold", 65_000) { advanceNotification() != null }
+        advanceUntil("recovered timer reaches warning threshold", 75_000) { advanceNotification() != null }
     }
 
     @Test fun `notification denial skips warning without interrupting reminder timing`() {

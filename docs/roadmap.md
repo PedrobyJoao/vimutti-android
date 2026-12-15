@@ -37,51 +37,48 @@ Simply TODOs:
   - [x] feat: reminder levels
   - [x] feat: notification before reminder
   - [x] feat: postpone
-  - [ ] feat: debug version with shorter defaults
-  - [ ] feat: idle apps: uber-like apps, banks, calculator, clock,
+  - [x] feat: idle apps: uber-like apps, banks, calculator, clock,
         work apps (google meeting, zoom, slack...), ... (find a better
         to identify them)
-  - [ ] feat(UI-settings): automatic language detection
-  - [ ] feat: pt-br
-  - [ ] feat: idle time resets screen time in 1-to-1 proportion
-        instead
+  - [x] feat: idle time resets screen time in 1-to-1 proportion
+  - [ ] feat: pt-br, spanish
+  - [ ] feat: disable rest reminder instead
   - [ ] refact: more readable config
+  - [ ] feat: debug version with shorter defaults
+  - [ ] general messages instead of mindfulness
   - [x] CICD: release-please (just copy style from linux-vimutti)
-  - [ ] CICD: skip md files
   - [ ] CI/CD: publish prod build instead of debug
   - [ ] Icon
   - [ ] UI review
   - [ ] CI/CD: publish Google Play when release
 
 - [ ] v0.3
-  - [ ] refact: tests asserting texts :(
+  - [ ] feat: calendar
   - [ ] CI/CD: publish F-Droid when release
   - [ ] CI/CD: security scan
     - [ ] feat: mention security scan in the app
     - [ ] feat: mention security scan in the README
   - [ ] feat: strictness levels for specific days
-  - [ ] feat: calendar
   - [ ] feat: allow users to set their own times for config but put a
         limit of min and max minutes/seconds
-  - [ ] UI: choose your language
-  - [ ] feat: some different languages: english, pt-br, spanish...
   - [ ] reminder/temporary-blocker when accessing social medias (are u
         sure?)
 
 - [ ] Donation
 
 - [ ] v0.4
+  - [ ] feat: kids version
+  - [ ] refact: tests asserting texts :(
+  - [ ] CICD: skip md files
   - [ ] github: unallow direct commit to main/release branches
   - [ ] github: unallow merge to main without tests+build passing
   - [ ] UsageAcess optional
   - [ ] feat: EXTREME-STRICT option: save database, and keep blocking
-  - [ ] release-please
 
 - [ ] v0.5:
   - [ ] feat: google calendar integration
   - [ ] feat: maybe allow users to choose if they want strict version
         with accessibility permission or less strict version without
         accessibility permission.
-  - [ ] feat: kids version
   - [ ] feat: nix flake check and add to CI/CD?
-  - [ ] Contributing.md
+  - [ ] feat: allow user to choose different languages
