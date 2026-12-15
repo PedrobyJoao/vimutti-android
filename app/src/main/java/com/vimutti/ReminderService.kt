@@ -29,7 +29,7 @@ import android.view.WindowManager
 data class ReminderStatus(
     val connected: Boolean = false,
     val screenState: ScreenState = ScreenState.ON_AND_LOCKED,
-    val mapAppActive: Boolean = false,
+    val idleAppActive: Boolean = false,
     val activeLevel: ReminderLevel? = null,
     val nextLevel: ReminderLevel = ReminderLevel.MINI,
     val remainingSeconds: Long = 0,
@@ -235,10 +235,10 @@ class ReminderService : Service() {
         }
         session.update(
             SystemClock.elapsedRealtime(), screenState,
-            mapAppActive = foreground.mapAppActive,
+            idleAppActive = foreground.idleAppActive,
         )
         // A due timer, warning threshold or unlock may arrive between polls.
-        // Check maps again before presenting a window or a new warning.
+        // Check idle apps again before presenting a window or a new warning.
         val warningPending = session.advanceWarningLevel != null &&
             session.advanceWarningLevel != notifiedLevel
         if (unlocked && !checked &&
@@ -247,16 +247,16 @@ class ReminderService : Service() {
             if (!checkForeground()) return
             session.update(
                 SystemClock.elapsedRealtime(), screenState,
-                mapAppActive = foreground.mapAppActive,
+                idleAppActive = foreground.idleAppActive,
             )
         }
         var delay = session.nextUpdateDelayMillis()
         if (session.activeLevel == null) message = null
 
         if (session.screenState != ScreenState.ON_AND_UNLOCKED ||
-            session.mapAppActive
+            session.idleAppActive
         ) {
-            // Never cover the keyguard or an active map app.
+            // Never cover the keyguard or an active idle app.
             // Keep the reminder and message while hiding the window.
             removeOverlay()
         } else {
@@ -314,7 +314,7 @@ class ReminderService : Service() {
         }
         root.dismissButton.isEnabled = !session.postponeVisible &&
             session.screenState == ScreenState.ON_AND_UNLOCKED &&
-                !session.mapAppActive &&
+                !session.idleAppActive &&
                 remaining == 0L
     }
 
@@ -407,7 +407,7 @@ class ReminderService : Service() {
         if (currentScreenState() == ScreenState.ON_AND_UNLOCKED && !checkForeground()) return
         session.update(
             SystemClock.elapsedRealtime(), currentScreenState(),
-            mapAppActive = foreground.mapAppActive,
+            idleAppActive = foreground.idleAppActive,
         )
         val accepted = if (postpone) session.postpone(SystemClock.elapsedRealtime())
             else session.dismiss(SystemClock.elapsedRealtime())
@@ -433,7 +433,7 @@ class ReminderService : Service() {
         status = ReminderStatus(
             connected = connected,
             screenState = session.screenState,
-            mapAppActive = session.mapAppActive,
+            idleAppActive = session.idleAppActive,
             activeLevel = session.activeLevel.takeIf { session.showing },
             nextLevel = session.nextLevel,
             remainingSeconds = session.remainingSeconds,

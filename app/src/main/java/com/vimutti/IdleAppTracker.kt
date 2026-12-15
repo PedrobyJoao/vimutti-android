@@ -1,7 +1,7 @@
 package com.vimutti
 
 /** Activity lifecycle metadata only; no screen content or retained history. */
-internal class MapAppTracker(private val mapPackages: Set<String>) {
+internal class IdleAppTracker(private val idlePackages: Set<String>) {
     enum class Event { RESUMED, PAUSED, STOPPED }
 
     private data class Activity(val app: String, val name: String?)
@@ -9,8 +9,8 @@ internal class MapAppTracker(private val mapPackages: Set<String>) {
     private var paused = false
     private var systemUiActive = false
 
-    val mapAppActive: Boolean
-        get() = foreground?.app in mapPackages && (!paused || systemUiActive)
+    val idleAppActive: Boolean
+        get() = foreground?.app in idlePackages && (!paused || systemUiActive)
 
     fun onEvent(event: Event, app: String?, name: String?) {
         if (app.isNullOrBlank()) return

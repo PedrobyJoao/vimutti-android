@@ -1,7 +1,7 @@
 package com.vimutti
 
 internal data class UsageActivityEvent(
-    val kind: MapAppTracker.Event,
+    val kind: IdleAppTracker.Event,
     val app: String?,
     val name: String?,
 )
@@ -9,11 +9,11 @@ internal data class UsageActivityEvent(
 /** One bounded bootstrap, then only new events (including across screen-off). */
 internal class ForegroundUsage(
     private val readEvents: (Long, Long) -> Sequence<UsageActivityEvent>,
-    mapPackages: Set<String> = ReminderConfig.MAP_APP_PACKAGES,
+    idlePackages: Set<String> = IdleApps.IDLE_APP_PACKAGES,
 ) {
-    private val tracker = MapAppTracker(mapPackages)
+    private val tracker = IdleAppTracker(idlePackages)
     private var queriedUntil: Long? = null
-    val mapAppActive: Boolean get() = tracker.mapAppActive
+    val idleAppActive: Boolean get() = tracker.idleAppActive
 
     fun check(now: Long = System.currentTimeMillis()) {
         val previous = queriedUntil

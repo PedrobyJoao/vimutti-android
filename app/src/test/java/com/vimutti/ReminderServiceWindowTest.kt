@@ -193,18 +193,18 @@ class ReminderServiceWindowTest {
         advance(530_000)
         resumeActivity("com.google.android.apps.maps")
         advanceUntil("maps is detected before the warning threshold", 5_500) {
-            ReminderService.status.mapAppActive
+            ReminderService.status.idleAppActive
         }
-        assertTrue(ReminderService.status.mapAppActive)
+        assertTrue(ReminderService.status.idleAppActive)
         assertNull(advanceNotification())
         advance(60_000)
         assertNull(advanceNotification())
         assertNull(overlay())
         resumeActivity("test.browser")
         advanceUntil("leaving maps resumes active use", 5_500) {
-            !ReminderService.status.mapAppActive
+            !ReminderService.status.idleAppActive
         }
-        assertFalse(ReminderService.status.mapAppActive)
+        assertFalse(ReminderService.status.idleAppActive)
         assertNull(advanceNotification())
         advanceUntil("recovered timer reaches warning threshold", 65_000) { advanceNotification() != null }
     }
@@ -234,23 +234,23 @@ class ReminderServiceWindowTest {
         assertNotNull(overlay())
     }
 
-    @Test fun `maps removes the active window then restores its message with continued countdown`() {
+    @Test fun `banking removes the active window then restores its message with continued countdown`() {
         showReminder()
         val original = checkNotNull(overlay())
         val message = original.messageView.text.toString()
 
-        resumeActivity("com.google.android.apps.maps")
-        advanceUntil("map foreground hides the reminder", 5_500) {
-            ReminderService.status.mapAppActive && overlay() == null
+        resumeActivity("com.nu.production")
+        advanceUntil("bank foreground hides the reminder", 5_500) {
+            ReminderService.status.idleAppActive && overlay() == null
         }
-        assertTrue(ReminderService.status.mapAppActive)
+        assertTrue(ReminderService.status.idleAppActive)
         assertTrue(ReminderService.status.showing)
         assertFalse(original.isAttachedToWindow)
         assertNull(overlay())
 
         advance(5_000)
         resumeActivity("test.browser")
-        advanceUntil("leaving maps restores the reminder", 5_500) { overlay() != null }
+        advanceUntil("leaving banking restores the reminder", 5_500) { overlay() != null }
         val restored = checkNotNull(overlay())
         assertNotSame(original, restored)
         assertTrue(restored.isAttachedToWindow)
@@ -491,7 +491,7 @@ class ReminderServiceWindowTest {
         val message = checkNotNull(overlay()).messageView.text.toString()
         checkNotNull(overlay()).postponeButton.performClick()
         resumeActivity("com.google.android.apps.maps")
-        advanceUntil("maps is detected", 5_500) { ReminderService.status.mapAppActive }
+        advanceUntil("maps is detected", 5_500) { ReminderService.status.idleAppActive }
         advance(30_000)
         assertNull(overlay())
         resumeActivity("test.browser")

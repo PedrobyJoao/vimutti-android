@@ -74,7 +74,7 @@
     </plurals>
     <string name="screen_time_title">Screen time and idle time</string>
     <string name="screen_time_summary">Screen time counts while your screen is on and unlocked, even when you’re reading or watching something without touching it.</string>
-    <string name="idle_time_summary">Turning the screen off or locking your phone counts as idle. Some apps, such as maps, also count as idle while you’re using them. We’re still adding more, including banking apps—not all apps are supported yet.</string>
+    <string name="idle_time_summary">Turning the screen off or locking your phone counts as idle. Supported maps, finance, transport, utility, work and authentication apps also count as idle while you’re using them. Not all apps are supported.</string>
     <string name="app_version">Version %1$s</string>
     <string name="footer_source">Source</string>
     <string name="report_problem">Report a problem ↗</string>

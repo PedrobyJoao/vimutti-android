@@ -14,9 +14,9 @@ internal class AndroidUsageEvents(context: Context) {
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             val kind = when (event.eventType) {
-                UsageEvents.Event.ACTIVITY_RESUMED -> MapAppTracker.Event.RESUMED
-                UsageEvents.Event.ACTIVITY_PAUSED -> MapAppTracker.Event.PAUSED
-                UsageEvents.Event.ACTIVITY_STOPPED -> MapAppTracker.Event.STOPPED
+                UsageEvents.Event.ACTIVITY_RESUMED -> IdleAppTracker.Event.RESUMED
+                UsageEvents.Event.ACTIVITY_PAUSED -> IdleAppTracker.Event.PAUSED
+                UsageEvents.Event.ACTIVITY_STOPPED -> IdleAppTracker.Event.STOPPED
                 else -> continue
             }
             yield(UsageActivityEvent(

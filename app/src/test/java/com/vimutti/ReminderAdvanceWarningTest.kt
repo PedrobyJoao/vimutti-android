@@ -84,18 +84,18 @@ class ReminderAdvanceWarningTest {
         assertEquals(MINI, session.takeAdvanceWarning())
         session.update(90_000, ON_AND_LOCKED)
         assertNull(session.advanceWarningLevel)
-        session.update(91_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(91_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertNull(session.takeAdvanceWarning())
-        session.update(92_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(92_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(MINI, session.advanceWarningLevel)
         assertNull(session.takeAdvanceWarning())
     }
 
     @Test fun `threshold reached entering maps is deferred until active use resumes`() {
         session.update(0, ON_AND_UNLOCKED)
-        session.update(65_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(65_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertNull(session.takeAdvanceWarning())
-        session.update(66_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(66_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(MINI, session.takeAdvanceWarning())
     }
 

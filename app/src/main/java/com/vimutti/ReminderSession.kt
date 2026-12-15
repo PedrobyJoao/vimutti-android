@@ -30,7 +30,7 @@ class ReminderSession(
 
     var screenState = ScreenState.ON_AND_LOCKED
         private set
-    var mapAppActive = false
+    var idleAppActive = false
         private set
     var activeLevel: ReminderLevel? = null
         private set
@@ -46,7 +46,7 @@ class ReminderSession(
             reminderElapsedMillis >= postponeInitialDelayMillis
     private val idle: Boolean
         get() = screenState != ScreenState.ON_AND_UNLOCKED ||
-            mapAppActive
+            idleAppActive
     
     /** A postponed reminder retains its place; otherwise largest level wins ties. */
     val nextLevel: ReminderLevel
@@ -89,13 +89,13 @@ class ReminderSession(
         now: Long,
         screenState: ScreenState,
         countdownPaused: Boolean = false,
-        mapAppActive: Boolean = this.mapAppActive,
+        idleAppActive: Boolean = this.idleAppActive,
     ) {
         val elapsed = updatedAt?.let { now - it } ?: 0L
         require(elapsed >= 0)
         val remaining = countdownRemainingMillis
         if (remaining != null) {
-            // Only a display failure pauses time, never lock/off/maps.
+            // Only a display failure pauses time, never lock/off/idle apps.
             if (!this.countdownPaused || idle) {
                 countdownRemainingMillis =
                     (remaining - elapsed).coerceAtLeast(0)
@@ -130,7 +130,7 @@ class ReminderSession(
             clearReminder()
         }
         val nextIdle = screenState != ScreenState.ON_AND_UNLOCKED ||
-            mapAppActive
+            idleAppActive
         if (!nextIdle || showing) {
             idleSince = null
         } else if (idleSince == null) {
@@ -139,7 +139,7 @@ class ReminderSession(
         }
         updatedAt = now
         this.screenState = screenState
-        this.mapAppActive = mapAppActive
+        this.idleAppActive = idleAppActive
         this.countdownPaused = countdownPaused && !nextIdle
         for (level in ReminderLevel.entries) {
             if (intervalRemainingMillis(level) > advanceWarningMillis) {
@@ -203,7 +203,7 @@ class ReminderSession(
     fun nextUpdateDelayMillis(): Long? = when (screenState) {
         ScreenState.OFF -> null
         ScreenState.ON_AND_LOCKED -> ReminderConfig.LOCK_CHECK_MILLIS
-        ScreenState.ON_AND_UNLOCKED -> if (mapAppActive) {
+        ScreenState.ON_AND_UNLOCKED -> if (idleAppActive) {
             ReminderConfig.APP_USAGE_POLL_MILLIS
         } else if (showing && (countdownSeconds > 0 || postponeVisible)) {
             ReminderConfig.COUNTDOWN_CHECK_MILLIS

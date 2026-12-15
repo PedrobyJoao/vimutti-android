@@ -57,7 +57,8 @@ reading and watching movies without touching the phone. Time away
 reduces each counter proportionally: an idle period as long as that
 level's interval clears its accumulated time.
 
-Some apps are considered as idle such as maps, banks...
+Supported maps, finance, transport, utility, work and authentication apps
+count as idle while you’re using them. Not all apps are supported.
 
 ### Security and data privacy
 
@@ -99,7 +100,7 @@ Refer to [contributing docs](CONTRIBUTING.md)
       tracking
 - [x] maps apps are considered idle time. No reminder shall be shown
       while using maps apps!
-- [ ] add more idle apps: banks, calculator, clock...
+- [x] more idle apps: finance, transport, utilities, work and authentication
 - [ ] automatic language detection
   - [ ] some different languages: english, pt-br, spanish...
 - [ ] calendar: if you have any specific work to do, e.g.: meeting, in

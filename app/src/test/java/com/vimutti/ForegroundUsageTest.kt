@@ -1,6 +1,6 @@
 package com.vimutti
 
-import com.vimutti.MapAppTracker.Event.*
+import com.vimutti.IdleAppTracker.Event.*
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -12,18 +12,51 @@ class ForegroundUsageTest {
         events.asSequence()
     }, setOf("test.maps"))
 
+    @Test fun `default packages treat every configured app category as idle`() {
+        val configured = ForegroundUsage({ _, _ -> events.asSequence() })
+        val apps = listOf(
+            "com.google.android.apps.maps", // Maps
+            "com.nu.production", // Finance
+            "com.ubercab", // Transport
+            "com.google.android.dialer", // Utilities
+            "us.zoom.videomeetings", // Work
+            "com.x8bit.bitwarden", // Authentication
+        )
+        for ((index, app) in apps.withIndex()) {
+            val now = 1_000_000L + index * 10_000L
+            events = listOf(UsageActivityEvent(RESUMED, app, "Activity"))
+            configured.check(now)
+            assertTrue(app, configured.idleAppActive)
+            events = listOf(UsageActivityEvent(PAUSED, app, "Activity"))
+            configured.check(now + 5_000)
+            assertFalse("Background $app must not exempt other apps", configured.idleAppActive)
+        }
+    }
+
+    @Test fun `default exemptions require exact packages not names prefixes or system branding`() {
+        val configured = ForegroundUsage({ _, _ -> events.asSequence() })
+        for (app in listOf(
+            "com.ubercab.other", "com.Slack.other", "com.slack", "com.google.android.dialer.other",
+            "com.android.chrome", "com.android.vending", "test.authenticator",
+        )) {
+            events = listOf(UsageActivityEvent(RESUMED, app, "Calculator"))
+            configured.check(1_000_000)
+            assertFalse(app, configured.idleAppActive)
+        }
+    }
+
     @Test fun `first check is bounded then polls query only new events`() {
         events = listOf(UsageActivityEvent(RESUMED, "test.maps", "Map"))
         usage.check(100_000_000)
         assertEquals(listOf(13_600_000L to 100_000_000L), queries)
-        assertTrue(usage.mapAppActive)
+        assertTrue(usage.idleAppActive)
         events = emptyList()
         usage.check(100_005_000)
         assertEquals(100_000_000L to 100_005_000L, queries.last())
-        assertTrue(usage.mapAppActive)
+        assertTrue(usage.idleAppActive)
         events = listOf(UsageActivityEvent(RESUMED, "test.browser", "Browser"))
         usage.check(100_010_000)
-        assertFalse(usage.mapAppActive)
+        assertFalse(usage.idleAppActive)
     }
 
     @Test fun `screen off gap queries intervening transitions rather than reusing stale map state`() {
@@ -32,7 +65,7 @@ class ForegroundUsageTest {
         events = listOf(UsageActivityEvent(PAUSED, "test.maps", "Map"))
         usage.check(86_000_000)
         assertEquals(1_000_000L to 86_000_000L, queries.last())
-        assertFalse(usage.mapAppActive)
+        assertFalse(usage.idleAppActive)
     }
 
     @Test fun `clock rollback resets the cursor and stale state`() {
@@ -41,7 +74,7 @@ class ForegroundUsageTest {
         events = emptyList()
         usage.check(100_000)
         assertEquals(0L to 100_000L, queries.last())
-        assertFalse(usage.mapAppActive)
+        assertFalse(usage.idleAppActive)
     }
 
     @Test fun `query failure is surfaced rather than accepted as a successful check`() {
@@ -58,7 +91,7 @@ class ForegroundUsageTest {
         fun update(now: Long, app: String) {
             events = listOf(UsageActivityEvent(RESUMED, app, "Activity"))
             usage.check(1_000_000 + now)
-            session.update(now, ScreenState.ON_AND_UNLOCKED, mapAppActive = usage.mapAppActive)
+            session.update(now, ScreenState.ON_AND_UNLOCKED, idleAppActive = usage.idleAppActive)
         }
         update(0, "test.browser")
         update(30_000, "test.maps")

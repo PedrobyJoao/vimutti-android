@@ -51,7 +51,7 @@ class ReminderLevelsTest {
         session.update(165_000, ON_AND_UNLOCKED)
         session.show(165_000)
         assertEquals(MINI, session.activeLevel)
-        session.update(168_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(168_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(169_000, ON_AND_LOCKED)
         session.update(170_000, OFF)
         session.update(900_000, OFF)
@@ -59,7 +59,7 @@ class ReminderLevelsTest {
         assertRemaining(0, 15_000, 555_000)
         assertFalse(session.dismiss(900_000))
 
-        session.update(901_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(901_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(MINI, session.activeLevel)
         assertRemaining(0, 15_000, 555_000)
         assertTrue(session.dismiss(901_000))
@@ -117,11 +117,11 @@ class ReminderLevelsTest {
 
     @Test fun `idle recovery uses each interval and one snapshot across polling and transitions`() {
         session.update(0, ON_AND_UNLOCKED)
-        session.update(54_000, ON_AND_UNLOCKED, mapAppActive = true)
-        session.update(60_000, ON_AND_LOCKED, mapAppActive = false)
+        session.update(54_000, ON_AND_UNLOCKED, idleAppActive = true)
+        session.update(60_000, ON_AND_LOCKED, idleAppActive = false)
         session.update(63_000, OFF)
-        session.update(66_000, ON_AND_UNLOCKED, mapAppActive = true)
-        session.update(72_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(66_000, ON_AND_UNLOCKED, idleAppActive = true)
+        session.update(72_000, ON_AND_UNLOCKED, idleAppActive = false)
         // 54s used, then 18s idle: 70%, 90%, and 97.5% retained.
         assertRemaining(22_200, 131_400, 667_350)
 
@@ -142,9 +142,9 @@ class ReminderLevelsTest {
         session.update(54_000, ON_AND_LOCKED)
         session.update(114_000, OFF)
         assertRemaining(60_000, 144_000, 670_500)
-        session.update(234_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(234_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertRemaining(60_000, 180_000, 679_500)
-        session.update(774_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(774_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertRemaining(60_000, 180_000, 720_000)
         assertFalse(session.isDue)
     }
@@ -170,12 +170,12 @@ class ReminderLevelsTest {
             timer.update(60_000, ON_AND_UNLOCKED)
             timer.show(60_000)
             timer.update(63_000, ON_AND_UNLOCKED, countdownPaused = true)
-            timer.update(90_000, hidden, mapAppActive = hidden == ON_AND_UNLOCKED)
+            timer.update(90_000, hidden, idleAppActive = hidden == ON_AND_UNLOCKED)
             assertEquals(7_000L, timer.countdownRemainingMillis)
             timer.update(93_000, hidden)
             assertEquals(4_000L, timer.countdownRemainingMillis)
             assertEquals(120_000L, timer.intervalRemainingMillis(LONG))
-            timer.update(100_000, ON_AND_UNLOCKED, mapAppActive = false)
+            timer.update(100_000, ON_AND_UNLOCKED, idleAppActive = false)
             assertTrue(timer.dismiss(100_000))
             assertEquals(120_000L, timer.intervalRemainingMillis(LONG))
         }

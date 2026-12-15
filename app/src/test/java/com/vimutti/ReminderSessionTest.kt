@@ -120,13 +120,13 @@ class ReminderSessionTest {
 
     @Test fun `map use recovers time then normal counting resumes`() {
         session.update(0, ON_AND_UNLOCKED)
-        session.update(30_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(30_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertEquals(30_000L, session.intervalRemainingMillis)
         assertEquals(ON_AND_UNLOCKED, session.screenState)
-        assertTrue(session.mapAppActive)
+        assertTrue(session.idleAppActive)
 
         // 30s in maps recovers half of the 30s previously used.
-        session.update(60_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(60_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(45_000L, session.intervalRemainingMillis)
         session.update(104_999, ON_AND_UNLOCKED)
         assertFalse(session.isDue)
@@ -136,21 +136,21 @@ class ReminderSessionTest {
 
     @Test fun `maps lock and screen off form one idle period`() {
         session.update(0, ON_AND_UNLOCKED)
-        session.update(30_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(30_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(40_000, ON_AND_UNLOCKED)
         assertEquals(35_000L, session.intervalRemainingMillis)
-        session.update(45_000, ON_AND_LOCKED, mapAppActive = false)
+        session.update(45_000, ON_AND_LOCKED, idleAppActive = false)
         session.update(50_000, OFF)
-        session.update(60_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(60_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertEquals(45_000L, session.intervalRemainingMillis)
         // A full interval of uninterrupted idle clears all usage.
-        session.update(90_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(90_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(60_000L, session.intervalRemainingMillis)
     }
 
     @Test fun `entering maps when due suppresses and recovers it`() {
         session.update(0, ON_AND_UNLOCKED)
-        session.update(60_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(60_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertFalse(session.isDue)
         assertFalse(session.showing)
         // No busy loop when the interval is zero but maps is active.
@@ -158,16 +158,16 @@ class ReminderSessionTest {
             ReminderConfig.APP_USAGE_POLL_MILLIS,
             session.nextUpdateDelayMillis(),
         )
-        session.update(90_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(90_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(30_000L, session.intervalRemainingMillis)
         assertFalse(session.isDue)
     }
 
     @Test fun `existing reminder counts down in maps and returns`() {
         showReminder()
-        session.update(63_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(63_000, ON_AND_UNLOCKED, idleAppActive = true)
         assertEquals(7_000L, session.countdownRemainingMillis)
-        session.update(65_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(65_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertEquals(5_000L, session.countdownRemainingMillis)
         assertTrue(session.showing)
         assertFalse(session.dismiss(65_000))
@@ -176,13 +176,13 @@ class ReminderSessionTest {
 
     @Test fun `finished reminder in maps still needs dismissal`() {
         showReminder()
-        session.update(63_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(63_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(130_000, ON_AND_UNLOCKED)
         assertEquals(0L, session.countdownSeconds)
         assertEquals(0L, session.intervalRemainingMillis)
         assertTrue(session.showing)
         assertFalse(session.dismiss(130_000))
-        session.update(140_000, ON_AND_UNLOCKED, mapAppActive = false)
+        session.update(140_000, ON_AND_UNLOCKED, idleAppActive = false)
         assertTrue(session.showing)
         assertTrue(session.dismiss(140_000))
         assertEquals(60_000L, session.intervalRemainingMillis)
@@ -190,14 +190,14 @@ class ReminderSessionTest {
 
     @Test fun `maps lock and off all continue an active countdown`() {
         showReminder()
-        session.update(63_000, ON_AND_UNLOCKED, mapAppActive = true)
+        session.update(63_000, ON_AND_UNLOCKED, idleAppActive = true)
         session.update(65_000, ON_AND_LOCKED)
         session.update(100_000, OFF)
         assertEquals(0L, session.countdownRemainingMillis)
         assertNull(session.nextUpdateDelayMillis())
         session.update(102_000, ON_AND_UNLOCKED)
         assertEquals(0L, session.countdownRemainingMillis)
-        assertTrue(session.mapAppActive)
+        assertTrue(session.idleAppActive)
     }
 
     @Test fun `countdown pause does not count as idle`() {
