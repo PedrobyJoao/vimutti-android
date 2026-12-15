@@ -1,3 +1,20 @@
+We went first with 3. Accessibility Overlay but even for me it was
+quite annoying to have to disable it to access certain banking apps.
+
+It'll be even more cumbersome for non-tech users. This app is not only
+for young people skilled with their smartphones but also people that
+are not really experienced in handling phone configs and etc.
+
+Also, it's one of the only screen-usage control apps that don't rely
+on accessibility, so I think that is a good point.
+
+Moreover, maybe we'll give the option to use the app as an
+accessibility in the future. Afterall, **accessibility provides us the
+ability to make the app more strict (e.g.: not allowing users to roll
+over notifications)**
+
+--
+
 # Vimutti: enforcement options
 
 Screen pinning is excluded because each new session requires system
@@ -37,8 +54,8 @@ capabilities need device validation.
    intercepts touches during the countdown.
 2. **Pros:** Stronger than the current overlay; can cover
    notifications and block ordinary interaction; no per-reminder
-   confirmation.
-   Screen-content reading is unnecessary for the barrier itself.
+   confirmation. Screen-content reading is unnecessary for the barrier
+   itself.
 3. **Limitations:** Still an overlay. System escapes, lock-screen
    behavior, navigation modes, and OEM differences need testing.
    Accessibility use requires Play-policy review.
@@ -73,8 +90,8 @@ capabilities need device validation.
 1. **How it works:** A helper running with shell privileges uses
    system-disable controls for Home, Recents, status-bar expansion,
    and Quick Settings while a normal Activity displays the countdown.
-2. **Pros:** Genuine restriction controls without an overlay, root,
-   or device-owner enrollment.
+2. **Pros:** Genuine restriction controls without an overlay, root, or
+   device-owner enrollment.
 3. **Limitations:** Not an ordinary consumer-app capability. Requires
    debugging setup and a running privileged helper; reboot behavior,
    OEM compatibility, and reliable restoration must be validated.
@@ -85,8 +102,8 @@ capabilities need device validation.
 
 Accessibility-based options need clear disclosure and consent. They
 must not prevent users from disabling the service contrary to Google
-Play policy. Sideloaded installations may also require
-**Allow restricted settings** before service activation.
+Play policy. Sideloaded installations may also require **Allow
+restricted settings** before service activation.
 
 ## 2. Managed-device kiosk — Lock Task Mode
 
