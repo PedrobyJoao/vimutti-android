@@ -1,5 +1,6 @@
 package com.vimutti
 
+import android.Manifest
 import android.app.AppOpsManager
 import android.app.KeyguardManager
 import android.app.Notification
@@ -13,6 +14,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.content.pm.ServiceInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -80,6 +82,7 @@ class ReminderService : Service() {
     private var connected = false
     private var receiverRegistered = false
     private var error: String? = null
+    private var notifiedLevel: ReminderLevel? = null
 
     private val accessChanged = AppOpsManager.OnOpChangedListener { _, _ ->
         handler.post {
@@ -114,6 +117,7 @@ class ReminderService : Service() {
         appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, packageName, accessChanged)
         appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, accessChanged)
         session = newSession()
+        clearAdvanceNotification()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -181,6 +185,7 @@ class ReminderService : Service() {
         connected = false
         handler.removeCallbacks(update)
         removeOverlay()
+        clearAdvanceNotification()
         status = ReminderStatus(error = error)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -234,9 +239,13 @@ class ReminderService : Service() {
             SystemClock.elapsedRealtime(), screenState,
             mapAppActive = foreground.mapAppActive,
         )
-        // A due timer or unlock may arrive between polls. Check again before
-        // adding any window, including restoration of the same reminder.
-        if (unlocked && overlay == null && (session.isDue || session.showing) && !checked) {
+        // A due timer, warning threshold or unlock may arrive between polls.
+        // Check maps again before presenting a window or a new warning.
+        val warningPending = session.advanceWarningLevel != null &&
+            session.advanceWarningLevel != notifiedLevel
+        if (unlocked && !checked &&
+            ((overlay == null && (session.isDue || session.showing)) || warningPending)
+        ) {
             if (!checkForeground()) return
             session.update(
                 SystemClock.elapsedRealtime(), screenState,
@@ -277,6 +286,7 @@ class ReminderService : Service() {
             }
         }
 
+        updateAdvanceNotification()
         publishStatus()
         // Keep checking a lit lock screen even if USER_PRESENT is
         // missed. Screen-off cancels checks until the next broadcast.
@@ -303,6 +313,44 @@ class ReminderService : Service() {
             session.screenState == ScreenState.ON_AND_UNLOCKED &&
                 !session.mapAppActive &&
                 remaining == 0L
+    }
+
+    private fun updateAdvanceNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        val allowed = manager.areNotificationsEnabled() &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+        if (!allowed || notifiedLevel != session.advanceWarningLevel) {
+            clearAdvanceNotification()
+        }
+        val level = session.takeAdvanceWarning() ?: return
+        if (!allowed) return
+        try {
+            val channel = "advance_reminders"
+            manager.createNotificationChannel(NotificationChannel(
+                channel, getString(R.string.advance_notification_channel), NotificationManager.IMPORTANCE_DEFAULT,
+            ))
+            val open = PendingIntent.getActivity(
+                this, 0, Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            manager.notify(2, Notification.Builder(this, channel)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(advanceNotificationTitle(this, level))
+                .setContentText(advanceNotificationText(this, session.remainingSeconds))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build())
+            notifiedLevel = level
+        } catch (_: SecurityException) {
+            // Permission can change between checking and posting. Reminders
+            // must continue even when the optional warning cannot be shown.
+        }
+    }
+
+    private fun clearAdvanceNotification() {
+        getSystemService(NotificationManager::class.java).cancel(2)
+        notifiedLevel = null
     }
 
     private fun addOverlay(text: String) {
@@ -402,6 +450,7 @@ class ReminderService : Service() {
             receiverRegistered = false
         }
         removeOverlay()
+        clearAdvanceNotification()
         message = null
         appOps.stopWatchingMode(accessChanged)
         status = ReminderStatus(error = error)

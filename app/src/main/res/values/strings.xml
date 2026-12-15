@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Vimutti</string>
+    <string name="advance_notification_channel">Upcoming reminders</string>
+    <string name="advance_notification_title">%1$s break in %2$s</string>
+    <string name="advance_notification_text">Your next break starts in %1$s of active phone use.</string>
     <string name="reminder_dismiss">Dismiss</string>
     <plurals name="reminder_dismiss_countdown">
         <item quantity="one">Dismiss (%d second)</item>

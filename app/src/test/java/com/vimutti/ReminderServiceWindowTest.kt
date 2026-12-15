@@ -5,6 +5,7 @@ import android.app.AppOpsManager
 import android.app.Application
 import android.app.KeyguardManager
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Intent
@@ -78,6 +79,7 @@ class ReminderServiceWindowTest {
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
         val window = checkNotNull(overlay())
         assertTrue(window.isAttachedToWindow)
+        assertNull(advanceNotification())
         val params = window.layoutParams as WindowManager.LayoutParams
         assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, params.type)
         assertEquals(WindowManager.LayoutParams.MATCH_PARENT, params.width)
@@ -92,6 +94,141 @@ class ReminderServiceWindowTest {
         assertFalse(window.isAttachedToWindow)
         assertNull(overlay())
         assertFalse(ReminderService.status.showing)
+    }
+
+    @Test fun `advance notification is separate from service notification and clears when reminder starts`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        val leadTime = ReminderConfig.ADVANCE_WARNING_MILLIS
+        advance(ReminderConfig.SCHEDULE.mini.intervalMillis - leadTime - 1)
+        assertNull(advanceNotification())
+        advance(1)
+        val warning = checkNotNull(advanceNotification())
+        assertTrue(
+            checkNotNull(warning.extras.getString(Notification.EXTRA_TITLE))
+                .contains(app.getString(R.string.reminder_level_mini)),
+        )
+        val manager = app.getSystemService(NotificationManager::class.java)
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, manager.getNotificationChannel(warning.channelId).importance)
+        assertTrue(warning.flags and Notification.FLAG_ONGOING_EVENT == 0)
+        assertNotNull(warning.contentIntent)
+        advance(5_000)
+        assertSame(warning, advanceNotification())
+        advance(leadTime - 5_000)
+        assertNotNull(overlay())
+        assertNull(advanceNotification())
+        assertNotNull(shadowOf(service).lastForegroundNotification)
+    }
+
+    @Test fun `advance notification text includes the supplied duration`() {
+        assertEquals(
+            app.getString(R.string.advance_notification_text, "30 seconds"),
+            advanceNotificationText(app, 30),
+        )
+    }
+
+    @Test fun `advance notification title describes configured lead times and break types`() {
+        val cases = listOf(
+            Triple(ReminderLevel.MINI, 1_000L, "1 second"),
+            Triple(ReminderLevel.LONG, 30_000L, "30 seconds"),
+            Triple(ReminderLevel.MINI, 60_000L, "1 minute"),
+            Triple(ReminderLevel.REST, 120_000L, "2 minutes"),
+            Triple(ReminderLevel.REST, 3_600_000L, "1 hour"),
+        )
+        val labels = mapOf(
+            ReminderLevel.MINI to R.string.reminder_level_mini,
+            ReminderLevel.LONG to R.string.reminder_level_long,
+            ReminderLevel.REST to R.string.reminder_level_rest,
+        )
+        for ((level, leadTime, duration) in cases) {
+            assertEquals(
+                app.getString(R.string.advance_notification_title, app.getString(labels.getValue(level)), duration),
+                advanceNotificationTitle(app, level, leadTime),
+            )
+        }
+    }
+
+    @Test fun `dismissing warning does not cause polling to post it again`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        advance(540_000)
+        assertNotNull(advanceNotification())
+        app.getSystemService(NotificationManager::class.java).cancel(2)
+        advance(10_000)
+        assertNull(advanceNotification())
+    }
+
+    @Test fun `idle clears stale warning and active use after recovery warns again`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        advance(540_000)
+        assertNotNull(advanceNotification())
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        power.turnScreenOn(false)
+        mainLooper.idle()
+        assertNull(advanceNotification())
+        advance(60_000)
+        assertNull(advanceNotification())
+        power.turnScreenOn(true)
+        mainLooper.idle()
+        // 60s idle recovers 54 of the 540s used; 114s now remain.
+        assertEquals(114L, ReminderService.status.remainingSeconds)
+        advance(53_999)
+        assertNull(advanceNotification())
+        advance(1)
+        assertNotNull(advanceNotification())
+        controller.destroy()
+        assertNull(advanceNotification())
+        controller = Robolectric.buildService(ReminderService::class.java).create()
+        controller.startCommand(0, 2)
+        assertNull(advanceNotification())
+    }
+
+    @Test fun `maps suppress advance warnings while reminder timing recovers`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        advance(530_000)
+        resumeActivity("com.google.android.apps.maps")
+        advanceUntil("maps is detected before the warning threshold", 5_500) {
+            ReminderService.status.mapAppActive
+        }
+        assertTrue(ReminderService.status.mapAppActive)
+        assertNull(advanceNotification())
+        advance(60_000)
+        assertNull(advanceNotification())
+        assertNull(overlay())
+        resumeActivity("test.browser")
+        advanceUntil("leaving maps resumes active use", 5_500) {
+            !ReminderService.status.mapAppActive
+        }
+        assertFalse(ReminderService.status.mapAppActive)
+        assertNull(advanceNotification())
+        advanceUntil("recovered timer reaches warning threshold", 65_000) { advanceNotification() != null }
+    }
+
+    @Test fun `notification denial skips warning without interrupting reminder timing`() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        advance(540_000)
+        assertNull(advanceNotification())
+        assertTrue(ReminderService.status.connected)
+        assertEquals(60L, ReminderService.status.remainingSeconds)
+        advance(60_000)
+        assertNotNull(overlay())
+        assertNull(ReminderService.status.error)
+    }
+
+    @Test fun `revoking notification permission clears warning without stopping reminders`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        advance(540_000)
+        assertNotNull(advanceNotification())
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        advance(5_000)
+        assertNull(advanceNotification())
+        assertTrue(ReminderService.status.connected)
+        advance(55_000)
+        assertNotNull(overlay())
     }
 
     @Test fun `maps removes the active window then restores its message with continued countdown`() {
@@ -180,6 +317,9 @@ class ReminderServiceWindowTest {
     }
 
     private fun advance(millis: Long) = mainLooper.idleFor(Duration.ofMillis(millis))
+
+    private fun advanceNotification(): Notification? =
+        shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(2)
 
     private fun advanceUntil(message: String, timeoutMillis: Long, condition: () -> Boolean) {
         var waited = 0L

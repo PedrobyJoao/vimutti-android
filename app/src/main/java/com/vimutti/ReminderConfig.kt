@@ -3,6 +3,8 @@ package com.vimutti
 object ReminderConfig {
     
     // User facing config
+    const val ADVANCE_WARNING_MILLIS = 60_000L
+
     val SCHEDULE = ReminderSchedule(
         mini = ReminderTiming(10 * 60_000L, 20_000L),
         long = ReminderTiming(30 * 60_000L, 5 * 60_000L),

@@ -9,10 +9,12 @@ enum class ScreenState {
 /** In-memory timing; callers supply monotonic milliseconds. */
 class ReminderSession(
     private val schedule: ReminderSchedule = ReminderConfig.SCHEDULE,
+    private val advanceWarningMillis: Long = ReminderConfig.ADVANCE_WARNING_MILLIS,
 ) {
     private var updatedAt: Long? = null
     private var idleSince: Long? = null
     private val accumulatedMillis = LongArray(ReminderLevel.entries.size)
+    private val advanceWarned = BooleanArray(ReminderLevel.entries.size)
     private var idleAccumulatedMillis = accumulatedMillis.copyOf()
     private var countdownPaused = false
 
@@ -47,6 +49,20 @@ class ReminderSession(
         get() = seconds(intervalRemainingMillis)
     val countdownSeconds: Long
         get() = seconds(countdownRemainingMillis ?: 0L)
+
+    /** Only the next reminder is advertised; ties use normal tier precedence. */
+    val advanceWarningLevel: ReminderLevel?
+        get() = nextLevel.takeIf {
+            !idle && !showing && intervalRemainingMillis in 1..advanceWarningMillis
+        }
+
+    /** Consume once per approach to a reminder, even if notifications are blocked. */
+    fun takeAdvanceWarning(): ReminderLevel? {
+        val level = advanceWarningLevel ?: return null
+        if (advanceWarned[level.ordinal]) return null
+        advanceWarned[level.ordinal] = true
+        return level
+    }
 
     fun intervalRemainingMillis(level: ReminderLevel): Long =
         schedule[level].intervalMillis - accumulatedMillis[level.ordinal]
@@ -102,6 +118,11 @@ class ReminderSession(
         this.screenState = screenState
         this.mapAppActive = mapAppActive
         this.countdownPaused = countdownPaused && !nextIdle
+        for (level in ReminderLevel.entries) {
+            if (intervalRemainingMillis(level) > advanceWarningMillis) {
+                advanceWarned[level.ordinal] = false
+            }
+        }
     }
 
     /** Call only after the window has been added successfully. */
@@ -119,7 +140,10 @@ class ReminderSession(
         if (idle || countdownRemainingMillis != 0L) return false
         val completed = checkNotNull(activeLevel)
         for (level in ReminderLevel.entries) {
-            if (level <= completed) accumulatedMillis[level.ordinal] = 0L
+            if (level <= completed) {
+                accumulatedMillis[level.ordinal] = 0L
+                advanceWarned[level.ordinal] = false
+            }
         }
         activeLevel = null
         countdownRemainingMillis = null
@@ -142,10 +166,14 @@ class ReminderSession(
         } else if (showing) {
             ReminderConfig.APP_USAGE_POLL_MILLIS
         } else {
-            intervalRemainingMillis.coerceAtLeast(1)
+            val remaining = intervalRemainingMillis
+            if (remaining > advanceWarningMillis) {
+                remaining - advanceWarningMillis
+            } else remaining.coerceAtLeast(1)
         }
     }
 
     private fun seconds(millis: Long): Long =
         millis / 1_000L + if (millis % 1_000L == 0L) 0L else 1L
+
 }
