@@ -160,6 +160,23 @@ object IdleApps {
         "br.gov.caixa.tem", // CAIXA Tem
         "com.picpay", // PicPay
         "com.mercadopago.wallet", // Mercado Pago
+        "com.c6bank.app", // C6 Bank
+        "br.com.uol.ps.myaccount", // PagBank
+        "br.com.sicoobnet", // Sicoob
+        "br.com.sicredimobi.smart", // Sicredi
+        "br.com.sicredi.app", // Sicredi X
+        "com.btg.pactual.banking", // BTG Pactual Banking
+        "com.btg.pactual.digital.mobile", // BTG Pactual Investimentos
+        "br.com.xp.carteira", // XP Investimentos
+        "br.com.rico.mobile", // Rico
+        "br.com.xpinc.clear.app.android", // Clear
+        "br.com.neon", // Neon
+        "com.recarga.recarga", // RecargaPay
+        "br.com.bancopan.cartoes", // Banco PAN
+        "br.com.bancobmg.bancodigital", // Banco Bmg
+        "br.com.banrisul", // Banrisul
+        "br.com.bradesco.next", // next
+        "br.livetouch.safra.net", // Banco Safra
 
         // India banking and payments.
         "com.phonepe.app", // PhonePe
@@ -253,6 +270,25 @@ object IdleApps {
         "net.easypark.android", // EasyPark
         "net.sharewire.parkmobilev2", // ParkMobile
         "com.paybyphone", // PayByPhone
+
+        // Brazilian transit, tickets, bikes, tolls and vehicle services.
+        "br.com.cittabus", // Cittamobi
+        "com.autopass.orbi.top", // TOP - App de Transporte
+        "br.com.autopass.top", // TOP (legacy)
+        "br.com.embryo.rpc.android", // Ponto Certo Bilhete Único
+        "com.riocardmais.autoatendimento", // Riocard Mais
+        "br.com.buser.AppBuser", // Buser
+        "com.clickbus.mobile", // ClickBus
+        "pbsc.cyclefinder.tembici", // Bike Itaú
+        "pbsc.cyclefinder.tembicinosponsor", // Tembici
+        "com.semparar.semparar.minhaconta2018", // Sem Parar
+        "br.com.conectcar", // ConectCar
+        "br.com.zuldigital", // Zul+
+        "com.localiza.mobile", // Localiza
+        "br.com.appfactory.movida", // Movida
+        "br.com.unidas.apprac.android", // Unidas
+        "com.ubercab.driver", // Uber Driver
+        "com.app99.driver", // 99 Motorista e Entregador
     )
 
     val UTILITY_APP_PKGS = setOf(
@@ -327,6 +363,13 @@ object IdleApps {
         "com.ghostsq.commander", // Ghost Commander
         "com.akylas.documentscanner", // OSS Document Scanner
         "de.markusfisch.android.binaryeye", // Binary Eye
+
+        // Document tools commonly used in Brazil.
+        "com.adobe.scan.android", // Adobe Scan
+        "com.adobe.reader", // Adobe Acrobat Reader
+        "com.intsig.camscanner", // CamScanner
+        "com.ilovepdf.www", // iLovePDF
+        "com.xodo.pdf.reader", // Xodo
     )
 
     val WORK_APP_PKGS = setOf(
@@ -373,6 +416,18 @@ object IdleApps {
         "com.wrike", // Wrike
         "com.formagrid.airtable", // Airtable
         "com.google.android.calendar", // Google Calendar
+
+        // Brazilian HR, time tracking and employee benefits.
+        "com.totvs.hr.mobile", // Meu RH (TOTVS)
+        "br.com.senior.employee", // Waapi - HCM Senior
+        "com.tangerino.app", // Sólides / Tangerino
+        "br.com.pontomais.v2", // Pontomais
+        "br.com.ahgora.ahgoramulti", // Meu Registro de Ponto / Ahgora Multi
+        "ws.hanzo.Vrrh", // SuperApp VR / VR e Você
+        "br.com.flashapp", // Flash Benefícios e Despesas
+        "air.br.com.alelo.mobile.android", // Meu Alelo
+        "br.com.mobile.ticket", // Ticket
+        "com.primety.sodexomobile", // Pluxee Brasil / Sodexo
     )
 
     val AUTH_APP_PKGS = setOf(
@@ -409,10 +464,141 @@ object IdleApps {
         "dk.mitid.app.android", // MitID
         "be.bmid.itsme", // itsme
         "com.verisec.mobile.frejaeid", // Freja
+
+        // Certificates and signatures commonly used in Brazil.
+        "br.com.valid.vidaas", // VIDaaS (VALID)
+        "br.com.vaultid.apps.authenticator", // Bird ID (Soluti)
+        "br.com.certisign.remoteid", // remoteID Certisign
+        "com.docusign.ink", // Docusign
+    )
+
+    val GOV_APP_PKGS = setOf(
+        // Brazil: national identity and document verification.
+        "br.gov.meugovbr", // gov.br / digital CIN
+        "br.gov.serpro.cnhe", // CNH do Brasil / Carteira Digital de Trânsito
+        "com.identidadenacional", // Carteira Identidade Nacional (QR verifier)
+        "br.com.valid.rnm", // Carteira Digital do Migrante (Polícia Federal)
+        "br.gov.serpro.lince", // Vio: QR Seguro (SERPRO)
+
+        // Brazil: work, benefits, education and public health.
+        "br.gov.dataprev.meuinss", // Meu INSS
+        "br.gov.dataprev.carteiradigital", // Carteira de Trabalho Digital
+        "br.gov.dataprev.meucadunico", // Cadastro Único
+        "br.gov.caixa.fgts.trabalhador", // FGTS
+        "br.gov.caixa.bolsafamilia", // Bolsa Família / Auxílio Brasil
+        "br.gov.caixa.trabalhador", // Benefícios Sociais CAIXA / CAIXA Trabalhador
+        "br.gov.mds.meusocial", // Meu Social - Gás do Povo
+        "com.idjovem2", // ID Jovem
+        "br.gov.mec.jornada.estudante", // Jornada do Estudante / Pé-de-Meia
+        "br.gov.caixa.fies", // FIES
+        "br.gov.datasus.cnsdigital", // Meu SUS Digital / Conecte SUS
+
+        // Brazil: federal taxes and service invoices.
+        "br.gov.economia.receita.rfb", // Receita Federal
+        "br.gov.fazenda.receita.irpf", // Meu Imposto de Renda (legacy)
+        "br.gov.fazenda.receita.mei", // MEI
+        "br.gov.fazenda.receita.eprocesso", // e-Processo
+        "eSocial.Android", // eSocial Doméstico (case-sensitive)
+        "br.gov.nfsemobiletomador", // NFSe Cidadão
+        "br.gov.nfsemobileemissor", // NFSe Mobile
+
+        // Brazil: elections and civic participation.
+        "br.jus.tse.eleitoral.etitulo", // e-Título
+        "br.jus.tse.resultados", // Resultados
+        "br.jus.trees.pardalmobile", // Pardal
+        "br.jus.tse.BoletimNaMao", // Boletim na Mão (case-sensitive)
+        "br.jus.tse.eleitoral.mesarios", // Mesário
+
+        // Brazil: safety, consumer rights and public services.
+        "com.celularlegal", // Celular Seguro BR
+        "br.gov.sinesp.cidadao.android", // Sinesp Cidadão
+        "br.com.consumidor", // Consumidor.gov.br
+        "br.com.anatel.consumidor", // Anatel Consumidor
+        "br.gov.aneel.ouvidoria", // ANEEL Consumidor
+        "br.gov.mmfdh.guiadireitoseservicos", // Clique Cidadania
+        "br.gov.sisdpu", // DPU Cidadão
+        "br.gov.serpro.pgfn.devedores", // Dívida Aberta
+        "br.com.correios.preatendimento", // Correios
+
+        // Brazil: state identity documents and appointments.
+        "br.com.vidaas.sp", // RG Digital São Paulo
+        "br.com.valid.rgmg", // RG Digital Minas Gerais
+        "br.gov.rj.proderj.identidadedigital", // Identidade Digital RJ
+        "br.com.vidaas.go", // RG Nacional GO
+        "br.com.valid.rgpi", // ID Piauí
+        "br.gov.ma.ssp.rgdigital", // ID Maranhão / RG Digital MA
+        "br.com.vsoft.certfy.PSAL.MobileRGDigital", // RG Digital AL
+        "br.com.vsoft.certfy.PSRN.MobileRGDigital", // RG Digital RN
+        "br.com.valid.cinpcdf", // CIN PCDF
+        "com.procergs.identidadefacilrs", // Identidade Fácil RS
+
+        // Brazil: state citizen-service portals.
+        "br.gov.sp.prodesp.pptdigital", // Poupatempo SP.GOV.BR
+        "br.gov.prodemge.projetosocialminas", // MG App - Cidadão
+        "br.gov.rj.proderj.rjdigital", // RJ Digital
+        "br.gov.ba.sacdigital", // ba.gov.br / SAC Digital
+        "br.gov.ce.cearaapp", // Ceará Digital / Ceará App
+        "br.gov.es.esgov", // ES.GOV
+        "br.gov.es.prodest.espm", // ES na Palma da Mão (legacy)
+        "br.gov.sc.scfacil.twa", // SC Fácil
+        "br.go.gov.br.goiasdigital", // Expresso Goiás
+        "br.gov.pi.pidigital", // Gov.pi Cidadão
+        "br.gov.mt.cepromat.mtcidadao", // MT Cidadão
+        "br.gov.ms.msapp", // MS Digital
+        "br.gov.df.eGDF", // eGDF (case-sensitive)
+        "br.gov.ap.apdigital", // AP Digital
+        "br.gov.ro.rondonia.cidadao", // Portal do Cidadão (Rondônia)
+
+        // Brazil: official state driver and vehicle services.
+        "br.gov.sp.detran.consultas", // Detran-SP
+        "br.gov.rj.proderj.postodigitaldetran", // DETRAN RJ Digital
+        "com.celepar.artech.detranpr", // Detran/PR InteliGENTE
+        "br.gov.pr.celepar.detran.primeirahabilitacao", // Detran/PR 1ª Habilitação
+        "br.com.mesotec.detrandf", // DETRAN-DF
+        "br.gov.ce.detran.mobile", // Meu Detran CE
+        "br.gov.sc.detran.servicos.app", // Detran SC
+        "app.detran.go.gov.br.detran", // Detran GO ON
+        "br.gov.pe.detran.mobileapp.detran_pe.prod", // DETRAN-PE
+        "br.gov.ap.detranap.portalapp", // DETRAN AP
+        "br.gov.ro.detran.centralcidadao", // Central Serviços - DETRAN-RO
+        "com.detranmobile", // Detran-SE
+        "br.gov.ms.detran.meudetranms", // Meu Detran MS
+
+        // Brazil: state taxpayer services and receipt programs.
+        "br.gov.sp.fazenda.nfp.app", // Nota Fiscal Paulista
+        "br.gov.pr.celepar.sefa.nfparana", // Nota Paraná
+        "br.gov.rs.procergs.nfg", // Nota Fiscal Gaúcha
+        "com.app.notamineira", // Nota Fiscal Mineira
+        "br.gov.ce.sefaz.suanotatemvalor.app", // Sua Nota Tem Valor (Ceará)
+        "br.gov.rn.set.notafiscalpotiguar.app", // Nota Potiguar
+        "br.gov.df.fazenda.sefacil", // Economia DF
+        "br.gov.df.contalegal.app", // Conta Legal (Distrito Federal)
+
+        // Brazil: major municipal citizen-service portals.
+        "com.pmsp.sp156", // SP156 (São Paulo)
+        "br.gov.pe.recife.conecta", // Conecta Recife
+        "br.org.curitiba.ici.curitiba156", // Curitiba 156
+
+        // Other countries: official government services and digital identity.
+        "id.gov.pt", // Portugal: gov.pt / id.gov.pt
+        "ar.gob.argentinagobar", // Argentina: Mi Argentina
+        "sg.ndi.sp", // Singapore: Singpass
+        "fr.gouv.franceidentite", // France: France Identité
+        "com.digilocker.android", // India: DigiLocker
+        "in.gov.umang.negd.g2c", // India: UMANG
+        "uk.gov.onelogin", // United Kingdom: GOV.UK One Login
+        "pl.nask.mobywatel", // Poland: mObywatel
+        "it.ipzs.cieid", // Italy: CieID
+        "it.pagopa.io.app", // Italy: IO
+        "ua.gov.diia.app", // Ukraine: Diia
+        "tr.gov.turkiye.edevlet.kapisi", // Türkiye: e-Devlet Kapısı
+        "ae.uaepass.mainapp", // United Arab Emirates: UAE PASS
+        "au.gov.mygov.mygovapp", // Australia: myGov
+        "nl.rijksoverheid.digid.pub", // Netherlands: DigiD
     )
 
     // Combined once; hash-backed membership checks are O(1) on average.
     val IDLE_APP_PACKAGES =
         MAP_APP_PKGS + FINANCE_APP_PKGS + TRANSPORT_APP_PKGS +
-            UTILITY_APP_PKGS + WORK_APP_PKGS + AUTH_APP_PKGS
+            UTILITY_APP_PKGS + WORK_APP_PKGS + AUTH_APP_PKGS + GOV_APP_PKGS
 }

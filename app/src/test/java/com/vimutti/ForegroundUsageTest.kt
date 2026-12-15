@@ -21,6 +21,19 @@ class ForegroundUsageTest {
             "com.google.android.dialer", // Utilities
             "us.zoom.videomeetings", // Work
             "com.x8bit.bitwarden", // Authentication
+            "com.c6bank.app", // Brazilian banking
+            "br.com.cittabus", // Brazilian transit
+            "com.adobe.scan.android", // Document utilities
+            "com.totvs.hr.mobile", // Brazilian workplace services
+            "br.com.valid.vidaas", // Brazilian certificate authentication
+            "br.gov.meugovbr", // gov.br
+            "br.gov.serpro.cnhe", // Carteira Digital de Trânsito / CNH
+            "br.gov.dataprev.meuinss", // Meu INSS
+            "br.gov.dataprev.carteiradigital", // Carteira de Trabalho Digital
+            "br.gov.caixa.fgts.trabalhador", // FGTS
+            "br.gov.datasus.cnsdigital", // Meu SUS Digital
+            "br.jus.tse.eleitoral.etitulo", // e-Título
+            "id.gov.pt", // Portuguese government identity
         )
         for ((index, app) in apps.withIndex()) {
             val now = 1_000_000L + index * 10_000L
@@ -38,6 +51,7 @@ class ForegroundUsageTest {
         for (app in listOf(
             "com.ubercab.other", "com.Slack.other", "com.slack", "com.google.android.dialer.other",
             "com.android.chrome", "com.android.vending", "test.authenticator",
+            "br.gov.meugovbr.other", "br.gov.unlisted",
         )) {
             events = listOf(UsageActivityEvent(RESUMED, app, "Calculator"))
             configured.check(1_000_000)
