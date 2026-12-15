@@ -92,6 +92,22 @@ class ReminderOverlayTest {
         assertTrue(scroll.bottom < overlay.dismissButton.top)
     }
 
+    @Test
+    fun postponeFooterUsesTheSameReadableLayoutAsDismiss() = onMain {
+        val overlay = create(long, fontScale = 2f)
+        overlay.dismissButton.visibility = View.GONE
+        overlay.postponeButton.visibility = View.VISIBLE
+        overlay.postponeButton.isEnabled = true
+        layout(overlay, 360, 640)
+        val button = overlay.postponeButton
+        val scroll = overlay.messageView.parent.parent as ScrollView
+        assertEquals(overlay.width / 2f, (button.left + button.right) / 2f, 1f)
+        assertTrue(scroll.bottom < button.top)
+        assertTrue(button.bottom < overlay.height)
+        assertEquals(overlay.messageView.typeface, button.typeface)
+        assertEquals(overlay.context.getString(R.string.reminder_postpone), button.text.toString())
+    }
+
     private fun create(
         message: String,
         fontScale: Float = 1f,

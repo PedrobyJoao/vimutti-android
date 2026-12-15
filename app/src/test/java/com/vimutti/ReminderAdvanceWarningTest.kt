@@ -25,7 +25,7 @@ class ReminderAdvanceWarningTest {
         mini = ReminderTiming(120_000, 10_000),
         long = ReminderTiming(240_000, 20_000),
         rest = ReminderTiming(480_000, 30_000),
-    ), advanceWarningMillis = 60_000L)
+    ), advanceWarningMillis = 60_000L, postponeWindowMillis = 0)
 
     @Test fun `warning is scheduled at one minute of active use and consumed only once`() {
         session.update(0, ON_AND_UNLOCKED)

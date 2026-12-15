@@ -14,6 +14,7 @@ class ReminderSessionTest {
             long = ReminderTiming(180_000, 30_000),
             rest = ReminderTiming(720_000, 60_000),
         ),
+        postponeWindowMillis = 0, // Isolate the existing countdown rules.
     )
     private val session = newSession()
 

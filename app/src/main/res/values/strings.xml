@@ -5,6 +5,7 @@
     <string name="advance_notification_title">%1$s break in %2$s</string>
     <string name="advance_notification_text">Your next break starts in %1$s of active phone use.</string>
     <string name="reminder_dismiss">Dismiss</string>
+    <string name="reminder_postpone">Postpone</string>
     <plurals name="reminder_dismiss_countdown">
         <item quantity="one">Dismiss (%d second)</item>
         <item quantity="other">Dismiss (%d seconds)</item>

@@ -4,6 +4,8 @@ object ReminderConfig {
     
     // User facing config
     const val ADVANCE_WARNING_MILLIS = 60_000L
+    const val POSTPONE_INITIAL_DELAY_MILLIS = 3_000L
+    const val POSTPONE_WINDOW_MILLIS = 10_000L
 
     val SCHEDULE = ReminderSchedule(
         mini = ReminderTiming(10 * 60_000L, 20_000L),

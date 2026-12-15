@@ -26,8 +26,13 @@ class ReminderOverlay(context: Context, message: String) :
         includeFontPadding = false
         setLineSpacing(0f, 1.3f)
     }
-    val dismissButton = Button(context).apply {
-        setText(R.string.reminder_dismiss)
+    val dismissButton = actionButton(R.string.reminder_dismiss)
+    val postponeButton = actionButton(R.string.reminder_postpone).apply {
+        visibility = GONE
+    }
+
+    private fun actionButton(label: Int) = Button(context).apply {
+        setText(label)
         typeface = font
         textSize = ReminderConfig.DISMISS_TEXT_SP
         isAllCaps = false
@@ -63,6 +68,9 @@ class ReminderOverlay(context: Context, message: String) :
         addView(dismissButton, LayoutParams(
             -2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
         ))
+        addView(postponeButton, LayoutParams(
+            -2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+        ))
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -79,19 +87,21 @@ class ReminderOverlay(context: Context, message: String) :
             .coerceAtMost(width / 2)
         val textWidth = (width - side * 2).coerceAtLeast(1)
 
-        val buttonParams = dismissButton.layoutParams as LayoutParams
-        buttonParams.width = minOf(textWidth, dp(320))
-        buttonParams.bottomMargin = maxOf(
-            dp(24), (height * 0.06f).roundToInt(),
-        )
-        dismissButton.measure(
+        for (button in listOf(dismissButton, postponeButton)) {
+            val params = button.layoutParams as LayoutParams
+            params.width = minOf(textWidth, dp(320))
+            params.bottomMargin = maxOf(dp(24), (height * 0.06f).roundToInt())
+        }
+        val button = if (postponeButton.visibility == VISIBLE) postponeButton else dismissButton
+        val buttonParams = button.layoutParams as LayoutParams
+        button.measure(
             MeasureSpec.makeMeasureSpec(
                 buttonParams.width, MeasureSpec.EXACTLY,
             ),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
         )
         val footerSpace = buttonParams.bottomMargin +
-            dismissButton.measuredHeight + dp(24)
+            button.measuredHeight + dp(24)
         val centeredHeight = height - footerSpace * 2
         val scrollParams = messageScroll.layoutParams as LayoutParams
         scrollParams.leftMargin = side

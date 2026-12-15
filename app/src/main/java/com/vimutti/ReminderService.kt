@@ -25,7 +25,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.widget.Button
 
 data class ReminderStatus(
     val connected: Boolean = false,
@@ -76,8 +75,7 @@ class ReminderService : Service() {
     private lateinit var foreground: ForegroundUsage
     private lateinit var appOps: AppOpsManager
     private var nextUsageCheck = 0L
-    private var overlay: View? = null
-    private var dismissButton: Button? = null
+    private var overlay: ReminderOverlay? = null
     private var message: String? = null
     private var connected = false
     private var receiverRegistered = false
@@ -253,6 +251,7 @@ class ReminderService : Service() {
             )
         }
         var delay = session.nextUpdateDelayMillis()
+        if (session.activeLevel == null) message = null
 
         if (session.screenState != ScreenState.ON_AND_UNLOCKED ||
             session.mapAppActive
@@ -263,7 +262,7 @@ class ReminderService : Service() {
         } else {
             try {
                 if (session.isDue) {
-                    val nextMessage = ReminderConfig.MESSAGES.random()
+                    val nextMessage = message ?: ReminderConfig.MESSAGES.random()
                     addOverlay(nextMessage)
                     session.show(SystemClock.elapsedRealtime())
                     message = nextMessage
@@ -300,8 +299,12 @@ class ReminderService : Service() {
     }
 
     private fun renderCountdown() {
+        val root = overlay ?: return
         val remaining = session.countdownSeconds
-        dismissButton?.text = if (remaining > 0) {
+        root.postponeButton.visibility = if (session.postponeVisible) View.VISIBLE else View.GONE
+        root.postponeButton.isEnabled = session.canPostpone
+        root.dismissButton.visibility = if (session.postponeVisible) View.GONE else View.VISIBLE
+        root.dismissButton.text = if (remaining > 0) {
             resources.getQuantityString(
                 R.plurals.reminder_dismiss_countdown,
                 remaining.toInt(), remaining,
@@ -309,7 +312,7 @@ class ReminderService : Service() {
         } else {
             getString(R.string.reminder_dismiss)
         }
-        dismissButton?.isEnabled =
+        root.dismissButton.isEnabled = !session.postponeVisible &&
             session.screenState == ScreenState.ON_AND_UNLOCKED &&
                 !session.mapAppActive &&
                 remaining == 0L
@@ -356,25 +359,8 @@ class ReminderService : Service() {
     private fun addOverlay(text: String) {
         if (overlay != null) return
         val root = ReminderOverlay(this, text)
-        val dismiss = root.dismissButton.apply {
-            setOnClickListener {
-                // Recheck the real screen state and monotonic timer;
-                // disabled styling alone is not the dismissal guard.
-                if (currentScreenState() == ScreenState.ON_AND_UNLOCKED && !checkForeground()) {
-                    return@setOnClickListener
-                }
-                session.update(
-                    SystemClock.elapsedRealtime(),
-                    currentScreenState(),
-                    mapAppActive = this@ReminderService.foreground.mapAppActive,
-                )
-                if (session.dismiss(SystemClock.elapsedRealtime())) {
-                    removeOverlay()
-                    message = null
-                }
-                updateReminder()
-            }
-        }
+        root.dismissButton.setOnClickListener { handleReminderAction(postpone = false) }
+        root.postponeButton.setOnClickListener { handleReminderAction(postpone = true) }
         // The barrier fills the screen; inset only its content so
         // cutouts and system navigation do not obscure Dismiss.
         root.setOnApplyWindowInsetsListener { _, insets ->
@@ -413,8 +399,23 @@ class ReminderService : Service() {
         }
         windows.addView(root, params)
         overlay = root
-        dismissButton = dismiss
         root.requestApplyInsets()
+    }
+
+    private fun handleReminderAction(postpone: Boolean) {
+        // Recheck real screen/app state and monotonic time, not just styling.
+        if (currentScreenState() == ScreenState.ON_AND_UNLOCKED && !checkForeground()) return
+        session.update(
+            SystemClock.elapsedRealtime(), currentScreenState(),
+            mapAppActive = foreground.mapAppActive,
+        )
+        val accepted = if (postpone) session.postpone(SystemClock.elapsedRealtime())
+            else session.dismiss(SystemClock.elapsedRealtime())
+        if (accepted) {
+            removeOverlay()
+            if (!postpone) message = null
+        }
+        updateReminder()
     }
 
     private fun removeOverlay() {
@@ -426,7 +427,6 @@ class ReminderService : Service() {
             }
         }
         overlay = null
-        dismissButton = null
     }
 
     private fun publishStatus() {
@@ -434,7 +434,7 @@ class ReminderService : Service() {
             connected = connected,
             screenState = session.screenState,
             mapAppActive = session.mapAppActive,
-            activeLevel = session.activeLevel,
+            activeLevel = session.activeLevel.takeIf { session.showing },
             nextLevel = session.nextLevel,
             remainingSeconds = session.remainingSeconds,
             countdownSeconds = session.countdownSeconds,

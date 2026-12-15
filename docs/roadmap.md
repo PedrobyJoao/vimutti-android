@@ -29,38 +29,36 @@ Simply TODOs:
     - [x] prod APK
     - [x] UI: encourage user to do the breathing
     - [x] review PR
+    - [x] License
 
 - [ ] v0.2
   - [x] going back to non-accessbility
   - [x] UI: get version from config
   - [x] feat: reminder levels
-  - [ ] document accessibility and current permissions (how.md and
-        possible_hows.md)
-  - [ ] feat: notification before reminder
-  - [ ] feat: postpone
-  - [ ] refact: more readable config
+  - [x] feat: notification before reminder
+  - [x] feat: postpone
   - [ ] feat: debug version with shorter defaults
-  - [ ] feat: idle apps: banks, calculator, clock... (find a better to
-        identify them)
+  - [ ] feat: idle apps: uber-like apps, banks, calculator, clock,
+        work apps (google meeting, zoom, slack...), ... (find a better
+        to identify them)
   - [ ] feat(UI-settings): automatic language detection
+  - [ ] feat: pt-br
   - [ ] feat: idle time resets screen time in 1-to-1 proportion
         instead
+  - [ ] refact: more readable config
+  - [x] CICD: release-please (just copy style from linux-vimutti)
   - [ ] CICD: skip md files
   - [ ] CI/CD: publish prod build instead of debug
+  - [ ] Icon
+  - [ ] UI review
+  - [ ] CI/CD: publish Google Play when release
+
+- [ ] v0.3
+  - [ ] refact: tests asserting texts :(
+  - [ ] CI/CD: publish F-Droid when release
   - [ ] CI/CD: security scan
     - [ ] feat: mention security scan in the app
     - [ ] feat: mention security scan in the README
-  - [ ] Icon
-  - [ ] CI/CD: publish F-Droid when release
-  - [ ] UI review
-  - [ ] decide name
-  - [ ] CI/CD: publish Google Play when release
-
-- [x] License
-- [ ] Donation
-- [ ] Website for all Stop and Breathe apps
-
-- [ ] v0.3
   - [ ] feat: strictness levels for specific days
   - [ ] feat: calendar
   - [ ] feat: allow users to set their own times for config but put a
@@ -69,6 +67,8 @@ Simply TODOs:
   - [ ] feat: some different languages: english, pt-br, spanish...
   - [ ] reminder/temporary-blocker when accessing social medias (are u
         sure?)
+
+- [ ] Donation
 
 - [ ] v0.4
   - [ ] github: unallow direct commit to main/release branches

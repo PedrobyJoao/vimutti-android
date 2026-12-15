@@ -13,6 +13,9 @@ import android.content.pm.PackageManager
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import org.junit.After
 import org.junit.Assert.*
@@ -306,6 +309,216 @@ class ReminderServiceWindowTest {
         assertTrue(ReminderService.status.showing)
     }
 
+    @Test fun `postpone replaces dismiss for three disabled then ten clickable seconds`() {
+        showReminder()
+        val window = checkNotNull(overlay())
+        assertEquals(View.VISIBLE, window.postponeButton.visibility)
+        assertFalse(window.postponeButton.isEnabled)
+        assertEquals(View.GONE, window.dismissButton.visibility)
+        advance(2_000)
+        assertFalse(window.postponeButton.isEnabled)
+        advanceUntil("Postpone enables after the initial delay", 1_200) {
+            window.postponeButton.isEnabled
+        }
+        assertTrue(window.postponeButton.isEnabled)
+        advance(9_000)
+        assertEquals(View.VISIBLE, window.postponeButton.visibility)
+        advanceUntil("Dismiss replaces Postpone at the end of the window", 1_200) {
+            window.postponeButton.visibility == View.GONE
+        }
+        assertEquals(View.GONE, window.postponeButton.visibility)
+        assertEquals(View.VISIBLE, window.dismissButton.visibility)
+        assertFalse(window.dismissButton.isEnabled)
+        assertEquals(7L, ReminderService.status.countdownSeconds)
+        window.postponeButton.performClick()
+        assertSame(window, overlay())
+        advanceUntil("the original countdown finishes without restarting", 7_200) {
+            window.dismissButton.isEnabled
+        }
+        assertTrue(window.dismissButton.isEnabled)
+    }
+
+    @Test fun `postpone immediately hides window and returns same message with full countdown only once`() {
+        showReminder()
+        val original = checkNotNull(overlay())
+        val message = original.messageView.text.toString()
+        advance(3_000)
+        original.postponeButton.performClick()
+        assertFalse(original.isAttachedToWindow)
+        assertNull(overlay())
+        assertFalse(ReminderService.status.showing)
+        assertEquals(ReminderLevel.MINI, ReminderService.status.nextLevel)
+        assertEquals(30L, ReminderService.status.remainingSeconds)
+        assertNull(advanceNotification())
+        original.postponeButton.performClick() // Detached duplicate must not extend the delay.
+        advance(29_999)
+        assertNull(overlay())
+        advance(1)
+        val restored = checkNotNull(overlay())
+        assertEquals(message, restored.messageView.text.toString())
+        assertEquals(ReminderLevel.MINI, ReminderService.status.activeLevel)
+        assertEquals(20L, ReminderService.status.countdownSeconds)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+        assertEquals(View.VISIBLE, restored.dismissButton.visibility)
+        assertFalse(restored.dismissButton.isEnabled)
+        advance(20_000)
+        restored.dismissButton.performClick()
+        assertNull(overlay())
+        advance(600_000)
+        val next = checkNotNull(overlay())
+        assertEquals(View.VISIBLE, next.postponeButton.visibility)
+        assertFalse(next.postponeButton.isEnabled)
+    }
+
+    @Test
+    @Config(shadows = [FailingWindowManager::class])
+    fun `failed creation of returning postponed window preserves identity and full countdown until retry`() {
+        showReminder()
+        val original = checkNotNull(overlay())
+        val message = original.messageView.text.toString()
+        advance(3_000)
+        original.postponeButton.performClick()
+        val windows = Shadow.extract<FailingWindowManager>(
+            service.getSystemService(WindowManager::class.java),
+        )
+        windows.failReminderWindows = true
+
+        advance(30_000)
+        assertNull(overlay())
+        assertEquals(app.getString(R.string.overlay_failed), ReminderService.status.error)
+        assertFalse(ReminderService.status.showing)
+        advance(10_000)
+        assertNull(overlay())
+        assertTrue("window creation was retried while unavailable", windows.failedAdds >= 2)
+
+        windows.failReminderWindows = false
+        advanceUntil("returning reminder displays after a successful retry", 5_500) { overlay() != null }
+        val restored = checkNotNull(overlay())
+        assertEquals(message, restored.messageView.text.toString())
+        assertEquals(ReminderLevel.MINI, ReminderService.status.activeLevel)
+        assertNull(ReminderService.status.error)
+        assertEquals(20L, ReminderService.status.countdownSeconds)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+        assertFalse(restored.postponeButton.isEnabled)
+        assertEquals(View.VISIBLE, restored.dismissButton.visibility)
+        assertFalse(restored.dismissButton.isEnabled)
+
+        advance(19_200) // Include a rendering tick within the final second.
+        assertFalse(restored.dismissButton.isEnabled)
+        assertEquals(1L, ReminderService.status.countdownSeconds)
+        advanceUntil("the full restarted countdown finishes", 1_000) { restored.dismissButton.isEnabled }
+    }
+
+    @Test fun `recreating unused postpone window preserves original enable and expiry times`() {
+        showReminder()
+        val appearedAt = SystemClock.elapsedRealtime()
+        val original = checkNotNull(overlay())
+        val message = original.messageView.text.toString()
+        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        advance(1_000)
+        keyguard.setKeyguardLocked(true)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        mainLooper.idle()
+        assertFalse(original.isAttachedToWindow)
+        assertNull(overlay())
+
+        advance(1_000)
+        keyguard.setKeyguardLocked(false)
+        app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
+        mainLooper.idle()
+        val restored = checkNotNull(overlay())
+        assertNotSame(original, restored)
+        assertEquals(message, restored.messageView.text.toString())
+        assertEquals(View.VISIBLE, restored.postponeButton.visibility)
+        assertFalse(restored.postponeButton.isEnabled)
+        assertEquals(View.GONE, restored.dismissButton.visibility)
+        assertEquals(18L, ReminderService.status.countdownSeconds)
+
+        // Three seconds from the original appearance, not the recreation.
+        advanceUntil("Postpone enables on its original schedule", 1_200) {
+            restored.postponeButton.isEnabled
+        }
+        advance(appearedAt + 12_000 - SystemClock.elapsedRealtime())
+        assertEquals(View.VISIBLE, restored.postponeButton.visibility)
+        assertTrue(restored.postponeButton.isEnabled)
+        // Allow one rendering tick after the original thirteen-second expiry.
+        advance(1_200)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+        assertEquals(View.VISIBLE, restored.dismissButton.visibility)
+        assertFalse(restored.dismissButton.isEnabled)
+        assertEquals(7L, ReminderService.status.countdownSeconds)
+    }
+
+    @Test fun `postponed reminder waits through screen off and lock then returns without another postpone`() {
+        showReminder()
+        val message = checkNotNull(overlay()).messageView.text.toString()
+        advance(3_000)
+        checkNotNull(overlay()).postponeButton.performClick()
+        val queries = CountingUsageStats.queries
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        power.turnScreenOn(false)
+        mainLooper.idle()
+        advance(30_000)
+        assertNull(overlay())
+        assertEquals(queries, CountingUsageStats.queries)
+        keyguard.setKeyguardLocked(true)
+        power.turnScreenOn(true)
+        mainLooper.idle()
+        advance(5_000)
+        assertNull(overlay())
+        assertEquals(queries, CountingUsageStats.queries)
+        keyguard.setKeyguardLocked(false)
+        app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
+        mainLooper.idle()
+        val restored = checkNotNull(overlay())
+        assertEquals(message, restored.messageView.text.toString())
+        assertEquals(20L, ReminderService.status.countdownSeconds)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+        // Recreate the returned window once more; the used state belongs to the reminder.
+        power.turnScreenOn(false)
+        mainLooper.idle()
+        advance(1_000)
+        power.turnScreenOn(true)
+        mainLooper.idle()
+        assertEquals(View.GONE, checkNotNull(overlay()).postponeButton.visibility)
+        assertEquals(19L, ReminderService.status.countdownSeconds)
+    }
+
+    @Test fun `postponed reminder stays hidden in maps after elapsed deadline then returns in full`() {
+        showReminder()
+        advance(3_000)
+        val message = checkNotNull(overlay()).messageView.text.toString()
+        checkNotNull(overlay()).postponeButton.performClick()
+        resumeActivity("com.google.android.apps.maps")
+        advanceUntil("maps is detected", 5_500) { ReminderService.status.mapAppActive }
+        advance(30_000)
+        assertNull(overlay())
+        resumeActivity("test.browser")
+        advanceUntil("postponed reminder returns after maps", 5_500) { overlay() != null }
+        val restored = checkNotNull(overlay())
+        assertEquals(message, restored.messageView.text.toString())
+        assertEquals(20L, ReminderService.status.countdownSeconds)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+    }
+
+    @Test fun `long screen off recovery cancels postponed reminder instead of restoring it`() {
+        showReminder()
+        advance(3_000)
+        checkNotNull(overlay()).postponeButton.performClick()
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        power.turnScreenOn(false)
+        mainLooper.idle()
+        advance(600_000)
+        power.turnScreenOn(true)
+        mainLooper.idle()
+        assertNull(overlay())
+        assertFalse(ReminderService.status.showing)
+        assertEquals(600L, ReminderService.status.remainingSeconds)
+        advance(600_000)
+        assertEquals(View.VISIBLE, checkNotNull(overlay()).postponeButton.visibility)
+    }
+
     private fun showReminder() {
         assertTrue(ReminderService.start(app))
         controller.startCommand(0, 1)
@@ -336,7 +549,7 @@ class ReminderServiceWindowTest {
                 .setEventType(UsageEvents.Event.ACTIVITY_RESUMED)
                 .setPackage(app)
                 .setClass("Activity")
-                .setTimeStamp(System.currentTimeMillis())
+                .setTimeStamp(SystemClock.elapsedRealtime())
                 .build(),
         )
     }
@@ -345,17 +558,39 @@ class ReminderServiceWindowTest {
         service.getSystemService(WindowManager::class.java),
     ).views.filterIsInstance<ReminderOverlay>().singleOrNull()
 
-    /** Count calls at the Android boundary while preserving realistic event query results. */
+    @Implements(className = "android.view.WindowManagerImpl", isInAndroidSdk = false)
+    class FailingWindowManager : ShadowWindowManagerImpl() {
+        var failReminderWindows = false
+        var failedAdds = 0
+            private set
+
+        @Implementation
+        override fun addView(view: View, layoutParams: ViewGroup.LayoutParams) {
+            if (view is ReminderOverlay && failReminderWindows) {
+                failedAdds++
+                throw WindowManager.BadTokenException("Simulated overlay creation failure")
+            }
+            super.addView(view, layoutParams)
+        }
+    }
+
+    /** Host wall time does not advance with Robolectric's looper. Use the
+     * simulated clock for event publication and exclusive query boundaries. */
     @Implements(UsageStatsManager::class)
     class CountingUsageStats : ShadowUsageStatsManager() {
         companion object {
             var queries = 0
         }
 
+        private var queriedUntil = 0L
+
         @Implementation
         override fun queryEvents(beginTime: Long, endTime: Long): UsageEvents {
             queries++
-            return super.queryEvents(beginTime, endTime)
+            val now = SystemClock.elapsedRealtime()
+            val events = super.queryEvents(queriedUntil, now)
+            queriedUntil = now
+            return events
         }
     }
 }
