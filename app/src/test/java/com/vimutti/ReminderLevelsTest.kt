@@ -27,15 +27,63 @@ class ReminderLevelsTest {
         assertEquals(60L, tied.remainingSeconds)
     }
 
-    @Test fun `defaults provide the three required intervals and durations`() {
+    @Test fun `defaults enable Mini and Long and retain disabled Rest timing`() {
         val defaults = ReminderConfig.SCHEDULE
         assertEquals(ReminderTiming(600_000, 20_000), defaults.mini)
         assertEquals(ReminderTiming(1_800_000, 300_000), defaults.long)
-        assertEquals(ReminderTiming(7_200_000, 1_800_000), defaults.rest)
+        assertEquals(ReminderTiming(7_200_000, 1_800_000, enabled = false), defaults.rest)
+        assertEquals(listOf(MINI, LONG), defaults.enabledLevels)
         val fresh = ReminderSession()
         assertEquals(600_000L, fresh.intervalRemainingMillis(MINI))
         assertEquals(1_800_000L, fresh.intervalRemainingMillis(LONG))
         assertEquals(7_200_000L, fresh.intervalRemainingMillis(REST))
+    }
+
+    @Test fun `disabled Rest never replaces Long even after its retained interval`() {
+        val timer = ReminderSession()
+        timer.update(0, ON_AND_UNLOCKED)
+        timer.update(7_200_000, ON_AND_UNLOCKED)
+        assertEquals(LONG, timer.dueLevel)
+        timer.show(7_200_000)
+        assertEquals(300_000L, timer.countdownRemainingMillis)
+        assertTrue(timer.dismiss(7_500_000))
+        assertEquals(MINI, timer.nextLevel)
+        assertEquals(600_000L, timer.intervalRemainingMillis)
+    }
+
+    @Test fun `Rest can be re-enabled without changing its timing`() {
+        val defaults = ReminderConfig.SCHEDULE
+        val timer = ReminderSession(defaults.copy(rest = defaults.rest.copy(enabled = true)))
+        timer.update(0, ON_AND_UNLOCKED)
+        timer.update(7_200_000, ON_AND_UNLOCKED)
+        assertEquals(REST, timer.dueLevel)
+        timer.show(7_200_000)
+        assertEquals(1_800_000L, timer.countdownRemainingMillis)
+        assertTrue(timer.dismiss(9_000_000))
+        assertEquals(MINI, timer.nextLevel)
+    }
+
+    @Test fun `any single enabled level can be scheduled without disabled levels winning ties`() {
+        for (enabled in ReminderLevel.entries) {
+            val timer = ReminderSession(ReminderSchedule(
+                mini = ReminderTiming(60_000, 20_000, enabled = enabled == MINI),
+                long = ReminderTiming(60_000, 30_000, enabled = enabled == LONG),
+                rest = ReminderTiming(60_000, 60_000, enabled = enabled == REST),
+            ))
+            assertEquals(enabled, timer.nextLevel)
+            timer.update(0, ON_AND_UNLOCKED)
+            timer.update(60_000, ON_AND_UNLOCKED)
+            assertEquals(enabled, timer.dueLevel)
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `schedule requires at least one enabled level`() {
+        ReminderSchedule(
+            mini = schedule.mini.copy(enabled = false),
+            long = schedule.long.copy(enabled = false),
+            rest = schedule.rest.copy(enabled = false),
+        )
     }
 
     @Test fun `unlocked time advances all counters without input events`() {

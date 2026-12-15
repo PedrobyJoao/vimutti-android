@@ -6,6 +6,7 @@ enum class ReminderLevel { MINI, LONG, REST }
 data class ReminderTiming(
     val intervalMillis: Long,
     val durationMillis: Long,
+    val enabled: Boolean = true,
 ) {
     init {
         require(intervalMillis > 0)
@@ -19,6 +20,12 @@ data class ReminderSchedule(
     val long: ReminderTiming,
     val rest: ReminderTiming,
 ) {
+    val enabledLevels: List<ReminderLevel> = ReminderLevel.entries.filter { get(it).enabled }
+
+    init {
+        require(enabledLevels.isNotEmpty()) { "At least one reminder level must be enabled" }
+    }
+
     operator fun get(level: ReminderLevel): ReminderTiming = when (level) {
         ReminderLevel.MINI -> mini
         ReminderLevel.LONG -> long

@@ -10,7 +10,7 @@ object ReminderConfig {
     val SCHEDULE = ReminderSchedule(
         mini = ReminderTiming(10 * 60_000L, 20_000L),
         long = ReminderTiming(30 * 60_000L, 5 * 60_000L),
-        rest = ReminderTiming(2 * 60 * 60_000L, 30 * 60_000L),
+        rest = ReminderTiming(2 * 60 * 60_000L, 30 * 60_000L, enabled = false),
     )
 
     // Foreground-app checks run only while the screen is on and unlocked.

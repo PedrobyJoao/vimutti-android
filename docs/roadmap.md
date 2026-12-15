@@ -42,12 +42,11 @@ Simply TODOs:
         to identify them)
   - [x] feat: idle time resets screen time in 1-to-1 proportion
   - [ ] feat: pt-br, spanish
-  - [ ] feat: disable rest reminder instead
+  - [x] feat: disable rest reminder instead
   - [ ] refact: more readable config
   - [ ] feat: debug version with shorter defaults
   - [ ] general messages instead of mindfulness
   - [x] CICD: release-please (just copy style from linux-vimutti)
-  - [ ] CI/CD: publish prod build instead of debug
   - [ ] Icon
   - [ ] UI review
   - [ ] CI/CD: publish Google Play when release

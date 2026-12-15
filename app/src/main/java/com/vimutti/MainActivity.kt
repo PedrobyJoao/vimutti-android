@@ -69,7 +69,7 @@ class MainActivity : Activity() {
         howExpanded = savedInstanceState?.getBoolean("how_expanded") ?: false
         permissionsExpanded = savedInstanceState?.getBoolean("permissions_expanded") ?: false
         findViewById<TextView>(R.id.reminder_levels).text =
-            ReminderLevel.entries.joinToString("\n") { level ->
+            ReminderConfig.SCHEDULE.enabledLevels.joinToString("\n") { level ->
                 val timing = ReminderConfig.SCHEDULE[level]
                 getString(
                     R.string.reminder_schedule,

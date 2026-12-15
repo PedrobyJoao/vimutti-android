@@ -6,6 +6,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReminderAdvanceWarningTest {
+    @Test fun `disabled earlier Rest neither warns nor changes the next warning deadline`() {
+        val session = ReminderSession(ReminderSchedule(
+            mini = ReminderTiming(120_000, 20_000),
+            long = ReminderTiming(240_000, 30_000),
+            rest = ReminderTiming(60_000, 60_000, enabled = false),
+        ))
+        session.update(0, ON_AND_UNLOCKED)
+        assertNull(session.takeAdvanceWarning())
+        assertEquals(60_000L, session.nextUpdateDelayMillis())
+        session.update(60_000, ON_AND_UNLOCKED)
+        assertEquals(MINI, session.takeAdvanceWarning())
+        assertEquals(60_000L, session.nextUpdateDelayMillis())
+        session.update(120_000, ON_AND_UNLOCKED)
+        assertEquals(MINI, session.dueLevel)
+    }
+
     @Test fun `alternate lead time schedules and triggers warning at configured threshold`() {
         val session = ReminderSession(ReminderSchedule(
             mini = ReminderTiming(120_000, 10_000),

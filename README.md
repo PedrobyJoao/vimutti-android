@@ -35,14 +35,10 @@ Breathing out, I take care of my mind and body
 
 ## How it works
 
-Three rest reminder levels track accumulated phone screen time
-independently:
-
 | Level | Screen-time interval | Reminder duration |
 | ----- | -------------------- | ----------------- |
 | Mini  | 10 minutes           | 20 seconds        |
 | Long  | 30 minutes           | 5 minutes         |
-| Rest  | 2 hours              | 30 minutes        |
 
 > these are defaults; user configuration will be added later.
 

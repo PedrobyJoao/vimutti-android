@@ -21,6 +21,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.After
 import org.junit.Before
@@ -79,6 +80,17 @@ class MainActivitySetupTest {
         refreshUi()
         assertTrue(ReminderService.status.connected)
         return activity
+    }
+
+    @Test fun `displayed schedule includes Mini and Long but not disabled Rest`() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val schedule = activity.findViewById<TextView>(R.id.reminder_levels).text.toString()
+        assertTrue(schedule.contains(activity.getString(R.string.reminder_level_mini)))
+        assertTrue(schedule.contains(activity.getString(R.string.reminder_level_long)))
+        assertFalse(schedule.contains(activity.getString(R.string.reminder_level_rest)))
+        assertEquals(2, schedule.lines().size)
+        controller.pause().stop().destroy()
     }
 
     @Suppress("DEPRECATION")

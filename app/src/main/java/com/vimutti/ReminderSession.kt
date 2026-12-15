@@ -49,7 +49,7 @@ class ReminderSession(
     /** A postponed reminder retains its place; otherwise largest level wins ties. */
     val nextLevel: ReminderLevel
         get() = if (postponedUntil != null) checkNotNull(activeLevel)
-            else ReminderLevel.entries.reversed().minBy { intervalRemainingMillis(it) }
+            else schedule.enabledLevels.reversed().minBy { intervalRemainingMillis(it) }
     val intervalRemainingMillis: Long
         get() = postponedUntil?.let { (it - (updatedAt ?: it)).coerceAtLeast(0) }
             ?: intervalRemainingMillis(nextLevel)
@@ -100,13 +100,13 @@ class ReminderSession(
                 reminderElapsedMillis += elapsed
             }
         } else if (!idle) {
-            for (level in ReminderLevel.entries) {
+            for (level in schedule.enabledLevels) {
                 val index = level.ordinal
                 accumulatedMillis[index] = (accumulatedMillis[index] +
                     elapsed).coerceAtMost(schedule[level].intervalMillis)
             }
         } else {
-            for (level in ReminderLevel.entries) {
+            for (level in schedule.enabledLevels) {
                 val index = level.ordinal
                 // Idle cancels usage one-to-one, without saving excess credit.
                 accumulatedMillis[index] = (accumulatedMillis[index] - elapsed)
@@ -124,7 +124,7 @@ class ReminderSession(
         this.screenState = screenState
         this.idleAppActive = idleAppActive
         this.countdownPaused = countdownPaused && !nextIdle
-        for (level in ReminderLevel.entries) {
+        for (level in schedule.enabledLevels) {
             if (intervalRemainingMillis(level) > advanceWarningMillis) {
                 advanceWarned[level.ordinal] = false
             }
@@ -158,7 +158,7 @@ class ReminderSession(
         update(now, screenState)
         if (idle || postponeVisible || countdownRemainingMillis != 0L) return false
         val completed = checkNotNull(activeLevel)
-        for (level in ReminderLevel.entries) {
+        for (level in schedule.enabledLevels) {
             if (level <= completed) {
                 accumulatedMillis[level.ordinal] = 0L
                 advanceWarned[level.ordinal] = false
