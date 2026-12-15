@@ -597,8 +597,27 @@ object IdleApps {
         "nl.rijksoverheid.digid.pub", // Netherlands: DigiD
     )
 
+    val EREADER_APP_PKGS = setOf(
+        // Bookstores and library borrowing.
+        "com.amazon.kindle", // Amazon Kindle
+        "com.google.android.apps.books", // Google Play Books
+        "com.kobobooks.android", // Kobo Books
+        "bn.ereader", // Barnes & Noble NOOK
+        "com.overdrive.mobile.android.libby", // Libby
+
+        // Dedicated ebook readers, including paid builds.
+        "com.flyersoft.moonreader", // Moon+ Reader
+        "com.flyersoft.moonreaderp", // Moon+ Reader Pro
+        "org.readera", // ReadEra
+        "org.readera.premium", // ReadEra Premium
+        "org.geometerplus.zlibrary.ui.android", // FBReader
+        "org.geometerplus.fbreader", // FBReader Premium
+        "com.obreey.reader", // PocketBook Reader
+    )
+
     // Combined once; hash-backed membership checks are O(1) on average.
     val IDLE_APP_PACKAGES =
         MAP_APP_PKGS + FINANCE_APP_PKGS + TRANSPORT_APP_PKGS +
-            UTILITY_APP_PKGS + WORK_APP_PKGS + AUTH_APP_PKGS + GOV_APP_PKGS
+            UTILITY_APP_PKGS + WORK_APP_PKGS + AUTH_APP_PKGS + GOV_APP_PKGS +
+            EREADER_APP_PKGS
 }

@@ -1,15 +1,17 @@
 # Idle apps
 
-Supported maps, finance, transport, utility, work, authentication and
-government apps count as idle while active in the foreground. Their time
-reduces the screen-time counters, and reminders stay hidden until you leave
-the app.
+The following categories of apps do not count as screen time: maps,
+finance, transport, utilities, work, authentication, government and
+e-readers. Not all apps are supported.
+
+While you’re using a supported app, its time reduces the screen-time
+counters, and reminders stay hidden until you leave the app.
 Keeping an app open in the background does not make other apps idle.
 The exemption covers the entire app, including nonessential screens.
 
 ## Editing the list
 
-`app/src/main/java/com/vimutti/IdleApps.kt` contains the seven category sets
+`app/src/main/java/com/vimutti/IdleApps.kt` contains the eight category sets
 and their combined `IDLE_APP_PACKAGES` set. The list is curated, not exhaustive.
 
 Government coverage prioritizes Brazilian services, including gov.br and

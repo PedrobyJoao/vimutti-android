@@ -57,9 +57,9 @@ reading and watching movies without touching the phone. Time away
 reduces each counter proportionally: an idle period as long as that
 level's interval clears its accumulated time.
 
-Supported maps, finance, transport, utility, work, authentication and
-government apps count as idle while you’re using them. Not all apps are
-supported.
+The following categories of apps do not count as screen time: maps,
+finance, transport, utilities, work, authentication, government and
+e-readers. Not all apps are supported.
 
 ### Security and data privacy
 
@@ -84,8 +84,8 @@ As a normal application, Vimutti uses the following **permissions**:
 
 1. **Display over other apps**: just the ability to show the reminder
    overlay.
-2. **Usage Access**: needed to not show and count as idle times the
-   usage of certain apps such as maps, banks... (you don't want
+2. **Usage Access**: needed to hide reminders and exclude supported apps
+   from screen time, such as maps and banking apps (you don't want
    reminders when you're using maps haha)
 3. **Notifications (optional)**
 
@@ -99,10 +99,11 @@ Refer to [contributing docs](CONTRIBUTING.md)
 
 - [x] basic reminder functionality with a _non-annoying_ idle time
       tracking
-- [x] maps apps are considered idle time. No reminder shall be shown
-      while using maps apps!
-- [x] more idle apps: finance, transport, utilities, work, authentication
-      and government
+- [x] supported maps apps do not count as screen time. No reminder shall
+      be shown while using them!
+- [x] more apps excluded from screen time: finance, transport, utilities,
+      work, authentication, government and e-readers. Not all apps are
+      supported.
 - [ ] automatic language detection
   - [ ] some different languages: english, pt-br, spanish...
 - [ ] calendar: if you have any specific work to do, e.g.: meeting, in
