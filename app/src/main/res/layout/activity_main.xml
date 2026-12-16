@@ -10,10 +10,26 @@
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="24dp">
-        <TextView
-            style="@style/Breathe.Title"
-            android:gravity="center_horizontal"
-            android:text="@string/app_name" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp">
+            <TextView
+                style="@style/Breathe.Title"
+                android:layout_gravity="center"
+                android:layout_marginHorizontal="48dp"
+                android:gravity="center"
+                android:text="@string/app_name" />
+            <ImageButton
+                android:id="@+id/more_options"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="right|top"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/more_options"
+                android:padding="12dp"
+                android:src="@drawable/more_vert" />
+        </FrameLayout>
         <TextView
             android:id="@+id/introduction"
             style="@style/Breathe.Body"
@@ -127,9 +143,6 @@
                 <TextView style="@style/Breathe.Body" android:layout_marginTop="12dp" android:text="@string/idle_time_summary" />
             </LinearLayout>
         </LinearLayout>
-        <TextView android:id="@+id/footer_data_usage" style="@style/Breathe.Link" android:layout_marginTop="24dp" android:text="@string/data_usage_link" />
-        <TextView android:id="@+id/footer_source_link" style="@style/Breathe.Link" android:text="@string/footer_source" />
-        <TextView android:id="@+id/report_link" style="@style/Breathe.Link" android:text="@string/report_problem" />
-        <TextView android:id="@+id/app_version" style="@style/Breathe.Caption" android:layout_marginTop="8dp" />
+        <TextView android:id="@+id/app_version" style="@style/Breathe.Caption" android:layout_marginTop="24dp" />
     </LinearLayout>
 </ScrollView>

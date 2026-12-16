@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -79,6 +80,24 @@ class MainActivity : Activity() {
                 )
             }
         statusText = findViewById(R.id.reminder_status)
+        findViewById<View>(R.id.more_options).setOnClickListener { anchor ->
+            PopupMenu(this, anchor).apply {
+                menuInflater.inflate(R.menu.main_options, menu)
+                setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        R.id.open_settings -> startActivity(
+                            Intent(this@MainActivity, SettingsActivity::class.java),
+                        )
+                        R.id.footer_data_usage -> showSecurity()
+                        R.id.footer_source_link -> openLink(repository)
+                        R.id.report_link -> openLink("$repository/issues")
+                        else -> return@setOnMenuItemClickListener false
+                    }
+                    true
+                }
+                show()
+            }
+        }
         enableButton = findViewById<Button>(R.id.enable_reminders)
             .apply { setOnClickListener { continueSetup() } }
         findViewById<View>(R.id.how_toggle).setOnClickListener {
@@ -91,8 +110,6 @@ class MainActivity : Activity() {
             updateStatus()
         }
         findViewById<View>(R.id.security_details)
-            .setOnClickListener { showSecurity() }
-        findViewById<View>(R.id.footer_data_usage)
             .setOnClickListener { showSecurity() }
         findViewById<View>(R.id.manage_overlay).setOnClickListener {
             openIntent(
@@ -110,8 +127,6 @@ class MainActivity : Activity() {
                 R.string.settings_unavailable,
             )
         }
-        link(findViewById(R.id.footer_source_link), repository)
-        link(findViewById(R.id.report_link), "$repository/issues")
         @Suppress("DEPRECATION")
         val version = packageManager.getPackageInfo(packageName, 0)
             .versionName.orEmpty()
@@ -202,12 +217,14 @@ class MainActivity : Activity() {
     }
 
     private fun link(view: View, url: String) {
-        view.setOnClickListener {
-            openIntent(
-                Intent(Intent.ACTION_VIEW, Uri.parse(url)),
-                R.string.browser_unavailable,
-            )
-        }
+        view.setOnClickListener { openLink(url) }
+    }
+
+    private fun openLink(url: String) {
+        openIntent(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)),
+            R.string.browser_unavailable,
+        )
     }
 
     private fun openIntent(intent: Intent, error: Int) {

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="24dp">
+        <Button
+            android:id="@+id/settings_back"
+            style="@style/Breathe.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:textAllCaps="false"
+            android:text="@string/settings_back" />
+        <TextView style="@style/Breathe.Title" android:text="@string/settings_title" />
+        <LinearLayout style="@style/Breathe.Card" android:layout_marginTop="24dp">
+            <TextView style="@style/Breathe.Heading" android:text="@string/reminder_messages_title" />
+            <RadioGroup
+                android:id="@+id/message_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+                <RadioButton
+                    android:id="@+id/message_mode_normal"
+                    style="@style/Breathe.Body"
+                    android:minHeight="48dp"
+                    android:text="@string/message_mode_normal" />
+                <TextView style="@style/Breathe.Caption" android:text="@string/message_mode_normal_description" />
+                <RadioButton
+                    android:id="@+id/message_mode_mindfulness"
+                    style="@style/Breathe.Body"
+                    android:minHeight="48dp"
+                    android:text="@string/message_mode_mindfulness" />
+                <TextView style="@style/Breathe.Caption" android:text="@string/message_mode_mindfulness_description" />
+            </RadioGroup>
+            <TextView style="@style/Breathe.Caption" android:layout_marginTop="16dp" android:text="@string/message_mode_applies" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

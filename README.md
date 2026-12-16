@@ -57,6 +57,13 @@ The following categories of apps do not count as screen time: maps,
 finance, transport, utilities, work, authentication, government and
 e-readers. Not all apps are supported.
 
+### Reminder messages
+
+Open **Settings** to choose your messages:
+
+- **Normal** (default): breathing messages and general reminders.
+- **Mindfulness**: breathing messages only.
+
 ### Security and data privacy
 
 Vimutti is **NOT** an accessibility service!
@@ -114,3 +121,6 @@ Refer to [contributing docs](CONTRIBUTING.md)
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+Some reminder messages come from
+[Stretchly](https://github.com/hovancik/stretchly) :)

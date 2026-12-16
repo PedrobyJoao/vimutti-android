@@ -81,7 +81,7 @@ class ReminderServiceWindowTest {
         val notification = checkNotNull(shadowOf(service).lastForegroundNotification)
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
         val window = checkNotNull(overlay())
-        assertTrue(window.messageView.text.toString() in app.resources.getStringArray(R.array.breathing_messages))
+        assertTrue(window.messageView.text.toString() in ReminderMessages(app).pool())
         assertTrue(window.isAttachedToWindow)
         assertNull(advanceNotification())
         val params = window.layoutParams as WindowManager.LayoutParams
@@ -518,6 +518,35 @@ class ReminderServiceWindowTest {
         assertEquals(600L, ReminderService.status.remainingSeconds)
         advance(600_000)
         assertEquals(View.VISIBLE, checkNotNull(overlay()).postponeButton.visibility)
+    }
+
+    @Test fun `settings change applies at next reminder without resetting timer or changing active message`() {
+        controller.startCommand(0, 1)
+        advance(300_000)
+        val remaining = ReminderService.status.remainingSeconds
+        val settings = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+        settings.get().findViewById<View>(R.id.message_mode_mindfulness).performClick()
+        assertEquals(remaining, ReminderService.status.remainingSeconds)
+        advance(299_000)
+        assertNull(overlay())
+        advance(1_000)
+        val window = checkNotNull(overlay())
+        val text = window.messageView.text.toString()
+        assertTrue(text in app.resources.getStringArray(R.array.breathing_messages))
+
+        settings.get().findViewById<View>(R.id.message_mode_normal).performClick()
+        advance(1_000)
+        assertSame(window, overlay())
+        assertEquals(text, window.messageView.text.toString())
+        assertEquals(19L, ReminderService.status.countdownSeconds)
+        // Hiding and restoring the active reminder must also retain its text.
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        power.turnScreenOn(false)
+        mainLooper.idle()
+        power.turnScreenOn(true)
+        mainLooper.idle()
+        assertEquals(text, checkNotNull(overlay()).messageView.text.toString())
+        settings.pause().stop().destroy()
     }
 
     private fun showReminder() {

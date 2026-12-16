@@ -36,6 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowPopupMenu
 import org.robolectric.shadows.ShadowSettings
 import org.robolectric.shadows.ShadowToast
 import java.time.Duration
@@ -197,10 +198,10 @@ class MainActivitySetupTest {
         controller.pause().stop().destroy()
     }
 
-    @Test fun `data popup opens source in browser and close dismisses it`() {
+    @Test fun `permissions data link opens source in browser and close dismisses popup`() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        activity.click(R.id.footer_data_usage)
+        activity.click(R.id.security_details)
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         assertTrue(dialog.isShowing)
         dialog.findViewById<View>(R.id.source_link).performClick()
@@ -248,7 +249,7 @@ class MainActivitySetupTest {
         assertEquals(View.GONE, activity.findViewById<View>(R.id.next_reminder_card).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.permissions_content).visibility)
         assertTrue(activity.findViewById<View>(R.id.enable_reminders).isShown)
-        assertTrue(activity.findViewById<View>(R.id.footer_data_usage).isShown)
+        assertTrue(activity.findViewById<View>(R.id.security_details).isShown)
         assertNull(shadowOf(activity).nextStartedActivity)
         controller.pause().stop().destroy()
     }
@@ -447,7 +448,7 @@ class MainActivitySetupTest {
         controller.pause().stop().destroy()
     }
 
-    @Test fun `bottom data link stays usable with permissions collapsed and after revocation`() {
+    @Test fun `menu privacy dialog stays usable with permissions collapsed and after revocation`() {
         val controller = runningActivity()
         val activity = controller.get()
         assertEquals(View.GONE, activity.findViewById<View>(R.id.permissions_content).visibility)
@@ -456,13 +457,48 @@ class MainActivitySetupTest {
                 access(overlay = true, usage = false)
                 refreshUi()
             }
-            assertTrue(activity.findViewById<View>(R.id.footer_data_usage).isShown)
-            activity.click(R.id.footer_data_usage)
+            activity.click(R.id.more_options)
+            ShadowPopupMenu.getLatestPopupMenu().menu.performIdentifierAction(R.id.footer_data_usage, 0)
             val dialog = ShadowAlertDialog.getLatestAlertDialog()
             assertTrue(dialog.isShowing)
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             shadowOf(Looper.getMainLooper()).idle()
             assertFalse(dialog.isShowing)
+        }
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun `menu source and report actions open their browser destinations and version remains visible`() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        for ((id, url) in listOf(
+            R.id.footer_source_link to "https://github.com/PedrobyJoao/vimutti-android",
+            R.id.report_link to "https://github.com/PedrobyJoao/vimutti-android/issues",
+        )) {
+            activity.click(R.id.more_options)
+            ShadowPopupMenu.getLatestPopupMenu().menu.performIdentifierAction(id, 0)
+            val intent = checkNotNull(shadowOf(activity).nextStartedActivity)
+            assertEquals(Intent.ACTION_VIEW, intent.action)
+            assertEquals(url, intent.data.toString())
+        }
+        val version = activity.findViewById<TextView>(R.id.app_version)
+        assertTrue(version.isShown)
+        @Suppress("DEPRECATION")
+        val versionName = app.packageManager.getPackageInfo(app.packageName, 0).versionName
+        assertEquals("Version $versionName", version.text.toString())
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun `menu browser actions explain when no browser is available`() {
+        shadowOf(app).checkActivities(true)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        for (id in listOf(R.id.footer_source_link, R.id.report_link)) {
+            ShadowToast.reset()
+            activity.click(R.id.more_options)
+            ShadowPopupMenu.getLatestPopupMenu().menu.performIdentifierAction(id, 0)
+            assertEquals(activity.getString(R.string.browser_unavailable), ShadowToast.getTextOfLatestToast())
+            assertNull(shadowOf(activity).nextStartedActivity)
         }
         controller.pause().stop().destroy()
     }

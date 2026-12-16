@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_options">More options</string>
+    <string name="settings_title">Settings</string>
+    <string name="menu_data_privacy">Data usage &amp; privacy</string>
+    <string name="menu_source_code">Source code</string>
+    <string name="menu_report_problem">Report a problem</string>
+    <string name="settings_back">Back</string>
+    <string name="reminder_messages_title">Reminder messages</string>
+    <string name="message_mode_normal">Normal</string>
+    <string name="message_mode_normal_description">All kinds of messages: breathing, wellbeing, and everyday reminders</string>
+    <string name="message_mode_mindfulness">Mindful-breathing</string>
+    <string name="message_mode_mindfulness_description">Only mindful-breathing messages.</string>
+</resources>

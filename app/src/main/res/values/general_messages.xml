@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="general_messages">
+        <item>"Go grab a glass of water."</item>
+        <item>"Close your eyes and take few deep breaths."</item>
+        <item>"Is your sitting posture correct?"</item>
+        <item>"Refocus your eyes on an object at least 20 meters away."</item>
+        <item>"Take a moment to think about something you appreciate."</item>
+        <item>"Take a moment to smile at being alive."</item>
+        <item>"Close your eyes and simply notice whatever arises in current moment, without judgement."</item>
+        <item>"If you need help, ask for it."</item>
+        <item>"Do one thing at a time."</item>
+        <item>"Is your attention spent wisely?"</item>
+        <item>"Change your sitting posture."</item>
+        <item>"Expose your eyes to natural light."</item>
+        <item>"Rest is a key component in ensuring the performance of the musculoskeletal system. Frequent breaks can decrease the duration of a task and help lower the exposure to ergonomic injury risk."</item>
+        <item>"Research studies suggest that mindfulness-based exercises help decrease anxiety, depression, stress, and pain, and help improve general health, mental health, and quality of life. Not sure how to start? There are numerous apps to help you out."</item>
+        <item>"Close your eyes and imagine yourself in a peaceful and calming place, such as a beach or a forest, focusing on the sights, sounds, and sensations of that environment."</item>
+        <item>"Try the 5-4-3-2-1 Grounding Technique: Identify 5 things you can see, 4 things you can touch, 3 things you can hear, 2 things you can smell, and 1 thing you can taste."</item>
+    </string-array>
+</resources>

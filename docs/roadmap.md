@@ -41,14 +41,17 @@ Simply TODOs:
         work apps (google meeting, zoom, slack...), ... (find a better
         to identify them)
   - [x] feat: idle time resets screen time in 1-to-1 proportion
-  - [ ] general messages instead of mindfulness
-    - [ ] mindfulness mode
+  - [x] general messages instead of mindfulness
+    - [x] mindfulness mode
+  - [x] settings section, a few things moved to the three-dots
+        dropdown
   - [ ] feat: pt-br, spanish
   - [x] feat: disable rest reminder instead
   - [ ] refact: more readable config
   - [x] feat: music apss as idle
   - [ ] feat: debug version with shorter defaults
   - [x] CICD: release-please (just copy style from linux-vimutti)
+  - [ ] version at the very bottom
   - [ ] Icon
   - [ ] CI/CD: publish Google Play when release
 
