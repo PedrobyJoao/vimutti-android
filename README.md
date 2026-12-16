@@ -45,8 +45,8 @@ Breathing out, I take care of my mind and body
 A due reminder shows a mindful message and a countdown. Its dismissal
 button is disabled until the countdown finishes.
 
-During this interval, you won't be able to change windows, check
-notifications or close the reminder itself.
+During the reminder duration, you won't be able to change windows or
+close the reminder itself.
 
 Screen time counts while the screen is on and unlocked, including
 reading and watching movies without touching the phone. Time away
