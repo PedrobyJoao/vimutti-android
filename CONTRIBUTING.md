@@ -33,12 +33,19 @@ Run these from the project root, using either setup above:
 # Install on a running emulator or USB-debugging device
 ./gradlew installDebug
 
-# Run unit tests
+# Run debug unit tests during development
 ./gradlew testDebugUnitTest
+
+# Run Android instrumentation tests on a connected device or emulator
+./gradlew connectedDebugAndroidTest
 ```
 
-#### Test release-please
+#### Run the same checks as CI before pushing
+
+From the project root, with Node.js and npm available:
 
 ```bash
+npm ci --prefix .github/tests --ignore-scripts --no-audit --no-fund
 npm test --prefix .github/tests
+./gradlew --no-daemon testReleaseUnitTest assembleRelease
 ```
