@@ -53,6 +53,12 @@
                 android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:textSize="40sp" />
+            <TextView
+                android:id="@+id/stop_instruction"
+                style="@style/Breathe.Caption"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="@string/stop_instruction" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/permissions_section"
@@ -70,57 +76,34 @@
                 android:orientation="vertical"
                 android:padding="16dp">
                 <TextView android:id="@+id/permissions_heading" style="@style/Breathe.Heading" android:text="@string/access_title" />
-                <LinearLayout style="@style/Breathe.ListRow">
-                    <TextView style="@style/Breathe.ListNumber" android:text="@string/list_item_one" />
-                    <TextView style="@style/Breathe.ListText" android:text="@string/overlay_access_summary" />
-                </LinearLayout>
-                <LinearLayout style="@style/Breathe.ListRow">
-                    <TextView style="@style/Breathe.ListNumber" android:text="@string/list_item_two" />
-                    <TextView style="@style/Breathe.ListText" android:text="@string/usage_access_summary" />
-                </LinearLayout>
-                <LinearLayout style="@style/Breathe.ListRow">
-                    <TextView style="@style/Breathe.ListNumber" android:text="@string/list_item_three" />
-                    <TextView style="@style/Breathe.ListText" android:text="@string/notification_access_summary" />
-                </LinearLayout>
                 <TextView
-                    style="@style/Breathe.Body"
+                    style="@style/Breathe.Caption"
                     android:layout_marginTop="16dp"
-                    android:text="@string/screen_content_notice"
-                    android:textStyle="bold" />
+                    android:text="@string/screen_content_notice" />
                 <TextView
                     android:id="@+id/security_details"
                     style="@style/Breathe.Link"
                     android:text="@string/data_usage_link" />
-                <Button
-                    android:id="@+id/enable_reminders"
-                    style="@style/Breathe.Button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/enable_permissions"
-                    android:textAllCaps="false" />
                 <TextView style="@style/Breathe.Body" android:text="@string/access_summary" />
                 <LinearLayout
                     android:id="@+id/permission_management"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:orientation="vertical"
-                    android:visibility="gone">
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/permission_instruction"
+                        style="@style/Breathe.Body"
+                        android:text="@string/permission_instruction" />
                     <TextView android:id="@+id/manage_overlay" style="@style/Breathe.Link" />
                     <TextView android:id="@+id/manage_usage" style="@style/Breathe.Link" />
                     <TextView android:id="@+id/manage_notifications" style="@style/Breathe.Link" />
                 </LinearLayout>
                 <TextView
-                    style="@style/Breathe.Caption"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/stop_instruction" />
-                <TextView
                     android:id="@+id/reminder_status"
                     style="@style/Breathe.Caption"
                     android:layout_marginTop="12dp"
-                    android:text="@string/status_access_needed" />
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
         <View style="@style/Breathe.Divider" android:layout_marginVertical="0dp" />

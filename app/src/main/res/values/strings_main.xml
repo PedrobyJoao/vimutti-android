@@ -6,7 +6,7 @@
     <string name="reminder_level_mini">Mini</string>
     <string name="reminder_level_long">Long</string>
     <string name="reminder_level_rest">Rest</string>
-    <string name="enable_permissions">Enable permissions</string>
+    <string name="permission_instruction">Tap a permission below to open its Android settings. If you see a list of apps, select Vimutti, then turn on the permission and return here.</string>
     <string name="next_reminder_label">Next reminder · %1$s</string>
     <string name="less_than_a_minute">Less than a minute</string>
     <plurals name="next_reminder_minutes">
@@ -21,8 +21,8 @@
     <string name="overlay_not_allowed">Display over other apps · Not allowed ↗</string>
     <string name="usage_allowed">Usage Access · Allowed ↗</string>
     <string name="usage_not_allowed">Usage Access · Not allowed ↗</string>
-    <string name="notifications_allowed">Notifications · Allowed ↗</string>
-    <string name="notifications_not_allowed">Notifications · Not allowed ↗</string>
+    <string name="notifications_allowed">Notifications (optional but recommended) · Allowed ↗</string>
+    <string name="notifications_not_allowed">Notifications (optional but recommended) · Not allowed ↗</string>
     <string name="access_title">Permissions</string>
     <string name="access_summary">
         Reminders start automatically once both required permissions are enabled.
@@ -40,8 +40,8 @@
         Vimutti can NOT read your screen content!!!
     </string>
     <string name="notification_access_summary">Notifications (optional): enable notifying before a reminder comes</string>
-    <string name="data_usage_link">Read more about data usage</string>
-    <string name="stop_instruction">To stop reminders, turn off either required permission in Android Settings.</string>
+    <string name="data_usage_link">Read more about permissions and data usage</string>
+    <string name="stop_instruction">To stop reminders, turn off either required permission in “Manage permissions”.</string>
     <string name="how_collapsed">How</string>
     <string name="how_expanded">How</string>
     <string name="how_expand">How, collapsed. Expand</string>
@@ -85,11 +85,9 @@
     <string name="status_access_needed">
         Display over other apps and Usage Access are both required.
     </string>
-    <string name="status_overlay_needed">Allow display over other apps before starting reminders.</string>
     <string name="status_usage_needed">Allow Usage Access before starting reminders.</string>
     <string name="status_stopped">Reminders stopped. Both accesses are ready.</string>
-    <string name="status_not_running">Reminders are starting.</string>
-    <string name="service_start_failed">Android could not start reminders. Tap Enable permissions to retry.</string>
+    <string name="service_start_failed">Android could not start reminders. Reopen Vimutti to retry.</string>
     <string name="usage_check_failed">Could not check the foreground app. Reminders stopped. Check Usage Access, then reopen Vimutti to retry.</string>
     <string name="overlay_failed">Could not display the reminder. Check display over other apps access. Retrying shortly.</string>
     <string name="notification_channel">Breathing reminders</string>

@@ -8,6 +8,7 @@ import android.app.Application
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -20,6 +21,7 @@ import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ScrollView
 import android.widget.TextView
@@ -95,85 +97,149 @@ class MainActivitySetupTest {
         controller.pause().stop().destroy()
     }
 
-    @Suppress("DEPRECATION")
-    @Test fun `setup steps through both required accesses and starts without another tap`() {
+    @Test fun `returning after allowing overlay updates setup without opening usage settings`() {
+        checkSetupInOrder(overlayFirst = true)
+    }
+
+    @Test fun `usage access can be allowed first and reminders start without notifications`() {
+        checkSetupInOrder(overlayFirst = false)
+    }
+
+    private fun checkSetupInOrder(overlayFirst: Boolean) {
+        denyAfterPreviousPrompt()
+        val notifications = shadowOf(app.getSystemService(NotificationManager::class.java))
+        notifications.setNotificationsEnabled(false)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
+        val overlay = activity.findViewById<TextView>(R.id.manage_overlay)
+        val usage = activity.findViewById<TextView>(R.id.manage_usage)
+        val notificationRow = activity.findViewById<TextView>(R.id.manage_notifications)
+        val instruction = activity.findViewById<TextView>(R.id.permission_instruction)
+        val status = activity.findViewById<TextView>(R.id.reminder_status)
+        assertTrue(overlay.isShown && usage.isShown && notificationRow.isShown)
+        assertEquals("Display over other apps · Not allowed ↗", overlay.text.toString())
+        assertEquals("Usage Access · Not allowed ↗", usage.text.toString())
+        assertEquals("Notifications (optional but recommended) · Not allowed ↗", notificationRow.text.toString())
+        assertTrue(instruction.isShown)
+        assertFalse(status.isShown)
         assertNull(shadowOf(activity).nextStartedActivity)
         assertNull(shadowOf(app).nextStartedService)
-        activity.click(R.id.enable_reminders)
-        val overlay = shadowOf(activity).nextStartedActivityForResult
-        assertEquals(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, overlay.intent.action)
-        assertEquals("package:${app.packageName}", overlay.intent.data.toString())
 
-        access(overlay = true, usage = false)
-        activity.onActivityResult(overlay.requestCode, Activity.RESULT_CANCELED, null)
-        val usage = shadowOf(activity).nextStartedActivityForResult
-        assertEquals(Settings.ACTION_USAGE_ACCESS_SETTINGS, usage.intent.action)
+        val first = if (overlayFirst) overlay else usage
+        val second = if (overlayFirst) usage else overlay
+        first.performClick()
+        assertEquals(if (overlayFirst) Settings.ACTION_MANAGE_OVERLAY_PERMISSION else Settings.ACTION_USAGE_ACCESS_SETTINGS,
+            shadowOf(activity).nextStartedActivity.action)
+        controller.pause()
+        access(overlay = overlayFirst, usage = !overlayFirst)
+        // Allowing notifications does not replace the other required grant.
+        notifications.setNotificationsEnabled(true)
+        controller.resume()
+        assertTrue(instruction.isShown)
+        assertFalse(status.isShown)
+        assertTrue(first.text.toString().endsWith(" · Allowed ↗"))
+        assertTrue(second.text.toString().endsWith(" · Not allowed ↗"))
+        assertTrue(notificationRow.text.toString().endsWith(" · Allowed ↗"))
+        assertNull(shadowOf(activity).nextStartedActivity)
         assertFalse(ReminderService.enabled(app))
         assertNull(shadowOf(app).nextStartedService)
 
+        second.performClick()
+        assertEquals(if (overlayFirst) Settings.ACTION_USAGE_ACCESS_SETTINGS else Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            shadowOf(activity).nextStartedActivity.action)
+        controller.pause()
         access(overlay = true, usage = true)
-        activity.onActivityResult(usage.requestCode, Activity.RESULT_CANCELED, null)
+        notifications.setNotificationsEnabled(false)
+        controller.resume()
         assertTrue(ReminderService.enabled(app))
         assertEquals(ReminderService::class.java.name,
             shadowOf(app).nextStartedService.component?.className)
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertFalse(instruction.isShown)
+        assertTrue(overlay.isShown && usage.isShown && notificationRow.isShown)
+        assertEquals("Display over other apps · Allowed ↗", overlay.text.toString())
+        assertEquals("Usage Access · Allowed ↗", usage.text.toString())
+        assertTrue(notificationRow.text.toString().endsWith(" · Not allowed ↗"))
         controller.pause().stop().destroy()
     }
 
-    @Suppress("DEPRECATION")
-    @Test fun `cancelled setup does not reopen settings on resume and can be retried`() {
+    @Test fun `returning without a grant does not reopen settings and the permission remains tappable`() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        var activity = controller.get()
-        activity.click(R.id.enable_reminders)
-        val request = shadowOf(activity).nextStartedActivityForResult
+        val activity = controller.get()
+        activity.click(R.id.manage_overlay)
         assertEquals(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             shadowOf(activity).nextStartedActivity.action)
-        controller.recreate()
-        activity = controller.get()
-        activity.onActivityResult(request.requestCode, Activity.RESULT_CANCELED, null)
         controller.pause().resume()
         assertNull(shadowOf(activity).nextStartedActivity)
         assertNull(shadowOf(app).nextStartedService)
         assertFalse(ReminderService.enabled(app))
-        activity.click(R.id.enable_reminders)
+        activity.click(R.id.manage_overlay)
         assertEquals(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-            shadowOf(activity).nextStartedActivityForResult.intent.action)
+            shadowOf(activity).nextStartedActivity.action)
         controller.pause().stop().destroy()
     }
 
-    @Suppress("DEPRECATION")
-    @Test fun `setup continues after recreation while waiting for usage access`() {
-        access(overlay = true, usage = false)
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        controller.get().click(R.id.enable_reminders)
-        val request = shadowOf(controller.get()).nextStartedActivityForResult
-        assertEquals(Settings.ACTION_USAGE_ACCESS_SETTINGS, request.intent.action)
-        controller.recreate()
+    @Test fun `opening with existing required grants starts reminders automatically`() {
         access(overlay = true, usage = true)
-        controller.get().onActivityResult(request.requestCode, Activity.RESULT_CANCELED, null)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         assertTrue(ReminderService.enabled(app))
         assertNotNull(shadowOf(app).nextStartedService)
+        refreshUi()
+        assertNull(shadowOf(app).nextStartedService)
+        assertNull(shadowOf(controller.get()).lastRequestedPermission)
         controller.pause().stop().destroy()
     }
 
-    @Test fun `both grants on opening start automatically and notification denial does not gate startup`() {
-        access(overlay = true, usage = true)
+    @Test fun `first launch asks about notifications before any required grants and never repeats automatically`() {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        assertTrue(ReminderService.enabled(app))
-        assertNotNull(shadowOf(app).nextStartedService)
+        assertNull(shadowOf(app).nextStartedService)
         assertArrayEquals(arrayOf(Manifest.permission.POST_NOTIFICATIONS),
             shadowOf(activity).lastRequestedPermission.requestedPermissions)
-        activity.onRequestPermissionsResult(1, arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            intArrayOf(android.content.pm.PackageManager.PERMISSION_DENIED))
-        assertTrue(ReminderService.enabled(app))
+        // No grant (including dismissing the system dialog), then recreate the activity.
         controller.recreate()
         assertNull(shadowOf(controller.get()).lastRequestedPermission)
         controller.pause().stop().destroy()
     }
 
+    @Test fun `already asked installs keep the manual notifications row without a new prompt`() {
+        denyAfterPreviousPrompt()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        assertNull(shadowOf(activity).lastRequestedPermission)
+        assertTrue(activity.findViewById<View>(R.id.manage_notifications).isShown)
+        activity.click(R.id.manage_notifications)
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(activity).nextStartedActivity.action)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun `revoking notifications after a first open with permission does not trigger an automatic prompt`() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        assertNull(shadowOf(controller.get()).lastRequestedPermission)
+        assertTrue(controller.get().findViewById<View>(R.id.manage_notifications).isShown)
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.recreate()
+        assertNull(shadowOf(controller.get()).lastRequestedPermission)
+        controller.pause().stop().destroy()
+    }
+
+    private fun denyAfterPreviousPrompt() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        app.getSharedPreferences("MainActivity", Activity.MODE_PRIVATE).edit()
+            .putBoolean("notifications_asked", true).commit()
+    }
+
+    @Config(sdk = [26, 32])
+    @Test fun `older Android uses notification settings without asking for runtime permission`() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        assertNull(shadowOf(activity).lastRequestedPermission)
+        activity.click(R.id.manage_notifications)
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(activity).nextStartedActivity.action)
+        controller.pause().stop().destroy()
+    }
     @Test fun `revoked access never restarts reminders or opens settings on resume`() {
         access(overlay = true, usage = true)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
@@ -199,13 +265,54 @@ class MainActivitySetupTest {
         controller.pause().stop().destroy()
     }
 
+    private val permissionExplanations = listOf(
+        R.string.overlay_access_summary, R.string.usage_access_summary, R.string.notification_access_summary,
+    )
+
+    private fun View.textViewsInOrder(): Sequence<TextView> = sequence {
+        if (this@textViewsInOrder is TextView) yield(this@textViewsInOrder)
+        if (this@textViewsInOrder is ViewGroup) {
+            for (index in 0 until childCount) yieldAll(getChildAt(index).textViewsInOrder())
+        }
+    }
+
+    @Test fun `setup keeps the screen content warning visible without the numbered explanations`() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val page = activity.findViewById<View>(R.id.main_scroll)
+        for (text in listOf(
+            R.string.introduction, R.string.access_title,
+            R.string.screen_content_notice, R.string.access_summary,
+        )) {
+            val expected = activity.getString(text)
+            val matches = arrayListOf<View>()
+            page.findViewsWithText(matches, expected, View.FIND_VIEWS_WITH_TEXT)
+            assertTrue("Expected visible text: $expected", matches.filterIsInstance<TextView>()
+                .any { it.isShown && it.text.toString() == expected })
+        }
+        val pageTexts = page.textViewsInOrder().map { it.text.toString() }.toSet()
+        for (text in permissionExplanations.map(activity::getString)) {
+            assertFalse("Unexpected text on main screen: $text", text in pageTexts)
+        }
+        assertTrue(activity.findViewById<View>(R.id.permission_instruction).isShown)
+        assertTrue(activity.findViewById<View>(R.id.permission_management).isShown)
+        assertFalse(activity.findViewById<View>(R.id.stop_instruction).isShown)
+        controller.pause().stop().destroy()
+    }
+
     @Test fun `permissions data link opens source in browser and close dismisses popup`() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
         activity.click(R.id.security_details)
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         assertTrue(dialog.isShowing)
-        dialog.findViewById<View>(R.id.source_link).performClick()
+        val sourceLink = dialog.findViewById<TextView>(R.id.source_link)
+        val texts = dialog.window!!.decorView.textViewsInOrder().filter { it.isShown }.toList()
+        assertTrue(sourceLink in texts)
+        val explanations = permissionExplanations.map(activity::getString)
+        assertEquals(explanations, texts.drop(texts.indexOf(sourceLink) + 1)
+            .map { it.text.toString() }.filter { it in explanations })
+        sourceLink.performClick()
         val intent = shadowOf(activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals("https://github.com/PedrobyJoao/vimutti-android", intent.data.toString())
@@ -219,18 +326,52 @@ class MainActivitySetupTest {
         access(overlay = true, usage = true)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        assertEquals(View.GONE, activity.findViewById<View>(R.id.next_reminder_card).visibility)
+        val card = activity.findViewById<ViewGroup>(R.id.next_reminder_card)
+        val counter = activity.findViewById<TextView>(R.id.next_reminder_time)
+        val stopInstruction = activity.findViewById<TextView>(R.id.stop_instruction)
+        val status = activity.findViewById<TextView>(R.id.reminder_status)
+        assertFalse(card.isShown)
+        assertFalse(stopInstruction.isShown)
+        assertFalse(status.isShown)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.permissions_content).visibility)
         service = Robolectric.buildService(ReminderService::class.java).create().startCommand(0, 1)
         refreshUi()
-        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.next_reminder_card).visibility)
+        assertTrue(card.isShown)
+        assertTrue(stopInstruction.isShown)
+        assertEquals(activity.getString(R.string.stop_instruction), stopInstruction.text.toString())
+        assertTrue(card.indexOfChild(stopInstruction) > card.indexOfChild(counter))
         assertEquals(View.GONE, activity.findViewById<View>(R.id.permissions_content).visibility)
         service?.destroy()
         service = null
         refreshUi()
-        assertEquals(View.GONE, activity.findViewById<View>(R.id.next_reminder_card).visibility)
+        assertFalse(card.isShown)
+        assertFalse(stopInstruction.isShown)
+        assertFalse(status.isShown)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.permissions_content).visibility)
-        assertTrue(activity.findViewById<View>(R.id.enable_reminders).isShown)
+        assertTrue(activity.findViewById<View>(R.id.manage_overlay).isShown)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun `reminder startup failure is visible only while required permissions are granted`() {
+        access(overlay = true, usage = true)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        // Destroying this service during teardown clears the simulated shared error.
+        service = Robolectric.buildService(ReminderService::class.java).create()
+        val failingContext = object : ContextWrapper(activity) {
+            override fun startForegroundService(intent: Intent): ComponentName? {
+                throw IllegalStateException("Foreground service could not start")
+            }
+        }
+        assertFalse(ReminderService.start(failingContext))
+        refreshUi()
+        val status = activity.findViewById<TextView>(R.id.reminder_status)
+        assertTrue(status.isShown)
+        assertEquals(activity.getString(R.string.service_start_failed), status.text.toString())
+
+        access(overlay = true, usage = false)
+        refreshUi()
+        assertFalse(status.isShown)
         controller.pause().stop().destroy()
     }
 
@@ -249,22 +390,25 @@ class MainActivitySetupTest {
         refreshUi()
         assertEquals(View.GONE, activity.findViewById<View>(R.id.next_reminder_card).visibility)
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.permissions_content).visibility)
-        assertTrue(activity.findViewById<View>(R.id.enable_reminders).isShown)
+        assertTrue(activity.findViewById<View>(R.id.manage_overlay).isShown)
         assertTrue(activity.findViewById<View>(R.id.security_details).isShown)
         assertNull(shadowOf(activity).nextStartedActivity)
         controller.pause().stop().destroy()
     }
 
-    @Test fun `optional notification denial leaves running dashboard and management usable`() {
+    @Test fun `reminders connect with notifications denied and the manual row remains usable`() {
+        denyAfterPreviousPrompt()
+        shadowOf(app.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
         val controller = runningActivity()
         val activity = controller.get()
-        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        shadowOf(app.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
-        refreshUi()
         assertTrue(activity.findViewById<View>(R.id.next_reminder_card).isShown)
         assertEquals(View.GONE, activity.findViewById<View>(R.id.permissions_content).visibility)
         activity.click(R.id.permissions_toggle)
-        assertTrue(activity.findViewById<View>(R.id.manage_notifications).isShown)
+        val notifications = activity.findViewById<TextView>(R.id.manage_notifications)
+        assertTrue(notifications.isShown)
+        assertTrue(notifications.text.toString().endsWith(" · Not allowed ↗"))
+        notifications.performClick()
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(activity).nextStartedActivity.action)
         controller.pause().stop().destroy()
     }
 

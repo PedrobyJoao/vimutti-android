@@ -6,7 +6,7 @@
     <string name="reminder_level_mini">Mini</string>
     <string name="reminder_level_long">Larga</string>
     <string name="reminder_level_rest">Descanso</string>
-    <string name="enable_permissions">Activar permisos</string>
+    <string name="permission_instruction">Toca un permiso de abajo para abrir sus ajustes de Android. Si ves una lista de aplicaciones, selecciona Vimutti, activa el permiso y vuelve aquí.</string>
     <string name="next_reminder_label">Próximo recordatorio · %1$s</string>
     <string name="less_than_a_minute">Menos de un minuto</string>
     <plurals name="next_reminder_minutes">
@@ -21,8 +21,8 @@
     <string name="overlay_not_allowed">Mostrar sobre otras aplicaciones · No permitido ↗</string>
     <string name="usage_allowed">Acceso a datos de uso · Permitido ↗</string>
     <string name="usage_not_allowed">Acceso a datos de uso · No permitido ↗</string>
-    <string name="notifications_allowed">Notificaciones · Permitidas ↗</string>
-    <string name="notifications_not_allowed">Notificaciones · No permitidas ↗</string>
+    <string name="notifications_allowed">Notificaciones (opcional, pero recomendado) · Permitidas ↗</string>
+    <string name="notifications_not_allowed">Notificaciones (opcional, pero recomendado) · No permitidas ↗</string>
     <string name="access_title">Permisos</string>
     <string name="access_summary">
         Los recordatorios se inician automáticamente al activar los dos permisos necesarios.
@@ -37,8 +37,8 @@
         ¡¡¡Vimutti NO puede leer el contenido de tu pantalla!!!
     </string>
     <string name="notification_access_summary">Notificaciones (opcional): permite avisarte antes de que aparezca un recordatorio</string>
-    <string name="data_usage_link">Más información sobre el uso de datos</string>
-    <string name="stop_instruction">Para detener los recordatorios, desactiva cualquiera de los dos permisos necesarios en los ajustes de Android.</string>
+    <string name="data_usage_link">Más información sobre los permisos y el uso de datos</string>
+    <string name="stop_instruction">Para detener los recordatorios, desactiva cualquiera de los dos permisos necesarios en “Gestionar permisos”.</string>
     <string name="how_collapsed">Cómo funciona</string>
     <string name="how_expanded">Cómo funciona</string>
     <string name="how_expand">Cómo funciona, contraído. Expandir</string>
@@ -82,11 +82,9 @@
     <string name="status_access_needed">
         Se necesitan los permisos Mostrar sobre otras aplicaciones y Acceso a datos de uso.
     </string>
-    <string name="status_overlay_needed">Permite Mostrar sobre otras aplicaciones antes de iniciar los recordatorios.</string>
     <string name="status_usage_needed">Permite el Acceso a datos de uso antes de iniciar los recordatorios.</string>
     <string name="status_stopped">Recordatorios detenidos. Ambos permisos están listos.</string>
-    <string name="status_not_running">Los recordatorios se están iniciando.</string>
-    <string name="service_start_failed">Android no ha podido iniciar los recordatorios. Toca Activar permisos para volver a intentarlo.</string>
+    <string name="service_start_failed">Android no ha podido iniciar los recordatorios. Vuelve a abrir Vimutti para intentarlo de nuevo.</string>
     <string name="usage_check_failed">No se ha podido comprobar qué aplicación está en primer plano. Los recordatorios se han detenido. Revisa el Acceso a datos de uso y vuelve a abrir Vimutti para intentarlo de nuevo.</string>
     <string name="overlay_failed">No se ha podido mostrar el recordatorio. Revisa el permiso Mostrar sobre otras aplicaciones. Se volverá a intentar en breve.</string>
     <string name="notification_channel">Recordatorios de respiración</string>

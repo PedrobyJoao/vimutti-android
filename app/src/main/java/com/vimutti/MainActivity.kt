@@ -26,8 +26,6 @@ class MainActivity : Activity() {
         "https://github.com/PedrobyJoao/vimutti-android"
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var statusText: TextView
-    private lateinit var enableButton: Button
-    private var setupStep: String? = null
     private var howExpanded = false
     private var permissionsExpanded = false
 
@@ -66,7 +64,6 @@ class MainActivity : Activity() {
         }
         scroll.requestApplyInsets()
 
-        setupStep = savedInstanceState?.getString("setup_step")
         howExpanded = savedInstanceState?.getBoolean("how_expanded") ?: false
         permissionsExpanded = savedInstanceState?.getBoolean("permissions_expanded") ?: false
         findViewById<TextView>(R.id.reminder_levels).text =
@@ -98,8 +95,6 @@ class MainActivity : Activity() {
                 show()
             }
         }
-        enableButton = findViewById<Button>(R.id.enable_reminders)
-            .apply { setOnClickListener { continueSetup() } }
         findViewById<View>(R.id.how_toggle).setOnClickListener {
             howExpanded = !howExpanded
             updateHow()
@@ -147,61 +142,23 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun continueSetup() {
-        val access = ReminderAccess.read(this)
-        when {
-            !access.overlay -> openSetup("overlay", Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"),
-            ))
-            !access.usage -> openSetup("usage", Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-            else -> startReminders()
-        }
-    }
-
     private fun startReminders() {
-        setupStep = null
-        if (ReminderAccess.read(this).ready) {
-            ReminderService.setEnabled(this, true)
-            val started = ReminderService.status.connected || ReminderService.start(this)
-            // Notification visibility is optional, never a prerequisite
-            // for starting the foreground service.
-            if (started && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                !getPreferences(MODE_PRIVATE).getBoolean("notifications_asked", false)
-            ) {
-                getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_asked", true).apply()
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-            }
-            updateStatus()
-        }
+        if (!ReminderAccess.read(this).ready) return
+        ReminderService.setEnabled(this, true)
+        if (!ReminderService.status.connected) ReminderService.start(this)
     }
 
-    @Suppress("DEPRECATION")
-    private fun openSetup(step: String, intent: Intent) {
-        setupStep = step
-        try {
-            startActivityForResult(intent, 2)
-        } catch (_: ActivityNotFoundException) {
-            setupStep = null
-            Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    @Deprecated("Uses the platform activity result API")
-    public override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 2) return
-        val step = setupStep ?: return
-        setupStep = null
-        val access = ReminderAccess.read(this)
-        // Settings commonly returns RESULT_CANCELED even when access was granted.
-        if ((step == "overlay" && access.overlay) || (step == "usage" && access.ready)) {
-            continueSetup()
+    private fun askForNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val preferences = getPreferences(MODE_PRIVATE)
+        if (preferences.getBoolean("notifications_asked", false)) return
+        preferences.edit().putBoolean("notifications_asked", true).apply()
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString("setup_step", setupStep)
         outState.putBoolean("how_expanded", howExpanded)
         outState.putBoolean("permissions_expanded", permissionsExpanded)
         super.onSaveInstanceState(outState)
@@ -252,9 +209,10 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (setupStep == null && ReminderAccess.read(this).ready) startReminders()
+        startReminders()
         handler.removeCallbacks(refresh)
         refresh.run()
+        askForNotificationsOnce()
     }
 
     override fun onPause() {
@@ -279,9 +237,7 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.permissions_content).visibility =
             if (!running || permissionsExpanded) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.permission_management).visibility = if (running) View.VISIBLE else View.GONE
-        enableButton.visibility = if (running) View.GONE else View.VISIBLE
-        statusText.visibility = if (running) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.permission_instruction).visibility = if (access.ready) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.manage_overlay).setText(
             if (access.overlay) R.string.overlay_allowed else R.string.overlay_not_allowed,
         )
@@ -303,14 +259,14 @@ class MainActivity : Activity() {
                 resources.getQuantityString(R.plurals.next_reminder_minutes, minutes.toInt(), minutes)
             }
         }
-        statusText.text = when {
-            !access.overlay -> getString(R.string.status_overlay_needed)
-            !access.usage -> getString(R.string.status_usage_needed)
-            !enabled -> getString(R.string.status_stopped)
+        val statusMessage = when {
+            !access.ready -> null
             state.error != null -> state.error
-            !state.connected -> getString(R.string.status_not_running)
-            else -> ""
+            !enabled -> getString(R.string.status_stopped)
+            else -> null
         }
+        statusText.text = statusMessage
+        statusText.visibility = if (statusMessage == null) View.GONE else View.VISIBLE
     }
 
     private fun levelName(level: ReminderLevel): String = getString(
