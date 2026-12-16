@@ -141,6 +141,7 @@
                 <TextView style="@style/Breathe.Heading" android:layout_marginTop="20dp" android:text="@string/screen_time_title" />
                 <TextView style="@style/Breathe.Body" android:layout_marginTop="12dp" android:text="@string/screen_time_summary" />
                 <TextView style="@style/Breathe.Body" android:layout_marginTop="12dp" android:text="@string/idle_time_summary" />
+                <TextView style="@style/Breathe.Body" android:layout_marginTop="12dp" android:text="@string/idle_time_examples" />
             </LinearLayout>
         </LinearLayout>
         <TextView android:id="@+id/app_version" style="@style/Breathe.Caption" android:layout_marginTop="24dp" />

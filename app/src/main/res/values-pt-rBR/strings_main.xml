@@ -72,6 +72,7 @@
     <string name="screen_time_title">Tempo de tela e tempo de inatividade</string>
     <string name="screen_time_summary">O tempo de tela é contado enquanto a tela está ligada e desbloqueada, mesmo quando você está lendo ou assistindo a algo sem tocar nela.</string>
     <string name="idle_time_summary">Desligar a tela ou bloquear o celular conta como inatividade. As seguintes categorias de apps não contam como tempo de tela: mapas, finanças, transporte, utilidades, trabalho, autenticação, governo e leitura de e-books. Nem todos os apps são compatíveis.</string>
+    <string name="idle_time_examples">Assim, você não precisa se preocupar com lembretes interrompendo você enquanto usa o Google Maps, participa de uma reunião no Zoom, Google Meet ou Slack, ou usa o Spotify. O uso desses e de muitos outros apps compatíveis não conta como tempo de tela.</string>
     <string name="app_version">Versão %1$s</string>
     <string name="footer_source">Código-fonte</string>
     <string name="report_problem">Relatar um problema ↗</string>

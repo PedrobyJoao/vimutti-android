@@ -72,6 +72,7 @@
     <string name="screen_time_title">Tiempo de pantalla y tiempo de inactividad</string>
     <string name="screen_time_summary">El tiempo de pantalla se cuenta mientras la pantalla está encendida y desbloqueada, incluso cuando lees o ves algo sin tocarla.</string>
     <string name="idle_time_summary">Apagar la pantalla o bloquear el teléfono cuenta como inactividad. El uso de aplicaciones de las siguientes categorías no cuenta como tiempo de pantalla: mapas, finanzas, transporte, utilidades, trabajo, autenticación, administración pública y lectura de libros electrónicos. No todas las aplicaciones son compatibles.</string>
+    <string name="idle_time_examples">Así no tienes que preocuparte de que los recordatorios te interrumpan mientras usas Google Maps, te unes a una reunión en Zoom, Google Meet o Slack, o usas Spotify. El uso de estas y muchas otras aplicaciones compatibles no cuenta como tiempo de pantalla.</string>
     <string name="app_version">Versión %1$s</string>
     <string name="footer_source">Código fuente</string>
     <string name="report_problem">Informar de un problema ↗</string>
