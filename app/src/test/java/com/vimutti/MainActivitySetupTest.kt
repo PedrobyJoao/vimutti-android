@@ -309,9 +309,10 @@ class MainActivitySetupTest {
         val sourceLink = dialog.findViewById<TextView>(R.id.source_link)
         val texts = dialog.window!!.decorView.textViewsInOrder().filter { it.isShown }.toList()
         assertTrue(sourceLink in texts)
-        val explanations = permissionExplanations.map(activity::getString)
-        assertEquals(explanations, texts.drop(texts.indexOf(sourceLink) + 1)
-            .map { it.text.toString() }.filter { it in explanations })
+        val permissionSection = (listOf(R.string.security_permissions_heading) + permissionExplanations)
+            .map(activity::getString)
+        assertEquals(permissionSection, texts.drop(texts.indexOf(sourceLink) + 1)
+            .map { it.text.toString() }.filter { it in permissionSection })
         sourceLink.performClick()
         val intent = shadowOf(activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, intent.action)

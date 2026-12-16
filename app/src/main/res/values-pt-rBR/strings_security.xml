@@ -11,4 +11,5 @@
     <string name="usage_events_summary">O acesso a dados de uso permite ao Vimutti reconhecer apps que contam como inatividade. Essas informações são processadas localmente, sem salvar seu histórico de uso de apps.</string>
     <string name="open_source_summary">O Vimutti é de código aberto. Você pode ler o código ou pedir a uma IA para avaliá-lo para você.</string>
     <string name="view_source">Ver código-fonte ↗</string>
+    <string name="security_permissions_heading">Permissões</string>
 </resources>

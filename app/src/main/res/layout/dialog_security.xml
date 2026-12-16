@@ -36,7 +36,11 @@
         <TextView style="@style/Breathe.Body" android:layout_marginTop="16dp" android:text="@string/usage_events_summary" />
         <TextView style="@style/Breathe.Body" android:layout_marginTop="16dp" android:text="@string/open_source_summary" />
         <TextView android:id="@+id/source_link" style="@style/Breathe.Link" android:text="@string/view_source" />
-        <LinearLayout style="@style/Breathe.ListRow" android:layout_marginTop="16dp">
+        <TextView
+            style="@style/Breathe.Heading"
+            android:layout_marginTop="16dp"
+            android:text="@string/security_permissions_heading" />
+        <LinearLayout style="@style/Breathe.ListRow">
             <TextView style="@style/Breathe.ListNumber" android:text="@string/list_item_one" />
             <TextView style="@style/Breathe.ListText" android:text="@string/overlay_access_summary" />
         </LinearLayout>
