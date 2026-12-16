@@ -49,8 +49,7 @@ Simply TODOs:
   - [x] refact: more readable config
   - [x] feat: music apss as idle
   - [x] feat: pt-br, spanish
-  - [ ] feat: debug version with shorter defaults
-  - [ ] ui-fix: version at the very bottom
+  - [x] ui-fix: version at the very bottom
   - [ ] Icon
   - [x] CICD: release-please (just copy style from linux-vimutti)
   - [ ] CI/CD: publish Google Play when release
@@ -66,6 +65,7 @@ Simply TODOs:
         limit of min and max minutes/seconds
   - [ ] reminder/temporary-blocker when accessing social medias (are u
         sure?)
+  - [ ] feat: debug version with shorter defaults
 
 - [ ] Donation
 

@@ -21,6 +21,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import android.widget.ScrollView
 import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.After
@@ -284,14 +285,59 @@ class MainActivitySetupTest {
         controller.pause().stop().destroy()
     }
 
-    private fun measurePage(activity: Activity, widthDp: Int) {
+    private fun measurePage(activity: Activity, widthDp: Int, heightDp: Int = 800) {
         val density = activity.resources.displayMetrics.density
         val page = activity.findViewById<View>(R.id.main_scroll)
         page.measure(
             View.MeasureSpec.makeMeasureSpec((widthDp * density).toInt(), View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec((800 * density).toInt(), View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec((heightDp * density).toInt(), View.MeasureSpec.EXACTLY),
         )
         page.layout(0, 0, page.measuredWidth, page.measuredHeight)
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun `version sits at bottom of viewport when content is short`() {
+        RuntimeEnvironment.setFontScale(1f)
+        val controller = runningActivity()
+        val activity = controller.get()
+        measurePage(activity, 360)
+        val page = activity.findViewById<ScrollView>(R.id.main_scroll)
+        val content = page.getChildAt(0)
+        val version = activity.findViewById<TextView>(R.id.app_version)
+        val how = activity.findViewById<View>(R.id.how_section)
+        assertEquals(page.height, content.height)
+        assertEquals(page.height - content.paddingBottom, version.bottom)
+        val textCenter = version.left + version.totalPaddingLeft +
+            (version.layout.getLineLeft(0) + version.layout.getLineRight(0)) / 2f
+        assertEquals(page.width / 2f, textCenter, 1f)
+        assertTrue(version.top > how.bottom + 24 * activity.resources.displayMetrics.density)
+        controller.pause().stop().destroy()
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun `version follows expanded content and scrolls into view on small screens and large fonts`() {
+        for (fontScale in listOf(1f, 2f)) {
+            RuntimeEnvironment.setFontScale(fontScale)
+            val controller = runningActivity()
+            val activity = controller.get()
+            activity.click(R.id.permissions_toggle)
+            activity.click(R.id.how_toggle)
+            measurePage(activity, 320, 480)
+            val page = activity.findViewById<ScrollView>(R.id.main_scroll)
+            val content = page.getChildAt(0)
+            val version = activity.findViewById<View>(R.id.app_version)
+            val how = activity.findViewById<View>(R.id.how_section)
+            assertTrue(content.height > page.height)
+            assertEquals((24 * activity.resources.displayMetrics.density).toInt(), version.top - how.bottom)
+            assertEquals(content.height - content.paddingBottom, version.bottom)
+            page.scrollTo(0, content.height)
+            assertTrue(page.scrollY > 0)
+            assertTrue(version.top >= page.scrollY)
+            assertTrue(version.bottom <= page.scrollY + page.height)
+            controller.pause().stop().destroy()
+            service?.destroy()
+            service = null
+        }
     }
 
     @GraphicsMode(GraphicsMode.Mode.NATIVE)

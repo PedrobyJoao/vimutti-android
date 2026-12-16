@@ -144,6 +144,10 @@
                 <TextView style="@style/Breathe.Body" android:layout_marginTop="12dp" android:text="@string/idle_time_examples" />
             </LinearLayout>
         </LinearLayout>
-        <TextView android:id="@+id/app_version" style="@style/Breathe.Caption" android:layout_marginTop="24dp" />
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <TextView android:id="@+id/app_version" style="@style/Breathe.Caption" android:layout_marginTop="24dp" android:gravity="center_horizontal" />
     </LinearLayout>
 </ScrollView>
