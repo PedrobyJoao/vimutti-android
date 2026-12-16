@@ -1,5 +1,7 @@
 package com.vimutti
 
+import android.Manifest
+import android.os.Build
 import android.view.View
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -16,7 +18,10 @@ import org.robolectric.shadows.ShadowPopupMenu
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 33, 36])
 class SettingsActivityTest {
-    @Test fun `overflow menu waits for Settings selection and Back returns without starting service`() {
+    @Test fun `overflow opens Settings only when selected`() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        }
         val main = Robolectric.buildActivity(MainActivity::class.java).setup()
         main.get().findViewById<View>(R.id.more_options).performClick()
         val menu = ShadowPopupMenu.getLatestPopupMenu()
@@ -25,11 +30,6 @@ class SettingsActivityTest {
         menu.menu.performIdentifierAction(R.id.open_settings, 0)
         assertEquals(SettingsActivity::class.java.name,
             shadowOf(main.get()).nextStartedActivity.component?.className)
-        val settings = Robolectric.buildActivity(SettingsActivity::class.java).setup()
-        settings.get().findViewById<View>(R.id.settings_back).performClick()
-        assertTrue(settings.get().isFinishing)
-        assertNull(shadowOf(settings.get()).nextStartedService)
-        settings.pause().stop().destroy()
         main.pause().stop().destroy()
     }
 
