@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="breathing_messages">
-        <item>"Al inhalar, soy consciente de mi inhalación.\nAl exhalar, soy consciente de mi exhalación."</item>
-        <item>"Al inhalar, calmo mi cuerpo.\nAl exhalar, me siento a gusto."</item>
-        <item>"Al inhalar, le sonrío a mi cuerpo.\nAl exhalar, libero la tensión de mi cuerpo. "</item>
-        <item>"Al inhalar, soy consciente del dolor que hay en mí.\nAl exhalar, abrazo el dolor que hay en mí."</item>
-        <item>"Al inhalar, soy consciente de mis sentimientos.\nAl exhalar, calmo mis sentimientos."</item>
-        <item>"Al inhalar, vivo en el momento presente.\nAl exhalar, sé que es un momento maravilloso."</item>
-        <item>"Al inhalar, he llegado.\nAl exhalar, estoy en casa."</item>
+        <item>"Inhalando, soy consciente de mi inhalación.\nExhalando, soy consciente de mi exhalación."</item>
+        <item>"Inhalando, calmo mi cuerpo.\nExhalando, me siento a gusto."</item>
+        <item>"Inhalando, le sonrío a mi cuerpo.\nExhalando, libero la tensión de mi cuerpo. "</item>
+        <item>"Inhalando, soy consciente del dolor que hay en mí.\nExhalando, abrazo el dolor que hay en mí."</item>
+        <item>"Inhalando, soy consciente de mis sentimientos.\nExhalando, calmo mis sentimientos."</item>
+        <item>"Inhalando, vivo en el momento presente.\nExhalando, sé que es un momento maravilloso."</item>
+        <item>"Inhalando, he llegado.\nExhalando, estoy en casa."</item>
     </string-array>
 </resources>
