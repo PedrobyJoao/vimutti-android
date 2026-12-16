@@ -39,7 +39,6 @@
                     android:text="@string/message_mode_mindfulness" />
                 <TextView style="@style/Breathe.Caption" android:text="@string/message_mode_mindfulness_description" />
             </RadioGroup>
-            <TextView style="@style/Breathe.Caption" android:layout_marginTop="16dp" android:text="@string/message_mode_applies" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

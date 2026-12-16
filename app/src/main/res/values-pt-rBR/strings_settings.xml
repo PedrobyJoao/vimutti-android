@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_options">Mais opções</string>
+    <string name="settings_title">Configurações</string>
+    <string name="menu_data_privacy">Uso de dados e privacidade</string>
+    <string name="menu_source_code">Código-fonte</string>
+    <string name="menu_report_problem">Relatar um problema</string>
+    <string name="settings_back">Voltar</string>
+    <string name="reminder_messages_title">Mensagens dos lembretes</string>
+    <string name="message_mode_normal">Normal</string>
+    <string name="message_mode_normal_description">Todos os tipos de mensagens: respiração, bem-estar e lembretes do dia a dia</string>
+    <string name="message_mode_mindfulness">Respiração consciente</string>
+    <string name="message_mode_mindfulness_description">Apenas mensagens de respiração consciente.</string>
+</resources>

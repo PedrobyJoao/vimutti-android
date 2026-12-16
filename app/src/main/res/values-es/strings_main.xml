@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="introduction">
+        Vimutti es una herramienta no invasiva, flexible y de código abierto que te ayuda a usar el teléfono de forma más consciente, recordándote periódicamente que hagas una pausa en el uso continuado de la pantalla.
+    </string>
+    <string name="reminder_level_mini">Mini</string>
+    <string name="reminder_level_long">Larga</string>
+    <string name="reminder_level_rest">Descanso</string>
+    <string name="enable_permissions">Activar permisos</string>
+    <string name="next_reminder_label">Próximo recordatorio · %1$s</string>
+    <string name="less_than_a_minute">Menos de un minuto</string>
+    <plurals name="next_reminder_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="permissions_collapsed">Gestionar permisos</string>
+    <string name="permissions_expanded">Gestionar permisos</string>
+    <string name="permissions_expand">Gestionar permisos, contraído. Expandir</string>
+    <string name="permissions_collapse">Gestionar permisos, expandido. Contraer</string>
+    <string name="overlay_allowed">Mostrar sobre otras aplicaciones · Permitido ↗</string>
+    <string name="overlay_not_allowed">Mostrar sobre otras aplicaciones · No permitido ↗</string>
+    <string name="usage_allowed">Acceso a datos de uso · Permitido ↗</string>
+    <string name="usage_not_allowed">Acceso a datos de uso · No permitido ↗</string>
+    <string name="notifications_allowed">Notificaciones · Permitidas ↗</string>
+    <string name="notifications_not_allowed">Notificaciones · No permitidas ↗</string>
+    <string name="access_title">Permisos</string>
+    <string name="access_summary">
+        Los recordatorios se inician automáticamente al activar los dos permisos necesarios.
+    </string>
+    <string name="overlay_access_summary">
+        Mostrar sobre otras aplicaciones: solo permite mostrar el recordatorio superpuesto.
+    </string>
+    <string name="usage_access_summary">
+        Acceso a datos de uso: necesario para evitar recordatorios y contar como inactividad el tiempo que pasas en ciertas aplicaciones.
+    </string>
+    <string name="screen_content_notice">
+        ¡¡¡Vimutti NO puede leer el contenido de tu pantalla!!!
+    </string>
+    <string name="notification_access_summary">Notificaciones (opcional): permite avisarte antes de que aparezca un recordatorio</string>
+    <string name="data_usage_link">Más información sobre el uso de datos</string>
+    <string name="stop_instruction">Para detener los recordatorios, desactiva cualquiera de los dos permisos necesarios en los ajustes de Android.</string>
+    <string name="how_collapsed">Cómo funciona</string>
+    <string name="how_expanded">Cómo funciona</string>
+    <string name="how_expand">Cómo funciona, contraído. Expandir</string>
+    <string name="how_collapse">Cómo funciona, expandido. Contraer</string>
+    <string name="reminder_levels_title">Niveles de recordatorio</string>
+    <string name="reminder_schedule">• %1$s: pausa de %2$s cada %3$s de tiempo de pantalla.</string>
+    <plurals name="break_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <plurals name="break_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="break_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="schedule_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <plurals name="schedule_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="schedule_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <string name="screen_time_title">Tiempo de pantalla y tiempo de inactividad</string>
+    <string name="screen_time_summary">El tiempo de pantalla se cuenta mientras la pantalla está encendida y desbloqueada, incluso cuando lees o ves algo sin tocarla.</string>
+    <string name="idle_time_summary">Apagar la pantalla o bloquear el teléfono cuenta como inactividad. Las aplicaciones compatibles de mapas, finanzas, transporte, utilidades, trabajo, autenticación, administración pública y música también cuentan como inactividad mientras las usas. No todas las aplicaciones son compatibles.</string>
+    <string name="app_version">Versión %1$s</string>
+    <string name="footer_source">Código fuente</string>
+    <string name="report_problem">Informar de un problema ↗</string>
+    <string name="settings_unavailable">
+        Estos ajustes no están disponibles en este dispositivo. Busca Vimutti en Acceso especial de aplicaciones, en los ajustes de Android.
+    </string>
+    <string name="status_access_needed">
+        Se necesitan los permisos Mostrar sobre otras aplicaciones y Acceso a datos de uso.
+    </string>
+    <string name="status_overlay_needed">Permite Mostrar sobre otras aplicaciones antes de iniciar los recordatorios.</string>
+    <string name="status_usage_needed">Permite el Acceso a datos de uso antes de iniciar los recordatorios.</string>
+    <string name="status_stopped">Recordatorios detenidos. Ambos permisos están listos.</string>
+    <string name="status_not_running">Los recordatorios se están iniciando.</string>
+    <string name="service_start_failed">Android no ha podido iniciar los recordatorios. Toca Activar permisos para volver a intentarlo.</string>
+    <string name="usage_check_failed">No se ha podido comprobar qué aplicación está en primer plano. Los recordatorios se han detenido. Revisa el Acceso a datos de uso y vuelve a abrir Vimutti para intentarlo de nuevo.</string>
+    <string name="overlay_failed">No se ha podido mostrar el recordatorio. Revisa el permiso Mostrar sobre otras aplicaciones. Se volverá a intentar en breve.</string>
+    <string name="notification_channel">Recordatorios de respiración</string>
+    <string name="notification_running">Recordatorios activos · toca para ver el estado</string>
+</resources>

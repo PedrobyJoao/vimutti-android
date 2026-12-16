@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="close_dialog">Fechar</string>
+    <string name="security_access_summary">O Vimutti NÃO é um serviço de acessibilidade!</string>
+    <string name="privacy_no_screen">Ele NÃO consegue ler o conteúdo da sua tela!!!</string>
+    <string name="privacy_no_sharing">Ele NÃO transmite nem compartilha seus dados.</string>
+    <string name="privacy_no_internet">Ele NÃO precisa de acesso à internet.</string>
+    <string name="privacy_no_history">Ele NÃO salva seu histórico de uso de apps.</string>
+    <string name="privacy_no_notifications">Ele NÃO lê as notificações de outros apps.</string>
+    <string name="privacy_no_sensors">Ele NÃO acessa sua localização, seus contatos, sua câmera ou seu microfone.</string>
+    <string name="usage_events_summary">O acesso a dados de uso permite ao Vimutti reconhecer apps que contam como inatividade. Essas informações são processadas localmente, sem salvar seu histórico de uso de apps.</string>
+    <string name="open_source_summary">O Vimutti é de código aberto. Você pode ler o código ou pedir a uma IA para avaliá-lo para você.</string>
+    <string name="view_source">Ver código-fonte ↗</string>
+</resources>

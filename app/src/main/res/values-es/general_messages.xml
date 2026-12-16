@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="general_messages">
+        <item>"Ve a buscar un vaso de agua."</item>
+        <item>"Cierra los ojos y respira hondo unas cuantas veces."</item>
+        <item>"¿Estás sentado con una postura correcta?"</item>
+        <item>"Vuelve a enfocar la vista en un objeto que esté al menos a 20 metros de distancia."</item>
+        <item>"Tómate un momento para pensar en algo que aprecias."</item>
+        <item>"Tómate un momento para sonreír por estar vivo."</item>
+        <item>"Cierra los ojos y simplemente observa lo que surja en el momento presente, sin juzgar."</item>
+        <item>"Si necesitas ayuda, pídela."</item>
+        <item>"Haz una cosa a la vez."</item>
+        <item>"¿Estás usando bien tu atención?"</item>
+        <item>"Cambia de postura mientras estás sentado."</item>
+        <item>"Expón tus ojos a la luz natural."</item>
+        <item>"El descanso es un componente clave para garantizar el buen funcionamiento del sistema musculoesquelético. Las pausas frecuentes pueden reducir la duración de una tarea y ayudar a disminuir la exposición al riesgo de lesiones por factores ergonómicos."</item>
+        <item>"Los estudios sugieren que los ejercicios basados en la atención plena ayudan a reducir la ansiedad, la depresión, el estrés y el dolor, y a mejorar la salud general, la salud mental y la calidad de vida. ¿No tienes claro cómo empezar? Hay numerosas aplicaciones que pueden ayudarte."</item>
+        <item>"Cierra los ojos e imagínate en un lugar tranquilo y relajante, como una playa o un bosque, centrándote en lo que ves, los sonidos y las sensaciones de ese entorno."</item>
+        <item>"Prueba la técnica de anclaje 5-4-3-2-1: identifica 5 cosas que puedas ver, 4 cosas que puedas tocar, 3 cosas que puedas oír, 2 cosas que puedas oler y 1 cosa que puedas saborear."</item>
+    </string-array>
+</resources>

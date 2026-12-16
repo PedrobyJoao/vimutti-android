@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vimutti</string>
+    <string name="advance_notification_channel">Próximos lembretes</string>
+    <string name="advance_notification_title">%1$s: pausa em %2$s</string>
+    <string name="advance_notification_text">Sua próxima pausa começa após mais %1$s de uso ativo do celular.</string>
+    <string name="reminder_dismiss">Dispensar</string>
+    <string name="reminder_postpone">Adiar</string>
+    <plurals name="reminder_dismiss_countdown">
+        <item quantity="one">Dispensar (%d segundo)</item>
+        <item quantity="other">Dispensar (%d segundos)</item>
+    </plurals>
+    <string name="security_title">
+        Uso de dados
+    </string>
+    <string name="browser_unavailable">
+        Nenhum app está disponível para abrir este link.
+    </string>
+</resources>

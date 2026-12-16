@@ -45,17 +45,18 @@ Simply TODOs:
     - [x] mindfulness mode
   - [x] settings section, a few things moved to the three-dots
         dropdown
-  - [ ] feat: pt-br, spanish
   - [x] feat: disable rest reminder instead
   - [x] refact: more readable config
   - [x] feat: music apss as idle
+  - [x] feat: pt-br, spanish
   - [ ] feat: debug version with shorter defaults
-  - [x] CICD: release-please (just copy style from linux-vimutti)
-  - [ ] version at the very bottom
+  - [ ] ui-fix: version at the very bottom
   - [ ] Icon
+  - [x] CICD: release-please (just copy style from linux-vimutti)
   - [ ] CI/CD: publish Google Play when release
 
 - [ ] v0.3
+  - [ ] feat: italian, french...
   - [ ] CI/CD: publish F-Droid when release
   - [ ] CI/CD: security scan
     - [ ] feat: mention security scan in the app
@@ -76,6 +77,7 @@ Simply TODOs:
   - [ ] github: unallow merge to main without tests+build passing
   - [ ] UsageAcess optional
   - [ ] feat: calendar
+  - [ ] allow users to choose the app language
 
 - [ ] v0.5:
   - [ ] feat: google calendar integration

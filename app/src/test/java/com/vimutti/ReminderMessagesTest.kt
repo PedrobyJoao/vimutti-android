@@ -1,5 +1,6 @@
 package com.vimutti
 
+import android.content.res.Configuration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -8,11 +9,30 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class ReminderMessagesTest {
     private val context get() = RuntimeEnvironment.getApplication()
+
+    @Test fun `supported translations supply localized breathing and general reminders`() {
+        fun localized(language: String) = context.createConfigurationContext(
+            Configuration(context.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(language))
+            },
+        )
+        val english = localized("en")
+        for (language in listOf("pt-BR", "es")) {
+            val translated = localized(language)
+            for (array in listOf(R.array.breathing_messages, R.array.general_messages)) {
+                val original = english.resources.getStringArray(array)
+                val messages = translated.resources.getStringArray(array)
+                assertEquals(original.size, messages.size)
+                assertFalse("Missing $language translations for $array", original.contentEquals(messages))
+            }
+        }
+    }
 
     @Test fun `new install defaults to Normal and mode persists across repository instances`() {
         val messages = ReminderMessages(context)
