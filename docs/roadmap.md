@@ -47,7 +47,7 @@ Simply TODOs:
         dropdown
   - [ ] feat: pt-br, spanish
   - [x] feat: disable rest reminder instead
-  - [ ] refact: more readable config
+  - [x] refact: more readable config
   - [x] feat: music apss as idle
   - [ ] feat: debug version with shorter defaults
   - [x] CICD: release-please (just copy style from linux-vimutti)
