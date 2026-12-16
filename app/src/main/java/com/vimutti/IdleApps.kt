@@ -615,9 +615,23 @@ object IdleApps {
         "com.obreey.reader", // PocketBook Reader
     )
 
+    val MUSIC_APP_PKGS = setOf(
+        "com.spotify.music", // Spotify
+        "com.google.android.apps.youtube.music", // YouTube Music
+        "com.apple.android.music", // Apple Music
+        "com.amazon.mp3", // Amazon Music
+        "deezer.android.app", // Deezer
+        "com.aspiro.tidal", // TIDAL
+        "com.soundcloud.android", // SoundCloud
+        "com.pandora.android", // Pandora
+        "com.sec.android.app.music", // Samsung Music
+        "com.maxmpz.audioplayer", // Poweramp
+        "in.krosbits.musicolet", // Musicolet
+    )
+
     // Combined once; hash-backed membership checks are O(1) on average.
     val IDLE_APP_PACKAGES =
         MAP_APP_PKGS + FINANCE_APP_PKGS + TRANSPORT_APP_PKGS +
             UTILITY_APP_PKGS + WORK_APP_PKGS + AUTH_APP_PKGS + GOV_APP_PKGS +
-            EREADER_APP_PKGS
+            EREADER_APP_PKGS + MUSIC_APP_PKGS
 }

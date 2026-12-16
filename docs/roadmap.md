@@ -41,18 +41,18 @@ Simply TODOs:
         work apps (google meeting, zoom, slack...), ... (find a better
         to identify them)
   - [x] feat: idle time resets screen time in 1-to-1 proportion
+  - [ ] general messages instead of mindfulness
+    - [ ] mindfulness mode
   - [ ] feat: pt-br, spanish
   - [x] feat: disable rest reminder instead
   - [ ] refact: more readable config
+  - [x] feat: music apss as idle
   - [ ] feat: debug version with shorter defaults
-  - [ ] general messages instead of mindfulness
   - [x] CICD: release-please (just copy style from linux-vimutti)
   - [ ] Icon
-  - [ ] UI review
   - [ ] CI/CD: publish Google Play when release
 
 - [ ] v0.3
-  - [ ] feat: calendar
   - [ ] CI/CD: publish F-Droid when release
   - [ ] CI/CD: security scan
     - [ ] feat: mention security scan in the app
@@ -72,7 +72,7 @@ Simply TODOs:
   - [ ] github: unallow direct commit to main/release branches
   - [ ] github: unallow merge to main without tests+build passing
   - [ ] UsageAcess optional
-  - [ ] feat: EXTREME-STRICT option: save database, and keep blocking
+  - [ ] feat: calendar
 
 - [ ] v0.5:
   - [ ] feat: google calendar integration
@@ -81,3 +81,4 @@ Simply TODOs:
         accessibility permission.
   - [ ] feat: nix flake check and add to CI/CD?
   - [ ] feat: allow user to choose different languages
+  - [ ] feat: EXTREME-STRICT option: save database, and keep blocking

@@ -46,12 +46,44 @@ class ForegroundUsageTest {
         }
     }
 
+    @Test fun `supported music apps count as idle only while foreground`() {
+        val configured = ForegroundUsage({ _, _ -> events.asSequence() })
+        val apps = listOf(
+            "com.spotify.music",
+            "com.google.android.apps.youtube.music",
+            "com.apple.android.music",
+            "com.amazon.mp3",
+            "deezer.android.app",
+            "com.aspiro.tidal",
+            "com.soundcloud.android",
+            "com.pandora.android",
+            "com.sec.android.app.music",
+            "com.maxmpz.audioplayer",
+            "in.krosbits.musicolet",
+        )
+        for ((index, app) in apps.withIndex()) {
+            val now = 1_000_000L + index * 10_000L
+            events = listOf(UsageActivityEvent(RESUMED, app, "Player"))
+            configured.check(now)
+            assertTrue(app, configured.idleAppActive)
+
+            // Playback may continue after the player activity leaves the foreground.
+            events = listOf(
+                UsageActivityEvent(PAUSED, app, "Player"),
+                UsageActivityEvent(RESUMED, "com.android.chrome", "Browser"),
+            )
+            configured.check(now + 5_000)
+            assertFalse("Background $app must not exempt the browser", configured.idleAppActive)
+        }
+    }
+
     @Test fun `default exemptions require exact packages not names prefixes or system branding`() {
         val configured = ForegroundUsage({ _, _ -> events.asSequence() })
         for (app in listOf(
             "com.ubercab.other", "com.Slack.other", "com.slack", "com.google.android.dialer.other",
             "com.android.chrome", "com.android.vending", "test.authenticator",
             "br.gov.meugovbr.other", "br.gov.unlisted",
+            "com.spotify.music.other", "com.google.android.youtube", "test.music",
         )) {
             events = listOf(UsageActivityEvent(RESUMED, app, "Calculator"))
             configured.check(1_000_000)
