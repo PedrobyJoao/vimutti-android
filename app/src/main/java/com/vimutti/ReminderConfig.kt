@@ -20,18 +20,6 @@ object ReminderConfig {
     const val MESSAGE_MAX_TEXT_SP = 26f
     const val DISMISS_TEXT_SP = 13f
 
-    val MESSAGES = listOf(
-        "Breathing in, I am aware of my in-breath.\nBreathing out, I am aware of my out-breath.",
-        "Breathing in, I calm my body.\nBreathing out, I feel ease.",
-        "Breathing in, I smile to my body.\nBreathing out, I release the tension in my body. ",
-        "Breathing in, I am aware of the pain in me.\nBreathing out, I embrace the pain in me.",
-        "Breathing in, I am aware of my feelings.\nBreathing out, I calm my feelings.",
-        "Breathing in, I dwell in the present moment.\nBreathing out, I know it is a wonderful moment.",
-        "Breathing in, I have arrived.\nBreathing out, I am home.",
-        "Breathing in, I acknowledge I'm gonna die one day.\nBreathing out, I am alive here and now.",
-        "Breathing in, I fart and I smell it.\nBreathing out, it smells good.",
-    )
-
     // CONSTANTS for internal implementation
     const val LOCK_CHECK_MILLIS = 5_000L
     // Bootstrap once after recreation, including an app opened hours ago.

@@ -262,7 +262,7 @@ class ReminderService : Service() {
         } else {
             try {
                 if (session.isDue) {
-                    val nextMessage = message ?: ReminderConfig.MESSAGES.random()
+                    val nextMessage = message ?: resources.getStringArray(R.array.breathing_messages).random()
                     addOverlay(nextMessage)
                     session.show(SystemClock.elapsedRealtime())
                     message = nextMessage

@@ -81,6 +81,7 @@ class ReminderServiceWindowTest {
         val notification = checkNotNull(shadowOf(service).lastForegroundNotification)
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
         val window = checkNotNull(overlay())
+        assertTrue(window.messageView.text.toString() in app.resources.getStringArray(R.array.breathing_messages))
         assertTrue(window.isAttachedToWindow)
         assertNull(advanceNotification())
         val params = window.layoutParams as WindowManager.LayoutParams

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="breathing_messages">
+        <item>"Breathing in, I am aware of my in-breath.\nBreathing out, I am aware of my out-breath."</item>
+        <item>"Breathing in, I calm my body.\nBreathing out, I feel ease."</item>
+        <item>"Breathing in, I smile to my body.\nBreathing out, I release the tension in my body. "</item>
+        <item>"Breathing in, I am aware of the pain in me.\nBreathing out, I embrace the pain in me."</item>
+        <item>"Breathing in, I am aware of my feelings.\nBreathing out, I calm my feelings."</item>
+        <item>"Breathing in, I dwell in the present moment.\nBreathing out, I know it is a wonderful moment."</item>
+        <item>"Breathing in, I have arrived.\nBreathing out, I am home."</item>
+        <item>"Breathing in, I acknowledge I'm gonna die one day.\nBreathing out, I am alive here and now."</item>
+        <item>"Breathing in, I fart and I smell it.\nBreathing out, it smells good."</item>
+    </string-array>
+</resources>
