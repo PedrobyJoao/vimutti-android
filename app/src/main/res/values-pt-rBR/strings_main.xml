@@ -71,7 +71,7 @@
     </plurals>
     <string name="screen_time_title">Tempo de tela e tempo de inatividade</string>
     <string name="screen_time_summary">O tempo de tela é contado enquanto a tela está ligada e desbloqueada, mesmo quando você está lendo ou assistindo a algo sem tocar nela.</string>
-    <string name="idle_time_summary">Desligar a tela ou bloquear o celular conta como inatividade. Apps compatíveis de mapas, finanças, transporte, utilidades, trabalho, autenticação, governo e música também contam como inatividade enquanto você os usa. Nem todos os apps são compatíveis.</string>
+    <string name="idle_time_summary">Desligar a tela ou bloquear o celular conta como inatividade. As seguintes categorias de apps não contam como tempo de tela: mapas, finanças, transporte, utilidades, trabalho, autenticação, governo e leitura de e-books. Nem todos os apps são compatíveis.</string>
     <string name="app_version">Versão %1$s</string>
     <string name="footer_source">Código-fonte</string>
     <string name="report_problem">Relatar um problema ↗</string>
