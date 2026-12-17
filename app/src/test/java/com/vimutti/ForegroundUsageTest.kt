@@ -60,16 +60,25 @@ class ForegroundUsageTest {
             "com.sec.android.app.music",
             "com.maxmpz.audioplayer",
             "in.krosbits.musicolet",
+            "com.musescore.playerlite",
+            "com.studiosol.cifraclub",
+            "com.ultimateguitar.tabs",
+            "com.ultimateguitar.ugpro",
+            "com.songsterr",
+            "net.chordify.chordify",
+            "com.musicnotes.xamarin.android.smv",
+            "com.zubersoft.mobilesheetspro",
+            "com.zubersoft.mobilesheetsfree",
+            "com.arobasmusic.guitarpro",
         )
         for ((index, app) in apps.withIndex()) {
             val now = 1_000_000L + index * 10_000L
-            events = listOf(UsageActivityEvent(RESUMED, app, "Player"))
+            events = listOf(UsageActivityEvent(RESUMED, app, "MusicActivity"))
             configured.check(now)
             assertTrue(app, configured.idleAppActive)
 
-            // Playback may continue after the player activity leaves the foreground.
             events = listOf(
-                UsageActivityEvent(PAUSED, app, "Player"),
+                UsageActivityEvent(PAUSED, app, "MusicActivity"),
                 UsageActivityEvent(RESUMED, "com.android.chrome", "Browser"),
             )
             configured.check(now + 5_000)

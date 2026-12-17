@@ -1,6 +1,6 @@
 ## By release
 
-- [ ] v0.2
+- [x] v0.2
   - [x] going back to non-accessbility
   - [x] UI: get version from config
   - [x] feat: reminder levels
@@ -20,8 +20,9 @@
   - [x] feat: pt-br, spanish
   - [x] ui-fix: version at the very bottom
   - [x] CICD: release-please (just copy style from linux-vimutti)
-  - [ ] Icon
-  - [ ] CI/CD: publish Google Play when release
+
+- [ ] Icon
+- [ ] CI/CD: publish Google Play when release
 
 - [ ] v0.3
   - [ ] CI/CD: security scan

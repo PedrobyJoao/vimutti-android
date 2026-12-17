@@ -616,6 +616,7 @@ object IdleApps {
     )
 
     val MUSIC_APP_PKGS = setOf(
+        // Music streaming and playback.
         "com.spotify.music", // Spotify
         "com.google.android.apps.youtube.music", // YouTube Music
         "com.apple.android.music", // Apple Music
@@ -627,6 +628,18 @@ object IdleApps {
         "com.sec.android.app.music", // Samsung Music
         "com.maxmpz.audioplayer", // Poweramp
         "in.krosbits.musicolet", // Musicolet
+
+        // Sheet music, chords, and tabs.
+        "com.musescore.playerlite", // MuseScore
+        "com.studiosol.cifraclub", // Cifra Club
+        "com.ultimateguitar.tabs", // Ultimate Guitar: Chords & Tabs
+        "com.ultimateguitar.ugpro", // Ultimate Guitar: Tabs & Chords (Australia)
+        "com.songsterr", // Songsterr
+        "net.chordify.chordify", // Chordify
+        "com.musicnotes.xamarin.android.smv", // Musicnotes
+        "com.zubersoft.mobilesheetspro", // MobileSheets
+        "com.zubersoft.mobilesheetsfree", // MobileSheets Trial
+        "com.arobasmusic.guitarpro", // Guitar Pro
     )
 
     // Combined once; hash-backed membership checks are O(1) on average.
