@@ -19,4 +19,5 @@
         Acceso a datos de uso: necesario para evitar recordatorios y contar como inactividad el tiempo que pasas en ciertas aplicaciones.
     </string>
     <string name="notification_access_summary">Notificaciones (opcional): permite avisarte antes de que aparezca un recordatorio</string>
+    <string name="restricted_settings_note">En algunas versiones de Android, puede que tengas que seleccionar <b>Permitir ajustes restringidos</b> para Vimutti antes de poder activar el acceso a datos de uso. Esa opción no concede por sí sola el acceso a datos de uso y Vimutti no la usa para pedir ningún otro permiso.</string>
 </resources>

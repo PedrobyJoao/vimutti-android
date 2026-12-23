@@ -19,4 +19,5 @@
         Acesso a dados de uso: necessário para evitar lembretes e contar o tempo gasto em determinados apps como tempo de inatividade.
     </string>
     <string name="notification_access_summary">Notificações (opcional): ativar avisos antes de um lembrete aparecer</string>
+    <string name="restricted_settings_note">Em algumas versões do Android, talvez você precise selecionar <b>Permitir configurações restritas</b> para o Vimutti antes de ativar o acesso a dados de uso. Essa opção, por si só, não concede acesso a dados de uso, e o Vimutti não a usa para pedir nenhuma outra permissão.</string>
 </resources>

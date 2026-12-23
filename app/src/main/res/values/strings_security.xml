@@ -20,5 +20,5 @@
         Usage Access: needed to avoid reminders and count time spent in certain apps as idle.
     </string>
     <string name="notification_access_summary">Notifications (optional): enable notifying before a reminder comes</string>
-    <string name="restricted_settings_note" translatable="false">On some versions of Android, you may need to select <b>Allow restricted settings</b> for Vimutti before you can turn on Usage Access. This doesn’t grant Usage Access by itself, and Vimutti doesn’t use it to request any other permissions.</string>
+    <string name="restricted_settings_note">On some versions of Android, you may need to select <b>Allow restricted settings</b> for Vimutti before you can turn on Usage Access. This doesn’t grant Usage Access by itself, and Vimutti doesn’t use it to request any other permissions.</string>
 </resources>
