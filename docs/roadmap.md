@@ -21,10 +21,22 @@
   - [x] ui-fix: version at the very bottom
   - [x] CICD: release-please (just copy style from linux-vimutti)
 
+- [ ] v0.2.1.
+  - [x] resolve cumbersome permission allowance
+    - [x] UI: maybe a line before permissions cards about data usage
+    - [x] docs: about restricted access
+    - [x] UI-data-usage: about restricted access
+    - [x] all translations
+  - [ ] postpone button together with dismiss instead of just postpone
+  - [ ] remove wording: "breathing reminder", it's not only about
+        breathing anymore
+  - [ ] review pt-br
+
 - [ ] Icon
 - [ ] CI/CD: publish Google Play when release
 
 - [ ] v0.3
+  - [ ] on/off button with "are u sure?"
   - [ ] CI/CD: security scan
     - [ ] feat: mention security scan in the app
     - [ ] feat: mention security scan in the README
@@ -33,12 +45,12 @@
         soft, hard...)
   - [ ] reminder/temporary-blocker when accessing social medias (are u
         sure?)
-  - [ ] feat: debug version with shorter defaults
-  - [ ] feat: italian, french...
+  - [ ] UI beautification with 6.3-Astra?
 
 - [ ] Donation
 
 - [ ] v0.4
+  - [ ] feat(config): optional automatic dismiss
   - [ ] feat: kids version
   - [ ] refact: tests asserting texts :(
   - [ ] CICD: skip md files
@@ -47,8 +59,10 @@
   - [ ] feat: calendar
   - [ ] allow users to choose the app language
   - [ ] feat: strictness levels for specific days
+  - [ ] feat: debug version with shorter defaults
 
 - [ ] v0.5:
+  - [ ] feat: italian, french...
   - [ ] CI/CD: publish F-Droid when release (just possible on the end
         of April)
   - [ ] feat: google calendar integration
@@ -58,7 +72,8 @@
   - [ ] feat: nix flake check and add to CI/CD?
   - [ ] feat: allow user to choose different languages
   - [ ] feat: EXTREME-STRICT option: save database, and keep blocking
-  - [ ] UsageAcess optional
+  - [ ] UsageAcess optional?
+  - [ ] feat: in app scheduler to not count streaming as screen time?
 
 ## Archived
 
