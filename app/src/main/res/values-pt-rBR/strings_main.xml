@@ -17,26 +17,13 @@
     <string name="permissions_expanded">Gerenciar permissões</string>
     <string name="permissions_expand">Gerenciar permissões, recolhido. Expandir</string>
     <string name="permissions_collapse">Gerenciar permissões, expandido. Recolher</string>
+    <string name="manage_permissions_no_screen">O Vimutti NÃO consegue ler o conteúdo da sua tela!!!</string>
     <string name="overlay_allowed">Exibir sobre outros apps · Permitido ↗</string>
     <string name="overlay_not_allowed">Exibir sobre outros apps · Não permitido ↗</string>
     <string name="usage_allowed">Acesso a dados de uso · Permitido ↗</string>
     <string name="usage_not_allowed">Acesso a dados de uso · Não permitido ↗</string>
     <string name="notifications_allowed">Notificações (opcional, mas recomendado) · Permitidas ↗</string>
     <string name="notifications_not_allowed">Notificações (opcional, mas recomendado) · Não permitidas ↗</string>
-    <string name="access_title">Permissões</string>
-    <string name="access_summary">
-        Os lembretes começam automaticamente assim que as duas permissões obrigatórias são ativadas.
-    </string>
-    <string name="overlay_access_summary">
-        Exibir sobre outros apps: apenas a capacidade de exibir o lembrete sobre outros apps.
-    </string>
-    <string name="usage_access_summary">
-        Acesso a dados de uso: necessário para evitar lembretes e contar o tempo gasto em determinados apps como tempo de inatividade.
-    </string>
-    <string name="screen_content_notice">
-        O Vimutti NÃO consegue ler o conteúdo da sua tela!!!
-    </string>
-    <string name="notification_access_summary">Notificações (opcional): ativar avisos antes de um lembrete aparecer</string>
     <string name="data_usage_link">Leia mais sobre permissões e uso de dados</string>
     <string name="stop_instruction">Para parar os lembretes, desative uma das permissões obrigatórias em “Gerenciar permissões”.</string>
     <string name="how_collapsed">Como funciona</string>

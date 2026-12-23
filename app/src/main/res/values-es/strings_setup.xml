@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_permissions_intro">Vimutti necesita algunos permisos antes de poder iniciar los recordatorios.</string>
+    <string name="setup_usage_title">Permitir el acceso a datos de uso</string>
+    <string name="setup_usage_instructions">Vimutti usa este permiso para no mostrar recordatorios en las aplicaciones que considera excepciones, como las de mapas y las de banca.\n\n1. Toca <b>Abrir acceso a datos de uso</b> abajo.\n2. Si ves una lista de aplicaciones, selecciona Vimutti.\n3. Toca el interruptor del permiso, <b>aunque aparezca en gris.</b>\n4. Si Android te avisa de que no puedes activarlo, vuelve aquí y toca <b>«Android no me dejó activarlo»</b>. Si no aparece ese aviso, actívalo y vuelve a Vimutti.</string>
+    <string name="setup_usage_instructions_legacy">Vimutti usa este permiso para no mostrar recordatorios en las aplicaciones que considera excepciones, como las de mapas y las de banca.\n\n1. Toca <b>Abrir acceso a datos de uso</b> abajo.\n2. Si ves una lista de aplicaciones, selecciona Vimutti.\n3. Activa el interruptor del permiso.\n4. Vuelve a Vimutti.</string>
+    <string name="setup_open_usage">Abrir acceso a datos de uso ↗</string>
+    <string name="setup_restricted_title">Permitir ajustes restringidos</string>
+    <string name="setup_restricted_usage">En algunas versiones de Android, quizá tengas que elegir «Permitir ajustes restringidos» para Vimutti antes de poder activar el acceso a datos de uso. Este paso no activa el permiso por sí solo.\n\n1. Toca <b>Abrir información de la aplicación</b> abajo para abrir los ajustes de Vimutti.\n2. Toca los tres puntos <b>⋮</b> en la esquina superior derecha.\n3. Selecciona <b>Permitir ajustes restringidos</b> y confirma.\n4. Vuelve a Vimutti.\n\nSi permitiste los ajustes restringidos o no encontraste la opción, toca «Continuar al acceso a datos de uso».</string>
+    <string name="setup_open_app_info">Abrir información de la aplicación ↗</string>
+    <string name="setup_continue_usage">Continuar al acceso a datos de uso</string>
+    <string name="setup_restricted_help">Android no me dejó activarlo</string>
+    <string name="setup_retry_help">¿Sigue bloqueado? Consulta la ayuda sobre ajustes restringidos</string>
+    <string name="setup_usage_retry_title">Activar el acceso a datos de uso</string>
+    <string name="setup_usage_retry_instructions">Vuelve a intentar activar el acceso a datos de uso.\n\n1. Si ves una lista de aplicaciones, selecciona Vimutti.\n2. Activa <b>Permitir acceso al uso</b>.\n3. Vuelve a Vimutti.</string>
+    <string name="setup_overlay_title">Mostrar sobre otras aplicaciones</string>
+    <string name="setup_overlay_instructions">Vimutti necesita este permiso para mostrar tus recordatorios.\n\n1. Toca <b>Abrir ajustes</b> abajo.\n2. Selecciona Vimutti en la lista.\n3. Activa <b>Permitir mostrar sobre otras aplicaciones</b>.\n4. Vuelve a Vimutti.</string>
+    <string name="setup_open_settings">Abrir ajustes ↗</string>
+    <string name="setup_notifications_title">¡Todo listo!</string>
+    <string name="setup_notifications_instructions">Tus recordatorios ya están activos.\n\n¿Quieres recibir una notificación antes de cada recordatorio?</string>
+    <string name="setup_allow_notifications">Permitir notificaciones</string>
+    <string name="setup_not_now">Ahora no</string>
+    <string name="setup_reminders_pending">Tus recordatorios aún no están activos.</string>
+    <string name="setup_usage_unavailable">No se pudo abrir el acceso a datos de uso. Abre los ajustes del teléfono, busca «Acceso al uso» y selecciona Vimutti.</string>
+    <string name="setup_app_info_unavailable">No se pudo abrir la información de la aplicación. Abre los ajustes del teléfono y busca Vimutti en «Aplicaciones».</string>
+    <string name="setup_overlay_unavailable">No se pudo abrir este ajuste. Abre los ajustes del teléfono, busca «Mostrar sobre otras aplicaciones» y selecciona Vimutti.</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_permissions_intro">O Vimutti precisa de algumas permissões para iniciar os lembretes.</string>
+    <string name="setup_usage_title">Permitir acesso a dados de uso</string>
+    <string name="setup_usage_instructions">O Vimutti usa essa permissão para não mostrar lembretes em alguns apps que considera exceções, como os de mapas e de bancos.\n\n1. Toque em <b>Abrir acesso a dados de uso</b> abaixo.\n2. Se aparecer uma lista de apps, selecione o Vimutti.\n3. Toque no botão da permissão, <b>mesmo que esteja cinza e pareça indisponível.</b>\n4. Se o Android avisar que não é possível ativar a permissão, volte aqui e toque em <b>“O Android não me deixou ativar”</b>. Caso contrário, ative a permissão e volte ao Vimutti.</string>
+    <string name="setup_usage_instructions_legacy">O Vimutti usa essa permissão para não mostrar lembretes em alguns apps que considera exceções, como os de mapas e de bancos.\n\n1. Toque em <b>Abrir acesso a dados de uso</b> abaixo.\n2. Se aparecer uma lista de apps, selecione o Vimutti.\n3. Ative a permissão.\n4. Volte ao Vimutti.</string>
+    <string name="setup_open_usage">Abrir acesso a dados de uso ↗</string>
+    <string name="setup_restricted_title">Permitir configurações restritas</string>
+    <string name="setup_restricted_usage">Em algumas versões do Android, talvez você precise selecionar “Permitir configurações restritas” para o Vimutti antes de ativar o acesso a dados de uso. Essa opção, por si só, não ativa o acesso a dados de uso.\n\n1. Toque em <b>Abrir informações do app</b> abaixo para abrir as configurações do Vimutti.\n2. Toque nos três pontos <b>⋮</b> no canto superior direito.\n3. Selecione <b>Permitir configurações restritas</b> e confirme.\n4. Volte ao Vimutti.\n\nSe você permitiu as configurações restritas ou não encontrou a opção, toque em “Continuar para o acesso a dados de uso”.</string>
+    <string name="setup_open_app_info">Abrir informações do app ↗</string>
+    <string name="setup_continue_usage">Continuar para o acesso a dados de uso</string>
+    <string name="setup_restricted_help">O Android não me deixou ativar</string>
+    <string name="setup_retry_help">Ainda não conseguiu ativar? Veja a ajuda sobre configurações restritas</string>
+    <string name="setup_usage_retry_title">Ativar acesso a dados de uso</string>
+    <string name="setup_usage_retry_instructions">Agora tente ativar o acesso a dados de uso novamente.\n\n1. Se aparecer uma lista de apps, selecione o Vimutti.\n2. Ative <b>Permitir acesso ao uso</b>.\n3. Volte ao Vimutti.</string>
+    <string name="setup_overlay_title">Exibir sobre outros apps</string>
+    <string name="setup_overlay_instructions">O Vimutti precisa dessa permissão para exibir seus lembretes.\n\n1. Toque em <b>Abrir Configurações</b> abaixo.\n2. Selecione o Vimutti na lista.\n3. Ative <b>Permitir sobreposição a outros apps</b>.\n4. Volte ao Vimutti.</string>
+    <string name="setup_open_settings">Abrir Configurações ↗</string>
+    <string name="setup_notifications_title">Tudo pronto!</string>
+    <string name="setup_notifications_instructions">Seus lembretes já estão ativos.\n\nQuer receber uma notificação antes de cada lembrete?</string>
+    <string name="setup_allow_notifications">Permitir notificações</string>
+    <string name="setup_not_now">Agora não</string>
+    <string name="setup_reminders_pending">Seus lembretes ainda não estão ativos.</string>
+    <string name="setup_usage_unavailable">Não foi possível abrir a tela de acesso a dados de uso. Abra as Configurações do celular, pesquise por “Acesso ao uso” e selecione o Vimutti.</string>
+    <string name="setup_app_info_unavailable">Não foi possível abrir as informações do app. Abra as Configurações do celular e procure o Vimutti em “Apps”.</string>
+    <string name="setup_overlay_unavailable">Não foi possível abrir essa configuração. Abra as Configurações do celular, pesquise por “Sobrepor a outros apps” e selecione o Vimutti.</string>
+</resources>

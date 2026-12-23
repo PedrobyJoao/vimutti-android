@@ -36,6 +36,62 @@
             android:layout_marginTop="16dp"
             android:text="@string/introduction" />
         <LinearLayout
+            android:id="@+id/setup_intro"
+            style="@style/Breathe.Section"
+            android:layout_marginTop="24dp"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/setup_permissions_intro"
+                style="@style/Breathe.Body"
+                android:text="@string/setup_permissions_intro" />
+            <TextView
+                android:id="@+id/security_details"
+                style="@style/Breathe.Link"
+                android:text="@string/data_usage_link" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/setup_card"
+            style="@style/Breathe.Card"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/status_background"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/setup_title"
+                style="@style/Breathe.Heading"
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite" />
+            <LinearLayout
+                android:id="@+id/setup_instructions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+            <TextView
+                android:id="@+id/setup_recovery"
+                style="@style/Breathe.Body"
+                android:layout_marginTop="12dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+            <Button
+                android:id="@+id/setup_primary"
+                style="@style/Breathe.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                android:background="@drawable/setup_button"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/setup_link"
+                style="@style/Breathe.Link"
+                android:layout_marginTop="4dp"
+                android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout
             android:id="@+id/next_reminder_card"
             style="@style/Breathe.Card"
             android:layout_marginTop="24dp"
@@ -63,49 +119,37 @@
         <LinearLayout
             android:id="@+id/permissions_section"
             style="@style/Breathe.Section"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
             <Button
                 android:id="@+id/permissions_toggle"
                 style="@style/Breathe.Disclosure"
-                android:text="@string/permissions_collapsed"
-                android:visibility="gone" />
+                android:text="@string/permissions_collapsed" />
             <LinearLayout
                 android:id="@+id/permissions_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:id="@+id/permissions_heading" style="@style/Breathe.Heading" android:text="@string/access_title" />
+                android:padding="16dp"
+                android:visibility="gone">
                 <TextView
                     style="@style/Breathe.Caption"
                     android:layout_marginTop="16dp"
-                    android:text="@string/screen_content_notice" />
+                    android:text="@string/manage_permissions_no_screen" />
                 <TextView
-                    android:id="@+id/security_details"
+                    android:id="@+id/manage_security_details"
                     style="@style/Breathe.Link"
                     android:text="@string/data_usage_link" />
-                <TextView style="@style/Breathe.Body" android:text="@string/access_summary" />
-                <LinearLayout
-                    android:id="@+id/permission_management"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical">
-                    <TextView
-                        android:id="@+id/permission_instruction"
-                        style="@style/Breathe.Body"
-                        android:text="@string/permission_instruction" />
-                    <TextView android:id="@+id/manage_overlay" style="@style/Breathe.Link" />
-                    <TextView android:id="@+id/manage_usage" style="@style/Breathe.Link" />
-                    <TextView android:id="@+id/manage_notifications" style="@style/Breathe.Link" />
-                </LinearLayout>
-                <TextView
-                    android:id="@+id/reminder_status"
-                    style="@style/Breathe.Caption"
-                    android:layout_marginTop="12dp"
-                    android:visibility="gone" />
+                <TextView android:id="@+id/manage_overlay" style="@style/Breathe.Link" />
+                <TextView android:id="@+id/manage_usage" style="@style/Breathe.Link" />
+                <TextView android:id="@+id/manage_notifications" style="@style/Breathe.Link" />
             </LinearLayout>
         </LinearLayout>
+        <TextView
+            android:id="@+id/reminder_status"
+            style="@style/Breathe.Caption"
+            android:layout_marginVertical="12dp"
+            android:visibility="gone" />
         <View style="@style/Breathe.Divider" android:layout_marginVertical="0dp" />
         <LinearLayout android:id="@+id/how_section" style="@style/Breathe.Section">
             <Button

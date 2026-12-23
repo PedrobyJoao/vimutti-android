@@ -17,26 +17,13 @@
     <string name="permissions_expanded">Gestionar permisos</string>
     <string name="permissions_expand">Gestionar permisos, contraído. Expandir</string>
     <string name="permissions_collapse">Gestionar permisos, expandido. Contraer</string>
+    <string name="manage_permissions_no_screen">¡¡¡Vimutti NO puede leer el contenido de tu pantalla!!!</string>
     <string name="overlay_allowed">Mostrar sobre otras aplicaciones · Permitido ↗</string>
     <string name="overlay_not_allowed">Mostrar sobre otras aplicaciones · No permitido ↗</string>
     <string name="usage_allowed">Acceso a datos de uso · Permitido ↗</string>
     <string name="usage_not_allowed">Acceso a datos de uso · No permitido ↗</string>
     <string name="notifications_allowed">Notificaciones (opcional, pero recomendado) · Permitidas ↗</string>
     <string name="notifications_not_allowed">Notificaciones (opcional, pero recomendado) · No permitidas ↗</string>
-    <string name="access_title">Permisos</string>
-    <string name="access_summary">
-        Los recordatorios se inician automáticamente al activar los dos permisos necesarios.
-    </string>
-    <string name="overlay_access_summary">
-        Mostrar sobre otras aplicaciones: solo permite mostrar el recordatorio superpuesto.
-    </string>
-    <string name="usage_access_summary">
-        Acceso a datos de uso: necesario para evitar recordatorios y contar como inactividad el tiempo que pasas en ciertas aplicaciones.
-    </string>
-    <string name="screen_content_notice">
-        ¡¡¡Vimutti NO puede leer el contenido de tu pantalla!!!
-    </string>
-    <string name="notification_access_summary">Notificaciones (opcional): permite avisarte antes de que aparezca un recordatorio</string>
     <string name="data_usage_link">Más información sobre los permisos y el uso de datos</string>
     <string name="stop_instruction">Para detener los recordatorios, desactiva cualquiera de los dos permisos necesarios en “Gestionar permisos”.</string>
     <string name="how_collapsed">Cómo funciona</string>

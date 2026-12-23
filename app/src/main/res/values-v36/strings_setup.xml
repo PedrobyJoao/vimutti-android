@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_usage_retry_instructions">Now try enabling Usage Access again.\n\n1. If you see a list of apps, select Vimutti.\n2. Turn on <b>Permit access to app usage data</b>.\n3. Return to Vimutti.</string>
+    <string name="setup_usage_unavailable">Couldn\'t open Usage Access. Open your phone\'s Settings, search for App usage data, and select Vimutti.</string>
+</resources>

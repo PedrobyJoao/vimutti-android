@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_usage_retry_instructions">Agora tente ativar o acesso a dados de uso novamente.\n\n1. Se aparecer uma lista de apps, selecione o Vimutti.\n2. Ative <b>Permitir acesso aos dados de uso do app</b>.\n3. Volte ao Vimutti.</string>
+    <string name="setup_usage_unavailable">Não foi possível abrir a tela de acesso a dados de uso. Abra as Configurações do celular, pesquise por “Dados de uso do app” e selecione o Vimutti.</string>
+</resources>

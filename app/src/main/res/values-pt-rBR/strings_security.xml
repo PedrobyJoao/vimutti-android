@@ -12,4 +12,11 @@
     <string name="open_source_summary">O Vimutti é de código aberto. Você pode ler o código ou pedir a uma IA para avaliá-lo para você.</string>
     <string name="view_source">Ver código-fonte ↗</string>
     <string name="security_permissions_heading">Permissões</string>
+    <string name="overlay_access_summary">
+        Exibir sobre outros apps: apenas a capacidade de exibir o lembrete sobre outros apps.
+    </string>
+    <string name="usage_access_summary">
+        Acesso a dados de uso: necessário para evitar lembretes e contar o tempo gasto em determinados apps como tempo de inatividade.
+    </string>
+    <string name="notification_access_summary">Notificações (opcional): ativar avisos antes de um lembrete aparecer</string>
 </resources>

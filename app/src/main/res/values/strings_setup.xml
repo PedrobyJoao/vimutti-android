@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_permissions_intro">Vimutti needs a few permissions before it can start reminders.</string>
+    <string name="setup_usage_title">Allow Usage Access</string>
+    <string name="setup_usage_instructions">Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as exceptions, such as those for maps and banking.\n\n1. Tap <b>Open Usage Access</b> below.\n2. If you see a list of apps, select Vimutti.\n3. Tap the permission switch, <b>even if it looks greyed out.</b>\n4. If Android shows a message saying you can’t turn it on, come back here and tap <b>“Android wouldn’t let me turn it on.”</b> Otherwise, turn it on and return to Vimutti.</string>
+    <string name="setup_usage_instructions_legacy">Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as exceptions, such as those for maps and banking.\n\n1. Tap <b>Open Usage Access</b> below.\n2. If you see a list of apps, select Vimutti.\n3. Turn on the permission switch.\n4. Return to Vimutti.</string>
+    <string name="setup_open_usage">Open Usage Access ↗</string>
+    <string name="setup_restricted_title">Allow restricted settings</string>
+    <string name="setup_restricted_usage">On some versions of Android, you may need to choose Allow restricted settings for Vimutti before you can turn on Usage Access. This doesn’t turn on Usage Access by itself.\n\n1. Tap <b>Open App Info</b> below to open Vimutti’s settings.\n2. Tap the three dots <b>⋮</b> in the upper-right corner.\n3. Select <b>Allow restricted settings</b> and confirm.\n4. Return to Vimutti.\n\nIf you allowed restricted settings or couldn’t find the option, tap Continue to Usage Access.</string>
+    <string name="setup_open_app_info">Open App Info ↗</string>
+    <string name="setup_continue_usage">Continue to Usage Access</string>
+    <string name="setup_restricted_help">Android wouldn’t let me turn it on</string>
+    <string name="setup_retry_help">Still blocked? See restricted settings help</string>
+    <string name="setup_usage_retry_title">Enable Usage Access</string>
+    <string name="setup_usage_retry_instructions">Now try enabling Usage Access again.\n\n1. If you see a list of apps, select Vimutti.\n2. Turn on <b>Permit usage access</b>.\n3. Return to Vimutti.</string>
+    <string name="setup_overlay_title">Display over other apps</string>
+    <string name="setup_overlay_instructions">Vimutti needs this permission to display your reminders.\n\n1. Tap <b>Open Settings</b> below.\n2. Select Vimutti from the list.\n3. Turn on <b>Display over other apps</b>.\n4. Return to Vimutti.</string>
+    <string name="setup_open_settings">Open Settings ↗</string>
+    <string name="setup_notifications_title">You\'re all set!</string>
+    <string name="setup_notifications_instructions">Your reminders are now active.\n\nWould you like to receive a notification before each reminder?</string>
+    <string name="setup_allow_notifications">Allow notifications</string>
+    <string name="setup_not_now">Not now</string>
+    <string name="setup_reminders_pending">Your reminders are not active yet.</string>
+    <string name="setup_usage_unavailable">Couldn\'t open Usage Access. Open your phone\'s Settings, search for Usage Access, and select Vimutti.</string>
+    <string name="setup_app_info_unavailable">Couldn\'t open App Info. Open your phone\'s Settings and look for Vimutti under Apps.</string>
+    <string name="setup_overlay_unavailable">Couldn\'t open this setting. Open your phone\'s Settings, search for Display over other apps, and select Vimutti.</string>
+</resources>

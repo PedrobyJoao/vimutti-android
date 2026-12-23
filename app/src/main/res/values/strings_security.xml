@@ -13,4 +13,12 @@
     <string name="open_source_summary">Vimutti is open source, you can read the code or ask an AI to assess it for you.</string>
     <string name="view_source">View source code ↗</string>
     <string name="security_permissions_heading">Permissions</string>
+    <string name="overlay_access_summary">
+        Display over other apps: just the ability to show the reminder overlay.
+    </string>
+    <string name="usage_access_summary">
+        Usage Access: needed to avoid reminders and count time spent in certain apps as idle.
+    </string>
+    <string name="notification_access_summary">Notifications (optional): enable notifying before a reminder comes</string>
+    <string name="restricted_settings_note" translatable="false">On some versions of Android, you may need to select <b>Allow restricted settings</b> for Vimutti before you can turn on Usage Access. This doesn’t grant Usage Access by itself, and Vimutti doesn’t use it to request any other permissions.</string>
 </resources>

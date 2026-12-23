@@ -1,12 +1,10 @@
 package com.vimutti
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -26,6 +24,8 @@ class MainActivity : Activity() {
         "https://github.com/PedrobyJoao/vimutti-android"
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var statusText: TextView
+    private lateinit var permissionSetup: PermissionSetup
+    private var wasReady = false
     private var howExpanded = false
     private var permissionsExpanded = false
 
@@ -41,6 +41,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        permissionSetup = PermissionSetup(this, ::updateStatus)
         val scroll = findViewById<ScrollView>(R.id.main_scroll)
         scroll.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -106,6 +107,8 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.security_details)
             .setOnClickListener { showSecurity() }
+        findViewById<View>(R.id.manage_security_details)
+            .setOnClickListener { showSecurity() }
         findViewById<View>(R.id.manage_overlay).setOnClickListener {
             openIntent(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
@@ -113,7 +116,9 @@ class MainActivity : Activity() {
             )
         }
         findViewById<View>(R.id.manage_usage).setOnClickListener {
-            manageUsageAccess()
+            if (!openUsageAccessSettings()) {
+                Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_LONG).show()
+            }
         }
         findViewById<View>(R.id.manage_notifications).setOnClickListener {
             openIntent(
@@ -143,19 +148,8 @@ class MainActivity : Activity() {
     }
 
     private fun startReminders() {
-        if (!ReminderAccess.read(this).ready) return
         ReminderService.setEnabled(this, true)
         if (!ReminderService.status.connected) ReminderService.start(this)
-    }
-
-    private fun askForNotificationsOnce() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val preferences = getPreferences(MODE_PRIVATE)
-        if (preferences.getBoolean("notifications_asked", false)) return
-        preferences.edit().putBoolean("notifications_asked", true).apply()
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -192,27 +186,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun manageUsageAccess() {
-        // App-specific Usage Access settings were added in Android 10.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            try {
-                startActivity(Intent(
-                    Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"),
-                ))
-                return
-            } catch (_: ActivityNotFoundException) {
-                // Some devices only provide the generic list.
-            }
-        }
-        openIntent(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), R.string.settings_unavailable)
-    }
-
     override fun onResume() {
         super.onResume()
-        startReminders()
+        wasReady = false
         handler.removeCallbacks(refresh)
         refresh.run()
-        askForNotificationsOnce()
     }
 
     override fun onPause() {
@@ -222,13 +200,17 @@ class MainActivity : Activity() {
 
     private fun updateStatus() {
         val access = ReminderAccess.read(this)
+        if (access.ready && !wasReady) startReminders()
+        wasReady = access.ready
         val state = ReminderService.status
         val enabled = ReminderService.enabled(this)
         val running = access.ready && enabled && state.connected && state.error == null
+        val guided = permissionSetup.render(access, running)
+        findViewById<View>(R.id.setup_intro).visibility = if (access.ready) View.GONE else View.VISIBLE
         findViewById<View>(R.id.next_reminder_card).visibility = if (running) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.permissions_heading).visibility = if (running) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.stop_instruction).visibility = if (running && !guided) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.permissions_section).visibility = if (guided) View.GONE else View.VISIBLE
         findViewById<Button>(R.id.permissions_toggle).apply {
-            visibility = if (running) View.VISIBLE else View.GONE
             isActivated = permissionsExpanded
             setText(if (permissionsExpanded) R.string.permissions_expanded else R.string.permissions_collapsed)
             contentDescription = getString(
@@ -236,8 +218,7 @@ class MainActivity : Activity() {
             )
         }
         findViewById<View>(R.id.permissions_content).visibility =
-            if (!running || permissionsExpanded) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.permission_instruction).visibility = if (access.ready) View.GONE else View.VISIBLE
+            if (permissionsExpanded) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.manage_overlay).setText(
             if (access.overlay) R.string.overlay_allowed else R.string.overlay_not_allowed,
         )
@@ -263,6 +244,7 @@ class MainActivity : Activity() {
             !access.ready -> null
             state.error != null -> state.error
             !enabled -> getString(R.string.status_stopped)
+            !running -> getString(R.string.setup_reminders_pending)
             else -> null
         }
         statusText.text = statusMessage

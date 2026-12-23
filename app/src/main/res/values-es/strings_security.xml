@@ -12,4 +12,11 @@
     <string name="open_source_summary">Vimutti es de código abierto: puedes leer el código o pedirle a una IA que lo evalúe por ti.</string>
     <string name="view_source">Ver el código fuente ↗</string>
     <string name="security_permissions_heading">Permisos</string>
+    <string name="overlay_access_summary">
+        Mostrar sobre otras aplicaciones: solo permite mostrar el recordatorio superpuesto.
+    </string>
+    <string name="usage_access_summary">
+        Acceso a datos de uso: necesario para evitar recordatorios y contar como inactividad el tiempo que pasas en ciertas aplicaciones.
+    </string>
+    <string name="notification_access_summary">Notificaciones (opcional): permite avisarte antes de que aparezca un recordatorio</string>
 </resources>

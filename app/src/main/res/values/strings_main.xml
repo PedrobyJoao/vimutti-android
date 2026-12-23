@@ -17,29 +17,16 @@
     <string name="permissions_expanded">Manage permissions</string>
     <string name="permissions_expand">Manage permissions, collapsed. Expand</string>
     <string name="permissions_collapse">Manage permissions, expanded. Collapse</string>
+    <string name="manage_permissions_no_screen">Vimutti can NOT read your screen content!!!</string>
     <string name="overlay_allowed">Display over other apps · Allowed ↗</string>
     <string name="overlay_not_allowed">Display over other apps · Not allowed ↗</string>
     <string name="usage_allowed">Usage Access · Allowed ↗</string>
     <string name="usage_not_allowed">Usage Access · Not allowed ↗</string>
     <string name="notifications_allowed">Notifications (optional but recommended) · Allowed ↗</string>
     <string name="notifications_not_allowed">Notifications (optional but recommended) · Not allowed ↗</string>
-    <string name="access_title">Permissions</string>
-    <string name="access_summary">
-        Reminders start automatically once both required permissions are enabled.
-    </string>
     <string name="list_item_one" translatable="false">1.</string>
     <string name="list_item_two" translatable="false">2.</string>
     <string name="list_item_three" translatable="false">3.</string>
-    <string name="overlay_access_summary">
-        Display over other apps: just the ability to show the reminder overlay.
-    </string>
-    <string name="usage_access_summary">
-        Usage Access: needed to avoid reminders and count time spent in certain apps as idle.
-    </string>
-    <string name="screen_content_notice">
-        Vimutti can NOT read your screen content!!!
-    </string>
-    <string name="notification_access_summary">Notifications (optional): enable notifying before a reminder comes</string>
     <string name="data_usage_link">Read more about permissions and data usage</string>
     <string name="stop_instruction">To stop reminders, turn off either required permission in “Manage permissions”.</string>
     <string name="how_collapsed">How</string>
