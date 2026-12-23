@@ -1,6 +1,6 @@
 # Vimutti
 
-This Android app provides periodic mindful-breathing reminders.
+This Android app provides periodic reminders.
 
 Every `n` minutes, it displays a full-screen popup window containing a
 mindful message. The window cannot be dismissed through its own

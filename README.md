@@ -14,11 +14,12 @@ we jump from our responsabilities to consume other unintended things:
 instagram for a while."
 
 We already have some app blockers which may come handy but sometimes
-just not flexible enough to our crazy routines. What if we could have
-just a reminder? That block us for a few seconds, not for hours.
+just not flexible enough to our crazy routines, besides they usually
+require the permission to read your entire screen :P. What if we could
+have just a reminder? That block us for a few seconds, not for hours.
 
-Vimutti comes as a simple, gentle, but strict, reminder to breathe and
-be aware of the present moment.
+Vimutti comes as a simple, gentle, but strict, reminder to rest your
+attention for a few seconds/minutes.
 
 It breaks the spell of an infinite reward system that our smartphones
 provide. It gives some rest to our precious brains.
@@ -77,8 +78,8 @@ Vimutti is **NOT** an accessibility service!
   microphone.
 
 Most of the screen-usage control apps work as accessibility services
-whereas user has to grant access to screen content which is obviously
-very sensible data.
+whereas usually user has to grant access to screen content which is
+obviously very sensible data.
 
 > When these apps are open source, it's _almost_ fine. But it's just
 > insane to grant accessibility permissions to proprietary apps.
@@ -91,6 +92,11 @@ As a normal application, Vimutti uses the following **permissions**:
    apps from screen time, such as maps and banking apps (you don't
    want reminders when you're using maps haha)
 3. **Notifications (optional)**
+
+On some Android versions, Usage Access might require users to allow
+first **"Restricted access"** to Vimutti. Keep in mind though that the
+only thing Vimutti uses from having this restricted access is the
+Usage Access permission, nothing else.
 
 TODO: security scam in the pipeline
 
@@ -106,8 +112,8 @@ Refer to [contributing docs](CONTRIBUTING.md)
       shown while using them: finance, transport, utilities, work,
       authentication, government and e-readers. Not all apps are
       supported.
-- [x] reminder levels (mini, long and rest)
-- [ ] pt-br, spanish
+- [x] reminder levels (mini, long)
+- [x] pt-br, spanish
 - [ ] calendar: if you have any specific work to do, e.g.: meeting, in
       your cellphone, you can select a date and time to disable the
       reminder.

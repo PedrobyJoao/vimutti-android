@@ -1,8 +1,8 @@
 Simple human written requirements for the app.
 
-This Android app provides periodic mindful-breathing reminders.
-Working by every `n` minutes, displaying a full-screen popup window
-containing a mindful message, locking its screen for `s` seconds.
+This Android app provides periodic reminders. Working by every `n`
+minutes, displaying a full-screen popup window containing a mindful
+message, locking its screen for `s` seconds.
 
 `n` minutes: the number of minutes between reminders. `s` seconds: the
 number of seconds the popup window should remain blocking.
