@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1](https://github.com/PedrobyJoao/vimutti-android/compare/v0.2.0...v0.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* cicd heap pressure ([fad8ac1](https://github.com/PedrobyJoao/vimutti-android/commit/fad8ac19d899b1407d48b9239d754d6e26a79775))
+* debug previewer reminder isolated ([c6efec3](https://github.com/PedrobyJoao/vimutti-android/commit/c6efec317dde6b94d7f4882271bfbc318ac8e444))
+* postpone button alongside dismiss ([13b85c6](https://github.com/PedrobyJoao/vimutti-android/commit/13b85c66ebad1847c3f9d7fbc44bc09541302f72))
+
 ## [0.2.0](https://github.com/PedrobyJoao/vimutti-android/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
