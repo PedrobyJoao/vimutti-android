@@ -78,6 +78,11 @@ class MainActivity : Activity() {
                 )
             }
         statusText = findViewById(R.id.reminder_status)
+        if (BuildConfig.DEBUG) {
+            findViewById<Button>(R.id.debug_trigger_reminder).setOnClickListener {
+                ReminderService.triggerNow(this)
+            }
+        }
         findViewById<View>(R.id.more_options).setOnClickListener { anchor ->
             PopupMenu(this, anchor).apply {
                 menuInflater.inflate(R.menu.main_options, menu)
@@ -208,6 +213,9 @@ class MainActivity : Activity() {
         val guided = permissionSetup.render(access, running)
         findViewById<View>(R.id.setup_intro).visibility = if (access.ready) View.GONE else View.VISIBLE
         findViewById<View>(R.id.next_reminder_card).visibility = if (running) View.VISIBLE else View.GONE
+        if (BuildConfig.DEBUG) {
+            findViewById<Button>(R.id.debug_trigger_reminder).isEnabled = running && state.canTriggerNow
+        }
         findViewById<View>(R.id.stop_instruction).visibility = if (running && !guided) View.VISIBLE else View.GONE
         findViewById<View>(R.id.permissions_section).visibility = if (guided) View.GONE else View.VISIBLE
         findViewById<Button>(R.id.permissions_toggle).apply {

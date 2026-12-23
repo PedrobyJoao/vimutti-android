@@ -22,7 +22,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Gravity
-import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 
@@ -35,12 +34,15 @@ data class ReminderStatus(
     val remainingSeconds: Long = 0,
     val countdownSeconds: Long = 0,
     val error: String? = null,
+    internal val canTriggerNow: Boolean = false,
 ) {
     val showing: Boolean get() = activeLevel != null
 }
 
 class ReminderService : Service() {
     companion object {
+        private const val ACTION_TRIGGER_NOW = "com.vimutti.action.DEBUG_TRIGGER_REMINDER"
+
         // Main-thread only. No timing or status is persisted.
         var status = ReminderStatus()
             private set
@@ -54,10 +56,16 @@ class ReminderService : Service() {
                 .edit().putBoolean("enabled", enabled).apply()
         }
 
-        fun start(context: Context): Boolean {
+        fun start(context: Context): Boolean = start(context, null)
+
+        internal fun triggerNow(context: Context) {
+            if (BuildConfig.DEBUG && status.connected) start(context, ACTION_TRIGGER_NOW)
+        }
+
+        private fun start(context: Context, action: String?): Boolean {
             if (!ReminderAccess.read(context).ready) return false
             return try {
-                context.startForegroundService(Intent(context, ReminderService::class.java))
+                context.startForegroundService(Intent(context, ReminderService::class.java).setAction(action))
                 true
             } catch (_: IllegalStateException) {
                 status = ReminderStatus(error = context.getString(R.string.service_start_failed))
@@ -139,6 +147,7 @@ class ReminderService : Service() {
             stopWithError(R.string.status_access_needed)
             return START_NOT_STICKY
         }
+        val triggerNow = BuildConfig.DEBUG && connected && intent?.action == ACTION_TRIGGER_NOW
         if (!connected) {
             try {
                 showNotification()
@@ -148,7 +157,7 @@ class ReminderService : Service() {
             }
             connected = true
         }
-        updateReminder()
+        updateReminder(triggerNow = triggerNow)
         return START_STICKY
     }
 
@@ -222,12 +231,13 @@ class ReminderService : Service() {
 
     private fun updateReminder(
         screenState: ScreenState = currentScreenState(),
+        triggerNow: Boolean = false,
     ) {
         handler.removeCallbacks(update)
         if (!connected) return
         val unlocked = screenState == ScreenState.ON_AND_UNLOCKED
         var checked = false
-        if (unlocked && (SystemClock.elapsedRealtime() >= nextUsageCheck ||
+        if (unlocked && (triggerNow || SystemClock.elapsedRealtime() >= nextUsageCheck ||
             session.screenState != ScreenState.ON_AND_UNLOCKED)
         ) {
             if (!checkForeground()) return
@@ -237,6 +247,7 @@ class ReminderService : Service() {
             SystemClock.elapsedRealtime(), screenState,
             idleAppActive = foreground.idleAppActive,
         )
+        if (BuildConfig.DEBUG && triggerNow && overlay == null) session.bringNextReminderForward()
         // A due timer, warning threshold or unlock may arrive between polls.
         // Check idle apps again before presenting a window or a new warning.
         val warningPending = session.advanceWarningLevel != null &&
@@ -299,23 +310,12 @@ class ReminderService : Service() {
     }
 
     private fun renderCountdown() {
-        val root = overlay ?: return
-        val remaining = session.countdownSeconds
-        root.postponeButton.visibility = if (session.postponeVisible) View.VISIBLE else View.GONE
-        root.postponeButton.isEnabled = session.canPostpone
-        root.dismissButton.visibility = if (session.postponeVisible) View.GONE else View.VISIBLE
-        root.dismissButton.text = if (remaining > 0) {
-            resources.getQuantityString(
-                R.plurals.reminder_dismiss_countdown,
-                remaining.toInt(), remaining,
-            )
-        } else {
-            getString(R.string.reminder_dismiss)
-        }
-        root.dismissButton.isEnabled = !session.postponeVisible &&
-            session.screenState == ScreenState.ON_AND_UNLOCKED &&
-                !session.idleAppActive &&
-                remaining == 0L
+        overlay?.renderActions(
+            postponeSeconds = session.postponeCountdownSeconds.takeIf { session.postponeVisible },
+            canPostpone = session.canPostpone,
+            dismissSeconds = session.countdownSeconds,
+            canDismiss = session.canDismiss,
+        )
     }
 
     private fun updateAdvanceNotification() {
@@ -359,10 +359,10 @@ class ReminderService : Service() {
     private fun addOverlay(text: String) {
         if (overlay != null) return
         val root = ReminderOverlay(this, text)
-        root.dismissButton.setOnClickListener { handleReminderAction(postpone = false) }
-        root.postponeButton.setOnClickListener { handleReminderAction(postpone = true) }
+        root.dismissButton.setOnClickListener { handleReminderAction(root, postpone = false) }
+        root.postponeButton.setOnClickListener { handleReminderAction(root, postpone = true) }
         // The barrier fills the screen; inset only its content so
-        // cutouts and system navigation do not obscure Dismiss.
+        // cutouts and system navigation do not obscure the controls.
         root.setOnApplyWindowInsetsListener { _, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val bars = insets.getInsets(
@@ -402,7 +402,8 @@ class ReminderService : Service() {
         root.requestApplyInsets()
     }
 
-    private fun handleReminderAction(postpone: Boolean) {
+    private fun handleReminderAction(origin: ReminderOverlay, postpone: Boolean) {
+        if (overlay !== origin) return
         // Recheck real screen/app state and monotonic time, not just styling.
         if (currentScreenState() == ScreenState.ON_AND_UNLOCKED && !checkForeground()) return
         session.update(
@@ -439,6 +440,7 @@ class ReminderService : Service() {
             remainingSeconds = session.remainingSeconds,
             countdownSeconds = session.countdownSeconds,
             error = error,
+            canTriggerNow = session.canTriggerNow,
         )
     }
 

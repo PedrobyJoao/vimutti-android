@@ -109,6 +109,9 @@
                 android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:textSize="40sp" />
+            <include
+                android:id="@+id/debug_trigger_reminder"
+                layout="@layout/debug_reminder_trigger" />
             <TextView
                 android:id="@+id/stop_instruction"
                 style="@style/Breathe.Caption"

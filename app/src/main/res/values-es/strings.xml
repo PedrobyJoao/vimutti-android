@@ -6,9 +6,18 @@
     <string name="advance_notification_text">Tu próxima pausa empieza tras %1$s de uso activo del teléfono.</string>
     <string name="reminder_dismiss">Cerrar</string>
     <string name="reminder_postpone">Posponer</string>
-    <plurals name="reminder_dismiss_countdown">
-        <item quantity="one">Cerrar (%d segundo)</item>
-        <item quantity="other">Cerrar (%d segundos)</item>
+    <string name="reminder_dismiss_countdown">Cerrar (%1$ds)</string>
+    <string name="reminder_postpone_countdown">Posponer (%1$ds)</string>
+    <string name="reminder_long_countdown">%1$s (%2$dm%3$ds)</string>
+    <string name="reminder_countdown_accessibility">%1$s (%2$s)</string>
+    <string name="reminder_countdown_minutes_and_seconds">%1$s y %2$s</string>
+    <plurals name="reminder_countdown_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="reminder_countdown_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
     </plurals>
     <string name="security_title">
         Uso de datos

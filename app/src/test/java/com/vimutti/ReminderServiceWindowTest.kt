@@ -17,8 +17,11 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Button
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +68,109 @@ class ReminderServiceWindowTest {
     @After fun tearDown() {
         controller.destroy()
         ReminderService.setEnabled(app, false)
+        assertNull(overlay())
+    }
+
+    @Test fun `main screen trigger is debug only and opens the next reminder with its normal controls`() {
+        controller.startCommand(0, 1)
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup()
+        try {
+            val button = activity.get().findViewById<Button>(R.id.debug_trigger_reminder)
+            if (!BuildConfig.DEBUG) {
+                assertNull(button)
+                return
+            }
+            val trigger = checkNotNull(button)
+            assertTrue(trigger.isShown)
+            assertTrue(trigger.isEnabled)
+            assertEquals("Trigger reminder now", trigger.text.toString())
+            assertNull(overlay())
+            val next = ReminderService.status.nextLevel
+            assertTrue(trigger.performClick())
+            deliverServiceStart()
+
+            val window = checkNotNull(overlay())
+            assertEquals(next, ReminderService.status.activeLevel)
+            assertEquals("Postpone (3s)", window.postponeButton.text.toString())
+            assertEquals("Dismiss (20s)", window.dismissButton.text.toString())
+            assertFalse(window.dismissButton.isEnabled)
+            advance(20_000)
+            advanceUntil("countdown enables Dismiss", 1_000) { window.dismissButton.isEnabled }
+            window.dismissButton.performClick()
+            assertNull(overlay())
+            assertEquals(600L, ReminderService.status.remainingSeconds)
+        } finally {
+            activity.pause().stop().destroy()
+        }
+    }
+
+    @Test fun `release ignores even an explicit trigger action sent to the service`() {
+        assumeFalse(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        val intent = Intent(app, ReminderService::class.java)
+            .setAction("com.vimutti.action.DEBUG_TRIGGER_REMINDER")
+        service.onStartCommand(intent, 0, 2)
+
+        assertNull(overlay())
+        assertEquals(600L, ReminderService.status.remainingSeconds)
+    }
+
+    @Test fun `trigger leaves an existing reminder and its countdown intact`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        triggerNow()
+        val window = checkNotNull(overlay())
+        advance(4_000)
+
+        triggerNow()
+
+        assertSame(window, overlay())
+        assertEquals("Dismiss (16s)", window.dismissButton.text.toString())
+    }
+
+    @Test fun `trigger leaves a postponed reminder at its original deadline`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        triggerNow()
+        val window = checkNotNull(overlay())
+        advance(3_000)
+        assertTrue(window.postponeButton.isEnabled)
+        window.postponeButton.performClick()
+        advance(5_000)
+
+        triggerNow()
+
+        assertEquals(25L, ReminderService.status.remainingSeconds)
+        advance(24_999)
+        assertNull(overlay())
+        advance(1)
+        val restored = checkNotNull(overlay())
+        assertEquals(window.messageView.text, restored.messageView.text)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+        assertEquals("Dismiss (20s)", restored.dismissButton.text.toString())
+    }
+
+    @Test fun `trigger does not queue a reminder while locked or while an idle app is active`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        keyguard.setKeyguardLocked(true)
+        triggerNow()
+        assertNull(overlay())
+
+        keyguard.setKeyguardLocked(false)
+        app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
+        mainLooper.idle()
+        assertNull(overlay())
+
+        resumeActivity("com.google.android.apps.maps")
+        advance(1) // Include the event in the exclusive query window without reaching the next poll.
+        assertFalse(ReminderService.status.idleAppActive)
+        triggerNow()
+        assertTrue(ReminderService.status.idleAppActive)
+        assertNull(overlay())
+        resumeActivity("test.browser")
+        advanceUntil("leaving maps resumes active use", 5_500) { !ReminderService.status.idleAppActive }
         assertNull(overlay())
     }
 
@@ -262,9 +368,7 @@ class ReminderServiceWindowTest {
         val remaining = ReminderService.status.countdownSeconds
         assertTrue("remaining: $remaining", remaining in 4L..6L)
         assertEquals(
-            app.resources.getQuantityString(
-                R.plurals.reminder_dismiss_countdown, remaining.toInt(), remaining,
-            ),
+            "Dismiss (${remaining}s)",
             restored.dismissButton.text.toString(),
         )
         assertFalse(restored.dismissButton.isEnabled)
@@ -310,21 +414,31 @@ class ReminderServiceWindowTest {
         assertTrue(ReminderService.status.showing)
     }
 
-    @Test fun `postpone replaces dismiss for three disabled then ten clickable seconds`() {
+    @Test fun `fresh reminder displays both countdowns and enables each action independently`() {
         showReminder()
         val window = checkNotNull(overlay())
         assertEquals(View.VISIBLE, window.postponeButton.visibility)
+        assertEquals(View.VISIBLE, window.dismissButton.visibility)
         assertFalse(window.postponeButton.isEnabled)
-        assertEquals(View.GONE, window.dismissButton.visibility)
+        assertFalse(window.dismissButton.isEnabled)
+        assertEquals("Postpone (3s)", window.postponeButton.text.toString())
+        assertEquals("Dismiss (20s)", window.dismissButton.text.toString())
+        assertEquals("Postpone (3 seconds)", window.postponeButton.contentDescription?.toString())
+        assertEquals("Dismiss (20 seconds)", window.dismissButton.contentDescription?.toString())
         advance(2_000)
         assertFalse(window.postponeButton.isEnabled)
+        assertEquals("Postpone (1s)", window.postponeButton.text.toString())
+        assertEquals("Postpone (1 second)", window.postponeButton.contentDescription?.toString())
+        assertEquals("Dismiss (18s)", window.dismissButton.text.toString())
         advanceUntil("Postpone enables after the initial delay", 1_200) {
             window.postponeButton.isEnabled
         }
-        assertTrue(window.postponeButton.isEnabled)
+        assertEquals("Postpone", window.postponeButton.text.toString())
+        assertNull(window.postponeButton.contentDescription)
+        assertFalse(window.dismissButton.isEnabled)
         advance(9_000)
         assertEquals(View.VISIBLE, window.postponeButton.visibility)
-        advanceUntil("Dismiss replaces Postpone at the end of the window", 1_200) {
+        advanceUntil("Postpone hides at the end of its window", 1_200) {
             window.postponeButton.visibility == View.GONE
         }
         assertEquals(View.GONE, window.postponeButton.visibility)
@@ -333,10 +447,36 @@ class ReminderServiceWindowTest {
         assertEquals(7L, ReminderService.status.countdownSeconds)
         window.postponeButton.performClick()
         assertSame(window, overlay())
-        advanceUntil("the original countdown finishes without restarting", 7_200) {
+        advanceUntil("Dismiss reaches the last second of its original countdown", 6_200) {
+            window.dismissButton.text.toString() == "Dismiss (1s)"
+        }
+        assertEquals("Dismiss (1 second)", window.dismissButton.contentDescription?.toString())
+        advanceUntil("the original countdown finishes without restarting", 1_200) {
             window.dismissButton.isEnabled
         }
         assertTrue(window.dismissButton.isEnabled)
+        assertEquals("Dismiss", window.dismissButton.text.toString())
+        assertNull(window.dismissButton.contentDescription)
+    }
+
+    @Test @Config(qualifiers = "es")
+    fun `fresh countdowns use Spanish action labels`() {
+        showReminder()
+        val window = checkNotNull(overlay())
+        assertEquals("Posponer (3s)", window.postponeButton.text.toString())
+        assertEquals("Cerrar (20s)", window.dismissButton.text.toString())
+        assertEquals("Posponer (3 segundos)", window.postponeButton.contentDescription?.toString())
+        assertEquals("Cerrar (20 segundos)", window.dismissButton.contentDescription?.toString())
+    }
+
+    @Test @Config(qualifiers = "pt-rBR")
+    fun `fresh countdowns use Brazilian Portuguese action labels`() {
+        showReminder()
+        val window = checkNotNull(overlay())
+        assertEquals("Adiar (3s)", window.postponeButton.text.toString())
+        assertEquals("Dispensar (20s)", window.dismissButton.text.toString())
+        assertEquals("Adiar (3 segundos)", window.postponeButton.contentDescription?.toString())
+        assertEquals("Dispensar (20 segundos)", window.dismissButton.contentDescription?.toString())
     }
 
     @Test fun `postpone immediately hides window and returns same message with full countdown only once`() {
@@ -369,6 +509,16 @@ class ReminderServiceWindowTest {
         val next = checkNotNull(overlay())
         assertEquals(View.VISIBLE, next.postponeButton.visibility)
         assertFalse(next.postponeButton.isEnabled)
+
+        advanceUntil("replacement allows postponing", 3_200) { next.postponeButton.isEnabled }
+        original.postponeButton.performClick()
+        assertSame(next, overlay())
+
+        advanceUntil("replacement allows dismissing", 17_200) { next.dismissButton.isEnabled }
+        restored.dismissButton.performClick()
+        assertSame(next, overlay())
+        next.dismissButton.performClick()
+        assertNull(overlay())
     }
 
     @Test
@@ -432,7 +582,9 @@ class ReminderServiceWindowTest {
         assertEquals(message, restored.messageView.text.toString())
         assertEquals(View.VISIBLE, restored.postponeButton.visibility)
         assertFalse(restored.postponeButton.isEnabled)
-        assertEquals(View.GONE, restored.dismissButton.visibility)
+        assertEquals(View.VISIBLE, restored.dismissButton.visibility)
+        assertEquals("Postpone (1s)", restored.postponeButton.text.toString())
+        assertEquals("Dismiss (18s)", restored.dismissButton.text.toString())
         assertEquals(18L, ReminderService.status.countdownSeconds)
 
         // Three seconds from the original appearance, not the recreation.
@@ -557,6 +709,16 @@ class ReminderServiceWindowTest {
         assertNull(ReminderService.status.error)
         assertEquals(20L, ReminderService.status.countdownSeconds)
         assertNotNull(overlay())
+    }
+
+    private fun triggerNow() {
+        ReminderService.triggerNow(app)
+        deliverServiceStart()
+    }
+
+    private fun deliverServiceStart() {
+        val intent = checkNotNull(shadowOf(app).nextStartedService)
+        service.onStartCommand(intent, 0, 2)
     }
 
     private fun advance(millis: Long) = mainLooper.idleFor(Duration.ofMillis(millis))

@@ -50,14 +50,42 @@ class ReminderPostponeTest {
         assertTrue(other.dismiss(shownAt + 20_000))
     }
 
-    @Test fun `short blocking countdown cannot dismiss while postpone is visible`() {
+    @Test fun `dismiss can finish while postpone is still counting down`() {
         val timer = ReminderSession(schedule.copy(mini = ReminderTiming(600_000, 1_000)))
         show(timer)
-        assertFalse(timer.dismiss(shownAt + 1_000))
-        assertEquals(0L, timer.countdownRemainingMillis)
-        assertEquals(ReminderConfig.COUNTDOWN_CHECK_MILLIS, timer.nextUpdateDelayMillis())
-        assertFalse(timer.dismiss(shownAt + 12_999))
-        assertTrue(timer.dismiss(shownAt + 13_000))
+        assertFalse(timer.dismiss(shownAt + 999))
+        timer.update(shownAt + 1_000, ON_AND_UNLOCKED)
+        assertTrue(timer.postponeVisible)
+        assertFalse(timer.canPostpone)
+        assertTrue(timer.canDismiss)
+        assertTrue(timer.dismiss(shownAt + 1_000))
+    }
+
+    @Test fun `both actions are available when their ready periods overlap`() {
+        val timer = ReminderSession(schedule.copy(mini = ReminderTiming(600_000, 5_000)))
+        show(timer)
+        timer.update(shownAt + 4_999, ON_AND_UNLOCKED)
+        assertTrue(timer.canPostpone)
+        assertFalse(timer.canDismiss)
+        timer.update(shownAt + 5_000, ON_AND_UNLOCKED)
+        assertTrue(timer.canPostpone)
+        assertTrue(timer.canDismiss)
+        assertTrue(timer.dismiss(shownAt + 5_000))
+    }
+
+    @Test fun `action countdowns round up independently and preserve elapsed time on display failure`() {
+        val timer = ReminderSession(schedule.copy(mini = ReminderTiming(600_000, 5_500)))
+        show(timer)
+        assertEquals(3L, timer.postponeCountdownSeconds)
+        assertEquals(6L, timer.countdownSeconds)
+        timer.update(shownAt + 2_999, ON_AND_UNLOCKED, countdownPaused = true)
+        assertFalse(timer.dismiss(shownAt + 10_000))
+        assertEquals(1L, timer.postponeCountdownSeconds)
+        assertEquals(3L, timer.countdownSeconds)
+        timer.update(shownAt + 10_000, ON_AND_UNLOCKED)
+        timer.update(shownAt + 10_001, ON_AND_UNLOCKED)
+        assertEquals(0L, timer.postponeCountdownSeconds)
+        assertEquals(3L, timer.countdownSeconds)
     }
 
     @Test fun `custom initial delay and clickable window control session guards`() {

@@ -3,6 +3,7 @@ package com.vimutti
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextPaint
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -27,9 +28,53 @@ class ReminderOverlay(context: Context, message: String) :
         setLineSpacing(0f, 1.3f)
     }
     val dismissButton = actionButton(R.string.reminder_dismiss)
-    val postponeButton = actionButton(R.string.reminder_postpone).apply {
-        visibility = GONE
+    val postponeButton = actionButton(R.string.reminder_postpone)
+
+    fun renderActions(
+        postponeSeconds: Long?, canPostpone: Boolean,
+        dismissSeconds: Long, canDismiss: Boolean,
+    ) {
+        postponeButton.visibility = if (postponeSeconds == null) GONE else VISIBLE
+        postponeButton.updateLabel(
+            postponeSeconds ?: 0, R.string.reminder_postpone, R.string.reminder_postpone_countdown,
+        )
+        dismissButton.updateLabel(
+            dismissSeconds, R.string.reminder_dismiss, R.string.reminder_dismiss_countdown,
+        )
+        postponeButton.isEnabled = canPostpone
+        dismissButton.isEnabled = canDismiss
     }
+
+    private fun Button.updateLabel(seconds: Long, plain: Int, countdown: Int) {
+        val action = context.getString(plain)
+        val showMinutes = seconds > 60
+        val minutes = seconds / 60
+        val remainingSeconds = if (showMinutes) seconds % 60 else seconds
+        val label = when {
+            showMinutes -> context.getString(
+                R.string.reminder_long_countdown, action, minutes, remainingSeconds,
+            )
+            seconds > 0 -> context.getString(countdown, seconds)
+            else -> action
+        }
+        val description = if (seconds > 0) {
+            val duration = if (showMinutes) {
+                val spokenMinutes = resources.getQuantityString(
+                    R.plurals.reminder_countdown_minutes, minutes.toInt(), minutes,
+                )
+                if (remainingSeconds == 0L) spokenMinutes else context.getString(
+                    R.string.reminder_countdown_minutes_and_seconds, spokenMinutes, spokenSeconds(remainingSeconds),
+                )
+            } else spokenSeconds(seconds)
+            context.getString(R.string.reminder_countdown_accessibility, action, duration)
+        } else null
+        // The service checks more often than the displayed seconds change.
+        if (!TextUtils.equals(text, label)) text = label
+        if (!TextUtils.equals(contentDescription, description)) contentDescription = description
+    }
+
+    private fun spokenSeconds(seconds: Long) =
+        resources.getQuantityString(R.plurals.reminder_countdown_seconds, seconds.toInt(), seconds)
 
     private fun actionButton(label: Int) = Button(context).apply {
         setText(label)
@@ -59,16 +104,23 @@ class ReminderOverlay(context: Context, message: String) :
             addView(messageView, LinearLayout.LayoutParams(-1, -2))
         })
     }
+    private val actions = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(postponeButton, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(8)
+        })
+        addView(dismissButton, LinearLayout.LayoutParams(-1, -2))
+    }
+    private val actionScroll = ScrollView(context).apply {
+        addView(actions)
+    }
 
     init {
         setBackgroundResource(R.drawable.reminder_background)
         isClickable = true
         isFocusableInTouchMode = true
         addView(messageScroll, LayoutParams(-1, -1, Gravity.CENTER))
-        addView(dismissButton, LayoutParams(
-            -2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
-        ))
-        addView(postponeButton, LayoutParams(
+        addView(actionScroll, LayoutParams(
             -2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
         ))
     }
@@ -84,24 +136,31 @@ class ReminderOverlay(context: Context, message: String) :
         val height = (MeasureSpec.getSize(heightSpec) -
             paddingTop - paddingBottom).coerceAtLeast(0)
         val side = maxOf(dp(24), (width * 0.08f).roundToInt())
-            .coerceAtMost(width / 2)
-        val textWidth = (width - side * 2).coerceAtLeast(1)
+            .coerceAtMost(width / 4)
+        val textWidth = width - side * 2
 
-        for (button in listOf(dismissButton, postponeButton)) {
-            val params = button.layoutParams as LayoutParams
-            params.width = minOf(textWidth, dp(320))
-            params.bottomMargin = maxOf(dp(24), (height * 0.06f).roundToInt())
-        }
-        val button = if (postponeButton.visibility == VISIBLE) postponeButton else dismissButton
-        val buttonParams = button.layoutParams as LayoutParams
-        button.measure(
-            MeasureSpec.makeMeasureSpec(
-                buttonParams.width, MeasureSpec.EXACTLY,
-            ),
+        val actionParams = actionScroll.layoutParams as LayoutParams
+        actionParams.width = minOf(textWidth, dp(320))
+        // Keep the standard padding on wider buttons, but give large labels
+        // more room to wrap in narrow, inset windows.
+        val labelPadding = minOf(dp(20), actionParams.width / 12)
+        postponeButton.setLabelPadding(labelPadding)
+        dismissButton.setLabelPadding(labelPadding)
+        actions.measure(
+            MeasureSpec.makeMeasureSpec(actionParams.width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
         )
-        val footerSpace = buttonParams.bottomMargin +
-            button.measuredHeight + dp(24)
+        // Make room for the natural button heights (including wrapped text).
+        // Only in exceptionally short windows do the controls need to scroll too.
+        val messageMinimum = (height - actions.measuredHeight).coerceIn(dp(24), dp(48))
+            .coerceAtMost(height / 3)
+        actionParams.height = minOf(actions.measuredHeight, height - messageMinimum)
+        val spare = height - messageMinimum - actionParams.height
+        val gap = minOf(dp(24), spare / 2)
+        actionParams.bottomMargin = minOf(
+            maxOf(dp(24), (height * 0.06f).roundToInt()), spare - gap,
+        )
+        val footerSpace = actionParams.height + actionParams.bottomMargin + gap
         val centeredHeight = height - footerSpace * 2
         val scrollParams = messageScroll.layoutParams as LayoutParams
         scrollParams.leftMargin = side
@@ -118,6 +177,12 @@ class ReminderOverlay(context: Context, message: String) :
         }
         fitMessage(textWidth)
         super.onMeasure(widthSpec, heightSpec)
+    }
+
+    private fun Button.setLabelPadding(horizontal: Int) {
+        if (paddingLeft != horizontal || paddingRight != horizontal) {
+            setPadding(horizontal, paddingTop, horizontal, paddingBottom)
+        }
     }
 
     private fun fitMessage(width: Int) {
@@ -139,7 +204,8 @@ class ReminderOverlay(context: Context, message: String) :
         val size = (baseSp * scale).coerceIn(minSp, baseSp)
         // SP preserves system font scaling. Long messages wrap and
         // can scroll rather than shrinking below the readable floor.
-        messageView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        val pixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
+        if (messageView.textSize != pixels) messageView.setTextSize(TypedValue.COMPLEX_UNIT_PX, pixels)
     }
 
     private fun dp(value: Int): Int =

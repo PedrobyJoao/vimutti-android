@@ -42,6 +42,8 @@ class ReminderSession(
     val canPostpone: Boolean
         get() = postponeVisible && !idle && !countdownPaused &&
             reminderElapsedMillis >= postponeInitialDelayMillis
+    val canDismiss: Boolean
+        get() = !idle && !countdownPaused && countdownRemainingMillis == 0L
     private val idle: Boolean
         get() = screenState != ScreenState.ON_AND_UNLOCKED ||
             idleAppActive
@@ -59,10 +61,14 @@ class ReminderSession(
         } else null
     val isDue: Boolean
         get() = dueLevel != null
+    internal val canTriggerNow: Boolean
+        get() = BuildConfig.DEBUG && !idle && activeLevel == null
     val remainingSeconds: Long
         get() = seconds(intervalRemainingMillis)
     val countdownSeconds: Long
         get() = seconds(countdownRemainingMillis ?: 0L)
+    val postponeCountdownSeconds: Long
+        get() = seconds((postponeInitialDelayMillis - reminderElapsedMillis).coerceAtLeast(0))
 
     /** Only the next reminder is advertised; ties use normal tier precedence. */
     val advanceWarningLevel: ReminderLevel?
@@ -100,11 +106,7 @@ class ReminderSession(
                 reminderElapsedMillis += elapsed
             }
         } else if (!idle) {
-            for (level in schedule.enabledLevels) {
-                val index = level.ordinal
-                accumulatedMillis[index] = (accumulatedMillis[index] +
-                    elapsed).coerceAtMost(schedule[level].intervalMillis)
-            }
+            accrueActiveTime(elapsed)
         } else {
             for (level in schedule.enabledLevels) {
                 val index = level.ordinal
@@ -128,6 +130,19 @@ class ReminderSession(
             if (intervalRemainingMillis(level) > advanceWarningMillis) {
                 advanceWarned[level.ordinal] = false
             }
+        }
+    }
+
+    internal fun bringNextReminderForward() {
+        // A showing or postponed reminder keeps its existing timing.
+        if (canTriggerNow) accrueActiveTime(intervalRemainingMillis)
+    }
+
+    private fun accrueActiveTime(elapsed: Long) {
+        for (level in schedule.enabledLevels) {
+            val index = level.ordinal
+            accumulatedMillis[index] = (accumulatedMillis[index] +
+                elapsed).coerceAtMost(schedule[level].intervalMillis)
         }
     }
 
@@ -155,8 +170,8 @@ class ReminderSession(
     }
 
     fun dismiss(now: Long): Boolean {
-        update(now, screenState)
-        if (idle || postponeVisible || countdownRemainingMillis != 0L) return false
+        update(now, screenState, countdownPaused = countdownPaused)
+        if (!canDismiss) return false
         val completed = checkNotNull(activeLevel)
         for (level in schedule.enabledLevels) {
             if (level <= completed) {

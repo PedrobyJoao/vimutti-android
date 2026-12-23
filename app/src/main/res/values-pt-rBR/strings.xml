@@ -6,9 +6,18 @@
     <string name="advance_notification_text">Sua próxima pausa começa após mais %1$s de uso ativo do celular.</string>
     <string name="reminder_dismiss">Dispensar</string>
     <string name="reminder_postpone">Adiar</string>
-    <plurals name="reminder_dismiss_countdown">
-        <item quantity="one">Dispensar (%d segundo)</item>
-        <item quantity="other">Dispensar (%d segundos)</item>
+    <string name="reminder_dismiss_countdown">Dispensar (%1$ds)</string>
+    <string name="reminder_postpone_countdown">Adiar (%1$ds)</string>
+    <string name="reminder_long_countdown">%1$s (%2$dm%3$ds)</string>
+    <string name="reminder_countdown_accessibility">%1$s (%2$s)</string>
+    <string name="reminder_countdown_minutes_and_seconds">%1$s e %2$s</string>
+    <plurals name="reminder_countdown_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="reminder_countdown_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
     </plurals>
     <string name="security_title">
         Uso de dados
