@@ -2,7 +2,7 @@
 <resources>
     <string name="setup_permissions_intro">Vimutti needs a few permissions before it can start reminders.</string>
     <string name="setup_usage_title">Allow Usage Access</string>
-    <string name="setup_usage_instructions">Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as exceptions, such as those for maps and banking.\n\n1. Tap <b>Open Usage Access</b> below.\n2. If you see a list of apps, select Vimutti.\n3. Tap the permission switch, <b>even if it looks greyed out.</b>\n4. If Android shows a message saying you can’t turn it on, come back here and tap <b>“Android wouldn’t let me turn it on.”</b> Otherwise, turn it on and return to Vimutti.</string>
+    <string name="setup_usage_instructions">Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as exceptions, such as those for maps and banking.\n\n1. Tap <b>Open Usage Access</b> below.\n2. If you see a list of apps, select Vimutti.\n3. Turn on Usage Access. If the switch is greyed out, press and hold the <b>Usage Access</b> label (not the switch) until a warning appears.\n4. Return to Vimutti. If you saw a warning, tap <b>Android wouldn’t let me turn it on</b>.</string>
     <string name="setup_usage_instructions_legacy">Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as exceptions, such as those for maps and banking.\n\n1. Tap <b>Open Usage Access</b> below.\n2. If you see a list of apps, select Vimutti.\n3. Turn on the permission switch.\n4. Return to Vimutti.</string>
     <string name="setup_open_usage">Open Usage Access ↗</string>
     <string name="setup_restricted_title">Allow restricted settings</string>
