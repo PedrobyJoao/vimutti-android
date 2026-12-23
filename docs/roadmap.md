@@ -21,16 +21,16 @@
   - [x] ui-fix: version at the very bottom
   - [x] CICD: release-please (just copy style from linux-vimutti)
 
-- [ ] v0.2.1.
+- [x] v0.2.1.
   - [x] resolve cumbersome permission allowance
     - [x] UI: maybe a line before permissions cards about data usage
     - [x] docs: about restricted access
     - [x] UI-data-usage: about restricted access
     - [x] all translations
-  - [ ] postpone button together with dismiss instead of just postpone
-  - [ ] remove wording: "breathing reminder", it's not only about
+  - [x] postpone button together with dismiss instead of just postpone
+  - [x] remove wording: "breathing reminder", it's not only about
         breathing anymore
-  - [ ] review pt-br
+  - [x] review pt-br
 
 - [ ] Icon
 - [ ] CI/CD: publish Google Play when release
@@ -62,7 +62,7 @@
   - [ ] feat: debug version with shorter defaults
 
 - [ ] v0.5:
-  - [ ] feat: italian, french...
+  - [ ] feat: italian, french and all sorts of languages...
   - [ ] CI/CD: publish F-Droid when release (just possible on the end
         of April)
   - [ ] feat: google calendar integration
