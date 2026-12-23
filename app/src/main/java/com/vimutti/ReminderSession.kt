@@ -21,39 +21,27 @@ class ReminderSession(
     private var updatedAt: Long? = null
     private val accumulatedMillis = LongArray(ReminderLevel.entries.size)
     private val advanceWarned = BooleanArray(ReminderLevel.entries.size)
-    private var countdownPaused = false
-    private var reminderElapsedMillis = 0L
-    private var postponeUsed = false
-    private var postponedUntil: Long? = null
+    internal var presentation: ReminderPresentation? = null
+        private set
 
     var screenState = ScreenState.ON_AND_LOCKED
         private set
     var idleAppActive = false
         private set
-    var activeLevel: ReminderLevel? = null
-        private set
-    var countdownRemainingMillis: Long? = null
-        private set
+    val activeLevel: ReminderLevel? get() = presentation?.level
+    val countdownRemainingMillis: Long? get() = presentation?.countdownRemainingMillis
 
     val showing: Boolean get() = countdownRemainingMillis != null
-    val postponeVisible: Boolean
-        get() = showing && !postponeUsed && postponeWindowMillis > 0 &&
-            reminderElapsedMillis < postponeInitialDelayMillis + postponeWindowMillis
-    val canPostpone: Boolean
-        get() = postponeVisible && !idle && !countdownPaused &&
-            reminderElapsedMillis >= postponeInitialDelayMillis
-    val canDismiss: Boolean
-        get() = !idle && !countdownPaused && countdownRemainingMillis == 0L
-    private val idle: Boolean
+    internal val idle: Boolean
         get() = screenState != ScreenState.ON_AND_UNLOCKED ||
             idleAppActive
-    
+
     /** A postponed reminder retains its place; otherwise largest level wins ties. */
     val nextLevel: ReminderLevel
-        get() = if (postponedUntil != null) checkNotNull(activeLevel)
+        get() = if (presentation?.postponedRemainingMillis != null) checkNotNull(activeLevel)
             else schedule.enabledLevels.reversed().minBy { intervalRemainingMillis(it) }
     val intervalRemainingMillis: Long
-        get() = postponedUntil?.let { (it - (updatedAt ?: it)).coerceAtLeast(0) }
+        get() = presentation?.postponedRemainingMillis
             ?: intervalRemainingMillis(nextLevel)
     val dueLevel: ReminderLevel?
         get() = if (!idle && !showing && intervalRemainingMillis == 0L) {
@@ -61,19 +49,20 @@ class ReminderSession(
         } else null
     val isDue: Boolean
         get() = dueLevel != null
-    internal val canTriggerNow: Boolean
-        get() = BuildConfig.DEBUG && !idle && activeLevel == null
     val remainingSeconds: Long
         get() = seconds(intervalRemainingMillis)
     val countdownSeconds: Long
-        get() = seconds(countdownRemainingMillis ?: 0L)
+        get() = presentation?.countdownSeconds ?: 0L
+    val postponeVisible: Boolean get() = presentation?.postponeVisible == true
+    val canPostpone: Boolean get() = presentation?.canPostpone == true
+    val canDismiss: Boolean get() = presentation?.canDismiss == true
     val postponeCountdownSeconds: Long
-        get() = seconds((postponeInitialDelayMillis - reminderElapsedMillis).coerceAtLeast(0))
+        get() = presentation?.postponeCountdownSeconds ?: seconds(postponeInitialDelayMillis)
 
     /** Only the next reminder is advertised; ties use normal tier precedence. */
     val advanceWarningLevel: ReminderLevel?
         get() = nextLevel.takeIf {
-            !idle && !showing && postponedUntil == null &&
+            !idle && presentation == null &&
                 intervalRemainingMillis in 1..advanceWarningMillis
         }
 
@@ -97,52 +86,30 @@ class ReminderSession(
     ) {
         val elapsed = updatedAt?.let { now - it } ?: 0L
         require(elapsed >= 0)
-        val remaining = countdownRemainingMillis
-        if (remaining != null) {
-            // Only a display failure pauses time, never lock/off/idle apps.
-            if (!this.countdownPaused || idle) {
-                countdownRemainingMillis =
-                    (remaining - elapsed).coerceAtLeast(0)
-                reminderElapsedMillis += elapsed
-            }
-        } else if (!idle) {
-            accrueActiveTime(elapsed)
-        } else {
+        if (!showing) {
             for (level in schedule.enabledLevels) {
                 val index = level.ordinal
-                // Idle cancels usage one-to-one, without saving excess credit.
-                accumulatedMillis[index] = (accumulatedMillis[index] - elapsed)
-                    .coerceAtLeast(0)
+                accumulatedMillis[index] = if (idle) {
+                    // Idle cancels usage one-to-one, without saving excess credit.
+                    (accumulatedMillis[index] - elapsed).coerceAtLeast(0)
+                } else {
+                    (accumulatedMillis[index] + elapsed).coerceAtMost(schedule[level].intervalMillis)
+                }
             }
         }
         // A pending reminder receives the same one-to-one idle recovery as
         // every other counter. Only full recovery cancels its elapsed deadline.
-        if (postponedUntil != null && accumulatedMillis[checkNotNull(activeLevel).ordinal] == 0L) {
-            clearReminder()
+        if (presentation?.postponedRemainingMillis != null && accumulatedMillis[checkNotNull(activeLevel).ordinal] == 0L) {
+            presentation = null
         }
-        val nextIdle = screenState != ScreenState.ON_AND_UNLOCKED ||
-            idleAppActive
         updatedAt = now
         this.screenState = screenState
         this.idleAppActive = idleAppActive
-        this.countdownPaused = countdownPaused && !nextIdle
+        presentation?.update(now, idle, countdownPaused)
         for (level in schedule.enabledLevels) {
             if (intervalRemainingMillis(level) > advanceWarningMillis) {
                 advanceWarned[level.ordinal] = false
             }
-        }
-    }
-
-    internal fun bringNextReminderForward() {
-        // A showing or postponed reminder keeps its existing timing.
-        if (canTriggerNow) accrueActiveTime(intervalRemainingMillis)
-    }
-
-    private fun accrueActiveTime(elapsed: Long) {
-        for (level in schedule.enabledLevels) {
-            val index = level.ordinal
-            accumulatedMillis[index] = (accumulatedMillis[index] +
-                elapsed).coerceAtMost(schedule[level].intervalMillis)
         }
     }
 
@@ -151,26 +118,19 @@ class ReminderSession(
         update(now, screenState)
         if (showing) return
         val level = checkNotNull(dueLevel)
-        if (postponedUntil == null) postponeUsed = false
-        postponedUntil = null
-        activeLevel = level
-        countdownRemainingMillis = schedule[level].durationMillis
-        reminderElapsedMillis = 0L
+        val panel = presentation ?: ReminderPresentation(
+            level, schedule[level], postponeInitialDelayMillis, postponeWindowMillis,
+        ).also { presentation = it }
+        panel.show(now)
     }
 
     fun postpone(now: Long): Boolean {
-        update(now, screenState, countdownPaused = countdownPaused)
-        if (!canPostpone) return false
-        val level = checkNotNull(activeLevel)
-        postponeUsed = true
-        // Five percent of the original tier interval, not its recovered counter.
-        postponedUntil = now + schedule[level].intervalMillis / 20
-        countdownRemainingMillis = null
-        return true
+        update(now, screenState, countdownPaused = presentation?.countdownPaused == true)
+        return presentation?.postpone(now) == true
     }
 
     fun dismiss(now: Long): Boolean {
-        update(now, screenState, countdownPaused = countdownPaused)
+        update(now, screenState, countdownPaused = presentation?.countdownPaused == true)
         if (!canDismiss) return false
         val completed = checkNotNull(activeLevel)
         for (level in schedule.enabledLevels) {
@@ -179,16 +139,8 @@ class ReminderSession(
                 advanceWarned[level.ordinal] = false
             }
         }
-        clearReminder()
+        presentation = null
         return true
-    }
-
-    private fun clearReminder() {
-        activeLevel = null
-        countdownRemainingMillis = null
-        postponedUntil = null
-        postponeUsed = false
-        reminderElapsedMillis = 0L
     }
 
     /** 
@@ -202,21 +154,12 @@ class ReminderSession(
         ScreenState.ON_AND_LOCKED -> ReminderConfig.LOCK_CHECK_MILLIS
         ScreenState.ON_AND_UNLOCKED -> if (idleAppActive) {
             ReminderConfig.APP_USAGE_POLL_MILLIS
-        } else if (showing && (countdownSeconds > 0 || postponeVisible)) {
-            ReminderConfig.COUNTDOWN_CHECK_MILLIS
-        } else if (showing) {
-            ReminderConfig.APP_USAGE_POLL_MILLIS
         } else {
             val remaining = intervalRemainingMillis
-            if (postponedUntil != null) {
-                remaining.coerceAtLeast(1)
-            } else if (remaining > advanceWarningMillis) {
+            presentation?.nextUpdateDelayMillis() ?: if (remaining > advanceWarningMillis) {
                 remaining - advanceWarningMillis
             } else remaining.coerceAtLeast(1)
         }
     }
-
-    private fun seconds(millis: Long): Long =
-        millis / 1_000L + if (millis % 1_000L == 0L) 0L else 1L
 
 }

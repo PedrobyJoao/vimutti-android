@@ -83,8 +83,18 @@ class ReminderService : Service() {
     private lateinit var foreground: ForegroundUsage
     private lateinit var appOps: AppOpsManager
     private var nextUsageCheck = 0L
+    private var nextReminderUptime: Long? = null
     private var overlay: ReminderOverlay? = null
     private var message: String? = null
+    private class Preview(level: ReminderLevel, val timing: ReminderTiming) {
+        val panel = ReminderPresentation(level, timing)
+        var idleSince: Long? = null
+        var message: String? = null
+    }
+
+    private var preview: Preview? = null
+    private val canTriggerNow: Boolean
+        get() = BuildConfig.DEBUG && !session.idle && session.activeLevel == null && preview == null
     private var connected = false
     private var receiverRegistered = false
     private var error: String? = null
@@ -100,6 +110,7 @@ class ReminderService : Service() {
     }
 
     private val update = Runnable { updateReminder() }
+    private val updatePreview = Runnable { updatePreview() }
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             // Trust screen transitions even if the power manager has
@@ -157,7 +168,13 @@ class ReminderService : Service() {
             }
             connected = true
         }
-        updateReminder(triggerNow = triggerNow)
+        if (triggerNow) {
+            if (canTriggerNow && !session.isDue && currentScreenState() == ScreenState.ON_AND_UNLOCKED) {
+                val level = session.nextLevel
+                preview = Preview(level, ReminderConfig.SCHEDULE[level])
+                updatePreview()
+            }
+        } else updateReminder()
         return START_STICKY
     }
 
@@ -191,6 +208,8 @@ class ReminderService : Service() {
         error = getString(reason)
         connected = false
         handler.removeCallbacks(update)
+        nextReminderUptime = null
+        cancelPreview()
         removeOverlay()
         clearAdvanceNotification()
         status = ReminderStatus(error = error)
@@ -229,70 +248,66 @@ class ReminderService : Service() {
         else -> ScreenState.ON_AND_UNLOCKED
     }
 
-    private fun updateReminder(
-        screenState: ScreenState = currentScreenState(),
-        triggerNow: Boolean = false,
-    ) {
+    private fun updateReminder(screenState: ScreenState = currentScreenState()) {
         handler.removeCallbacks(update)
         if (!connected) return
+        val oldScreen = session.screenState
+        val oldIdle = session.idle
         val unlocked = screenState == ScreenState.ON_AND_UNLOCKED
         var checked = false
-        if (unlocked && (triggerNow || SystemClock.elapsedRealtime() >= nextUsageCheck ||
+        if (unlocked && (SystemClock.elapsedRealtime() >= nextUsageCheck ||
             session.screenState != ScreenState.ON_AND_UNLOCKED)
         ) {
             if (!checkForeground()) return
             checked = true
         }
+        var now = SystemClock.elapsedRealtime()
         session.update(
-            SystemClock.elapsedRealtime(), screenState,
+            now, screenState,
             idleAppActive = foreground.idleAppActive,
         )
-        if (BuildConfig.DEBUG && triggerNow && overlay == null) session.bringNextReminderForward()
         // A due timer, warning threshold or unlock may arrive between polls.
         // Check idle apps again before presenting a window or a new warning.
         val warningPending = session.advanceWarningLevel != null &&
             session.advanceWarningLevel != notifiedLevel
-        if (unlocked && !checked &&
-            ((overlay == null && (session.isDue || session.showing)) || warningPending)
-        ) {
+        val realWindowNeeded = (overlay == null || preview != null) && (session.isDue || session.showing)
+        if (unlocked && !checked && (realWindowNeeded || warningPending)) {
             if (!checkForeground()) return
+            now = SystemClock.elapsedRealtime()
             session.update(
-                SystemClock.elapsedRealtime(), screenState,
+                now, screenState,
                 idleAppActive = foreground.idleAppActive,
             )
         }
-        var delay = session.nextUpdateDelayMillis()
+        var deadline = session.nextUpdateDelayMillis()?.let { now + it }
+        if (session.isDue) cancelPreview()
         if (session.activeLevel == null) message = null
 
-        if (session.screenState != ScreenState.ON_AND_UNLOCKED ||
-            session.idleAppActive
-        ) {
+        if (preview == null && session.idle) {
             // Never cover the keyguard or an active idle app.
             // Keep the reminder and message while hiding the window.
             removeOverlay()
-        } else {
+        } else if (preview == null) {
             try {
-                if (session.isDue) {
-                    val nextMessage = message ?: ReminderMessages(this).next()
-                    addOverlay(nextMessage)
-                    session.show(SystemClock.elapsedRealtime())
+                if (overlay == null && (session.isDue || session.showing)) {
+                    val nextMessage = showOverlay(message)
+                    if (session.isDue) {
+                        val shownAt = SystemClock.elapsedRealtime()
+                        session.show(shownAt)
+                        deadline = shownAt + ReminderConfig.COUNTDOWN_CHECK_MILLIS
+                    }
                     message = nextMessage
-                    delay = ReminderConfig.COUNTDOWN_CHECK_MILLIS
-                } else if (session.showing && overlay == null) {
-                    addOverlay(checkNotNull(message))
                 }
-                renderCountdown()
+                renderCountdown(session.presentation)
                 error = null
             } catch (_: RuntimeException) {
                 removeOverlay()
                 // A failed window must not consume the countdown.
                 // Display failure is not time away from the phone.
-                session.update(
-                    SystemClock.elapsedRealtime(), screenState,
-                    countdownPaused = true,
-                )
+                val failedAt = SystemClock.elapsedRealtime()
+                session.update(failedAt, screenState, countdownPaused = true)
+                deadline = failedAt + ReminderConfig.OVERLAY_RETRY_MILLIS
                 error = getString(R.string.overlay_failed)
-                delay = ReminderConfig.OVERLAY_RETRY_MILLIS
             }
         }
 
@@ -303,18 +318,82 @@ class ReminderService : Service() {
         // Handler timers do not wake the phone. No usage queries while locked
         // or off, and countdown rendering does not trigger extra usage polls.
         if (unlocked) {
-            val pollDelay = (nextUsageCheck - SystemClock.elapsedRealtime()).coerceAtLeast(1)
-            delay = delay?.let { minOf(it, pollDelay) } ?: pollDelay
+            deadline = minOf(deadline ?: nextUsageCheck, nextUsageCheck)
         }
-        if (delay != null) handler.postDelayed(update, delay)
+        // Don't add time spent on rendering or other main-thread work to a real deadline.
+        nextReminderUptime = deadline?.let { SystemClock.uptimeMillis() + (it - SystemClock.elapsedRealtime()) }
+        nextReminderUptime?.let { handler.postAtTime(update, it) }
+        if (preview != null && (oldScreen != screenState || oldIdle != session.idle)) {
+            updatePreview(screenState)
+        }
     }
 
-    private fun renderCountdown() {
+    /** Debug presentation observes the real scheduler without polling or advancing it. */
+    private fun updatePreview(
+        screenState: ScreenState = currentScreenState(),
+        postpone: Boolean? = null,
+    ) {
+        handler.removeCallbacks(updatePreview)
+        val trial = preview ?: return
+        val panel = trial.panel
+        if (!connected || session.isDue || session.activeLevel != null || !ReminderAccess.read(this).ready) {
+            cancelPreview()
+            publishStatus()
+            return
+        }
+
+        val now = SystemClock.elapsedRealtime()
+        val idle = screenState != ScreenState.ON_AND_UNLOCKED || session.idleAppActive
+        panel.update(now, idle)
+        val idleSince = trial.idleSince ?: now
+        trial.idleSince = idleSince.takeIf { idle }
+        try {
+            // A new request in an idle app isn't queued. A postponed preview
+            // also expires after a full tier's worth of uninterrupted idle.
+            if ((idle && trial.message == null) ||
+                (panel.postponedRemainingMillis != null && now - idleSince >= trial.timing.intervalMillis) ||
+                (postpone == false && panel.canDismiss)
+            ) {
+                cancelPreview()
+            } else if (idle || (postpone == true && panel.postpone(now))) {
+                removeOverlay()
+            } else {
+                if (overlay == null && (panel.readyToShow || panel.showing)) {
+                    // Let an already-due real callback check for idle or a real reminder first.
+                    if (nextReminderUptime?.let { it <= SystemClock.uptimeMillis() } == true) {
+                        handler.post(updatePreview)
+                        return
+                    }
+                    trial.message = showOverlay(trial.message)
+                    if (panel.readyToShow) panel.show(SystemClock.elapsedRealtime())
+                }
+                renderCountdown(panel)
+            }
+        } catch (_: RuntimeException) {
+            cancelPreview()
+        }
+        publishStatus()
+        if (preview != null && !idle) {
+            handler.postDelayed(updatePreview, panel.nextUpdateDelayMillis())
+        }
+    }
+
+    private fun cancelPreview() {
+        if (preview == null) return
+        handler.removeCallbacks(updatePreview)
+        preview = null
+        removeOverlay()
+    }
+
+    private fun showOverlay(text: String?): String = (text ?: ReminderMessages(this).next()).also(::addOverlay)
+
+    private fun renderCountdown(panel: ReminderPresentation?) {
+        if (panel == null) return
         overlay?.renderActions(
-            postponeSeconds = session.postponeCountdownSeconds.takeIf { session.postponeVisible },
-            canPostpone = session.canPostpone,
-            dismissSeconds = session.countdownSeconds,
-            canDismiss = session.canDismiss,
+            postponeSeconds = panel.postponeCountdownSeconds.takeIf { panel.postponeVisible },
+            canPostpone = panel.canPostpone,
+            dismissSeconds = panel.countdownSeconds,
+            canDismiss = panel.canDismiss,
         )
     }
 
@@ -404,10 +483,15 @@ class ReminderService : Service() {
 
     private fun handleReminderAction(origin: ReminderOverlay, postpone: Boolean) {
         if (overlay !== origin) return
+        if (preview != null) {
+            updatePreview(postpone = postpone)
+            return
+        }
         // Recheck real screen/app state and monotonic time, not just styling.
         if (currentScreenState() == ScreenState.ON_AND_UNLOCKED && !checkForeground()) return
+        val now = SystemClock.elapsedRealtime()
         session.update(
-            SystemClock.elapsedRealtime(), currentScreenState(),
+            now, currentScreenState(),
             idleAppActive = foreground.idleAppActive,
         )
         val accepted = if (postpone) session.postpone(SystemClock.elapsedRealtime())
@@ -431,16 +515,17 @@ class ReminderService : Service() {
     }
 
     private fun publishStatus() {
+        val panel = preview?.panel ?: session.presentation
         status = ReminderStatus(
             connected = connected,
             screenState = session.screenState,
             idleAppActive = session.idleAppActive,
-            activeLevel = session.activeLevel.takeIf { session.showing },
+            activeLevel = panel?.takeIf { it.showing }?.level,
             nextLevel = session.nextLevel,
             remainingSeconds = session.remainingSeconds,
-            countdownSeconds = session.countdownSeconds,
+            countdownSeconds = panel?.countdownSeconds ?: 0L,
             error = error,
-            canTriggerNow = session.canTriggerNow,
+            canTriggerNow = canTriggerNow,
         )
     }
 
@@ -454,6 +539,7 @@ class ReminderService : Service() {
         removeOverlay()
         clearAdvanceNotification()
         message = null
+        preview = null
         appOps.stopWatchingMode(accessChanged)
         status = ReminderStatus(error = error)
     }

@@ -88,8 +88,15 @@ class ReminderServiceWindowTest {
             val next = ReminderService.status.nextLevel
             assertTrue(trigger.performClick())
             deliverServiceStart()
+            mainLooper.idle()
 
             val window = checkNotNull(overlay())
+            assertTrue(window.isAttachedToWindow)
+            assertTrue(window.messageView.text.toString() in ReminderMessages(app).pool())
+            val params = window.layoutParams as WindowManager.LayoutParams
+            assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, params.type)
+            assertEquals(WindowManager.LayoutParams.MATCH_PARENT, params.width)
+            assertEquals(WindowManager.LayoutParams.MATCH_PARENT, params.height)
             assertEquals(next, ReminderService.status.activeLevel)
             assertEquals("Postpone (3s)", window.postponeButton.text.toString())
             assertEquals("Dismiss (20s)", window.dismissButton.text.toString())
@@ -98,7 +105,7 @@ class ReminderServiceWindowTest {
             advanceUntil("countdown enables Dismiss", 1_000) { window.dismissButton.isEnabled }
             window.dismissButton.performClick()
             assertNull(overlay())
-            assertEquals(600L, ReminderService.status.remainingSeconds)
+            assertEquals(580L, ReminderService.status.remainingSeconds)
         } finally {
             activity.pause().stop().destroy()
         }
@@ -107,6 +114,8 @@ class ReminderServiceWindowTest {
     @Test fun `release ignores even an explicit trigger action sent to the service`() {
         assumeFalse(BuildConfig.DEBUG)
         controller.startCommand(0, 1)
+        ReminderService.triggerNow(app)
+        assertNull(shadowOf(app).nextStartedService)
         val intent = Intent(app, ReminderService::class.java)
             .setAction("com.vimutti.action.DEBUG_TRIGGER_REMINDER")
         service.onStartCommand(intent, 0, 2)
@@ -118,7 +127,7 @@ class ReminderServiceWindowTest {
     @Test fun `trigger leaves an existing reminder and its countdown intact`() {
         assumeTrue(BuildConfig.DEBUG)
         controller.startCommand(0, 1)
-        triggerNow()
+        advance(600_000)
         val window = checkNotNull(overlay())
         advance(4_000)
 
@@ -131,7 +140,7 @@ class ReminderServiceWindowTest {
     @Test fun `trigger leaves a postponed reminder at its original deadline`() {
         assumeTrue(BuildConfig.DEBUG)
         controller.startCommand(0, 1)
-        triggerNow()
+        advance(600_000)
         val window = checkNotNull(overlay())
         advance(3_000)
         assertTrue(window.postponeButton.isEnabled)
@@ -150,6 +159,206 @@ class ReminderServiceWindowTest {
         assertEquals("Dismiss (20s)", restored.dismissButton.text.toString())
     }
 
+    @Test fun `preview postpones once and dismisses without advancing or resetting any scheduled tier`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        val miniDeadline = SystemClock.elapsedRealtime() + 600_000
+        triggerNow()
+        val original = checkNotNull(overlay())
+        advance(3_000)
+        assertTrue(original.postponeButton.isEnabled)
+        original.postponeButton.performClick()
+        assertFalse(original.isAttachedToWindow)
+        advance(5_000)
+        triggerNow() // A repeat trigger cannot reopen or extend a postponed preview.
+        advance(24_999)
+        assertNull(overlay())
+        advance(1)
+        val restored = checkNotNull(overlay())
+        assertEquals(original.messageView.text, restored.messageView.text)
+        assertEquals(View.GONE, restored.postponeButton.visibility)
+        assertEquals("Dismiss (20s)", restored.dismissButton.text.toString())
+        advance(20_000)
+        restored.dismissButton.performClick()
+        assertNull(overlay())
+        advanceTo(miniDeadline - 545_000)
+        assertEquals(545L, ReminderService.status.remainingSeconds)
+
+        // Long is due after 1,800 seconds of active use, not after the preview
+        // plus two Minis. Time in the preview is active use; two real 20s breaks are not.
+        advanceTo(miniDeadline - 1_000)
+        assertNull(overlay())
+        advanceTo(miniDeadline)
+        repeat(2) {
+            assertEquals(ReminderLevel.MINI, ReminderService.status.activeLevel)
+            val mini = checkNotNull(overlay())
+            assertEquals(View.VISIBLE, mini.postponeButton.visibility)
+            advance(20_000)
+            mini.dismissButton.performClick()
+            if (it == 0) advance(600_000)
+        }
+        advance(599_000)
+        assertNull(overlay())
+        triggerNow()
+        val longPreview = checkNotNull(overlay())
+        assertEquals(ReminderLevel.LONG, ReminderService.status.activeLevel)
+        assertEquals("Dismiss (5m0s)", longPreview.dismissButton.text.toString())
+        advance(1_000)
+        assertNotSame(longPreview, overlay())
+        assertEquals(ReminderLevel.LONG, ReminderService.status.activeLevel)
+        assertEquals("Dismiss (5m0s)", checkNotNull(overlay()).dismissButton.text.toString())
+    }
+
+    @Test fun `real warning stays active during a preview and real due reminder replaces the window`() {
+        assumeTrue(BuildConfig.DEBUG)
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller.startCommand(0, 1)
+        val startedAt = SystemClock.elapsedRealtime()
+        advance(539_000)
+        triggerNow()
+        val preview = checkNotNull(overlay())
+        assertNull(advanceNotification())
+        advanceTo(startedAt + 540_000)
+        val warning = checkNotNull(advanceNotification())
+        advanceTo(startedAt + 599_000)
+        assertSame(warning, advanceNotification())
+        assertSame(preview, overlay())
+        advanceTo(startedAt + 600_000)
+        val real = checkNotNull(overlay())
+        assertNotSame(preview, real)
+        assertFalse(preview.isAttachedToWindow)
+        assertNull(advanceNotification())
+        assertEquals("Dismiss (20s)", real.dismissButton.text.toString())
+    }
+
+    @Test fun `real reminder discards a postponed preview before the preview can return`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        val startedAt = SystemClock.elapsedRealtime()
+        advance(575_000)
+        triggerNow()
+        val preview = checkNotNull(overlay())
+        advance(3_000)
+        preview.postponeButton.performClick() // Preview would return at 608s.
+        advanceTo(startedAt + 599_000)
+        assertNull(overlay())
+        advanceTo(startedAt + 600_000)
+        val real = checkNotNull(overlay())
+        assertEquals("Dismiss (20s)", real.dismissButton.text.toString())
+        assertEquals(View.VISIBLE, real.postponeButton.visibility)
+        advance(20_000)
+        real.dismissButton.performClick()
+        assertNull(overlay())
+        assertFalse(ReminderService.status.showing)
+        assertEquals(600L, ReminderService.status.remainingSeconds)
+    }
+
+    @Test fun `a brief Maps visit changes real warning and reminder deadlines identically with or without preview`() {
+        assumeTrue(BuildConfig.DEBUG)
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+
+        fun run(withPreview: Boolean): Pair<Long, Long> {
+            resumeActivity("test.browser")
+            advance(1)
+            controller.startCommand(0, 1)
+            val start = SystemClock.elapsedRealtime()
+            advanceTo(start + 1_000)
+            if (withPreview) triggerNow()
+            advanceTo(start + 4_200)
+            if (withPreview) {
+                val original = checkNotNull(overlay())
+                assertTrue(original.postponeButton.isEnabled)
+                original.postponeButton.performClick()
+            }
+            assertNull(overlay())
+
+            // Only the scheduled 5s poll should detect Maps. Moving the poll by
+            // even a second would miss the visit and bring the real reminder forward.
+            advanceTo(start + 4_500)
+            resumeActivity("com.google.android.apps.maps")
+            advanceTo(start + 5_000)
+            assertTrue(ReminderService.status.idleAppActive)
+            advanceTo(start + 5_500)
+            resumeActivity("test.browser")
+            advanceTo(start + 10_000)
+            assertFalse(ReminderService.status.idleAppActive)
+
+            advanceTo(start + 55_000)
+            if (withPreview) {
+                val restored = checkNotNull(overlay())
+                assertEquals(View.GONE, restored.postponeButton.visibility)
+                assertTrue(restored.dismissButton.isEnabled)
+                restored.dismissButton.performClick()
+            }
+            assertNull(overlay())
+            advanceTo(start + 549_999)
+            assertNull(advanceNotification())
+            advance(1)
+            assertNotNull(advanceNotification())
+            val warningAt = SystemClock.elapsedRealtime() - start
+            advanceTo(start + 609_999)
+            assertNull(overlay())
+            advance(1)
+            assertEquals(ReminderLevel.MINI, ReminderService.status.activeLevel)
+            assertNotNull(overlay())
+            return warningAt to (SystemClock.elapsedRealtime() - start)
+        }
+
+        val baseline = run(withPreview = false)
+        controller.destroy()
+        controller = Robolectric.buildService(ReminderService::class.java).create()
+        assertEquals(baseline, run(withPreview = true))
+    }
+
+    @Test fun `off-cycle preview hides at the real Maps poll and resumes at the next active poll`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        val start = SystemClock.elapsedRealtime()
+        advanceTo(start + 1_000)
+        triggerNow()
+        val original = checkNotNull(overlay())
+        advanceTo(start + 2_000)
+        resumeActivity("com.google.android.apps.maps")
+
+        advanceTo(start + 4_999)
+        assertSame(original, overlay())
+        advance(1)
+        assertTrue(ReminderService.status.idleAppActive)
+        assertNull(overlay())
+        assertFalse(original.isAttachedToWindow)
+
+        advanceTo(start + 6_000)
+        resumeActivity("test.browser")
+        advanceTo(start + 9_999)
+        assertNull(overlay())
+        advance(1)
+        val restored = checkNotNull(overlay())
+        assertFalse(ReminderService.status.idleAppActive)
+        assertEquals(original.messageView.text, restored.messageView.text)
+        // About nine seconds elapsed since the original attachment, including time hidden in Maps.
+        assertTrue(ReminderService.status.countdownSeconds in 11L..12L)
+    }
+
+    @Test fun `postponed preview does not return after full idle recovery`() {
+        assumeTrue(BuildConfig.DEBUG)
+        controller.startCommand(0, 1)
+        triggerNow()
+        advance(3_000)
+        checkNotNull(overlay()).postponeButton.performClick()
+        assertNull(overlay())
+
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        power.turnScreenOn(false)
+        mainLooper.idle()
+        advance(600_000)
+        power.turnScreenOn(true)
+        mainLooper.idle()
+
+        assertNull(overlay())
+        assertEquals(600L, ReminderService.status.remainingSeconds)
+        assertTrue(ReminderService.status.canTriggerNow)
+    }
+
     @Test fun `trigger does not queue a reminder while locked or while an idle app is active`() {
         assumeTrue(BuildConfig.DEBUG)
         controller.startCommand(0, 1)
@@ -164,10 +373,8 @@ class ReminderServiceWindowTest {
         assertNull(overlay())
 
         resumeActivity("com.google.android.apps.maps")
-        advance(1) // Include the event in the exclusive query window without reaching the next poll.
-        assertFalse(ReminderService.status.idleAppActive)
+        advanceUntil("the regular poll detects maps", 5_500) { ReminderService.status.idleAppActive }
         triggerNow()
-        assertTrue(ReminderService.status.idleAppActive)
         assertNull(overlay())
         resumeActivity("test.browser")
         advanceUntil("leaving maps resumes active use", 5_500) { !ReminderService.status.idleAppActive }
@@ -722,6 +929,8 @@ class ReminderServiceWindowTest {
     }
 
     private fun advance(millis: Long) = mainLooper.idleFor(Duration.ofMillis(millis))
+
+    private fun advanceTo(timestamp: Long) = advance(timestamp - SystemClock.elapsedRealtime())
 
     private fun advanceNotification(): Notification? =
         shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(2)
