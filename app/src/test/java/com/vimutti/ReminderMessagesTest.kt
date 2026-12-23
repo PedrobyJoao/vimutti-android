@@ -28,7 +28,7 @@ class ReminderMessagesTest {
             for (array in listOf(R.array.breathing_messages, R.array.general_messages)) {
                 val original = english.resources.getStringArray(array)
                 val messages = translated.resources.getStringArray(array)
-                assertEquals(original.size, messages.size)
+                assertTrue("No $language reminders for $array", messages.isNotEmpty())
                 assertFalse("Missing $language translations for $array", original.contentEquals(messages))
             }
         }

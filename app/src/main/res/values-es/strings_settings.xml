@@ -9,6 +9,6 @@
     <string name="reminder_messages_title">Mensajes de los recordatorios</string>
     <string name="message_mode_normal">Normal</string>
     <string name="message_mode_normal_description">Todo tipo de mensajes: respiración, bienestar y recordatorios cotidianos</string>
-    <string name="message_mode_mindfulness">Respiración consciente</string>
-    <string name="message_mode_mindfulness_description">Solo mensajes de respiración consciente.</string>
+    <string name="message_mode_mindfulness">Respiración para la atención plena</string>
+    <string name="message_mode_mindfulness_description">Solo mensajes de respiración para la atención plena.</string>
 </resources>

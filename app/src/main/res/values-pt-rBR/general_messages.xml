@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="general_messages">
-        <item>"Vá pegar um copo de água."</item>
+        <item>"Vá beber um copo de água."</item>
         <item>"Feche os olhos e respire fundo algumas vezes."</item>
         <item>"Sua postura ao sentar está correta?"</item>
         <item>"Mude o foco dos seus olhos para um objeto a pelo menos 20 metros de distância."</item>
@@ -13,8 +13,12 @@
         <item>"Você está usando bem a sua atenção?"</item>
         <item>"Exponha seus olhos à luz natural."</item>
         <item>"O descanso é um componente fundamental para garantir o desempenho do sistema musculoesquelético. Pausas frequentes podem diminuir a duração de uma tarefa e ajudar a reduzir a exposição ao risco de lesões de origem ergonômica."</item>
-        <item>"Estudos sugerem que exercícios baseados em atenção plena ajudam a diminuir a ansiedade, a depressão, o estresse e a dor, além de ajudar a melhorar a saúde geral, a saúde mental e a qualidade de vida. Não sabe como começar? Há muitos apps para ajudar você."</item>
-        <item>"Feche os olhos e imagine que você está em um lugar tranquilo e relaxante, como uma praia ou uma floresta, concentrando-se nas imagens, nos sons e nas sensações desse ambiente."</item>
         <item>"Experimente a técnica de ancoragem 5-4-3-2-1: identifique 5 coisas que você consegue ver, 4 coisas que consegue tocar, 3 coisas que consegue ouvir, 2 coisas cujo cheiro consegue sentir e 1 coisa cujo gosto consegue sentir."</item>
+
+        
+        <item>"Abrace quem você ama. Não há hora, lugar ou razão necessária para mostrar carinho para aqueles que amamos."</item>
+        <item>"Olhe para as pessoas ao seu redor. Se são seus conhecidos, dê sua atenção a eles."</item>
+        <item>"Pense em alguem que você admire. Agradeça pela existência dessa pessoa."</item>
+        <item>"Nunca é tarde demais para cuidar de si mesmo!"</item>
     </string-array>
 </resources>

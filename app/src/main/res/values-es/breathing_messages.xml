@@ -2,11 +2,11 @@
 <resources>
     <string-array name="breathing_messages">
         <item>"Inhalando, soy consciente de mi inhalación.\nExhalando, soy consciente de mi exhalación."</item>
-        <item>"Inhalando, calmo mi cuerpo.\nExhalando, me siento a gusto."</item>
+        <item>"Inhalando, calmo mi cuerpo.\nExhalando, me siento en calma."</item>
         <item>"Inhalando, le sonrío a mi cuerpo.\nExhalando, libero la tensión de mi cuerpo. "</item>
         <item>"Inhalando, soy consciente del dolor que hay en mí.\nExhalando, abrazo el dolor que hay en mí."</item>
         <item>"Inhalando, soy consciente de mis sentimientos.\nExhalando, calmo mis sentimientos."</item>
         <item>"Inhalando, vivo en el momento presente.\nExhalando, sé que es un momento maravilloso."</item>
-        <item>"Inhalando, he llegado.\nExhalando, estoy en casa."</item>
+        <item>"Inhalando, estoy presente.\nExhalando, estoy en casa."</item>
     </string-array>
 </resources>
