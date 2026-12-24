@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/PedrobyJoao/vimutti-android/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* missing translations for restricted access docs ([3c1a08b](https://github.com/PedrobyJoao/vimutti-android/commit/3c1a08bb7dbf5325c4a95189bfe7b49493ad407a))
+* remove text assertion ([b98b97e](https://github.com/PedrobyJoao/vimutti-android/commit/b98b97e4ab21a31f30b18ca3d3023b92e355a1cf))
+
 ## [0.2.1](https://github.com/PedrobyJoao/vimutti-android/compare/v0.2.0...v0.2.1) (2026-12-23)
 
 
