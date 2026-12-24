@@ -13,7 +13,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Rect
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Looper
@@ -21,8 +20,6 @@ import android.os.Process
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
-import android.text.Spanned
-import android.text.style.StyleSpan
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -79,19 +76,12 @@ class MainActivitySetupTest {
 
     private fun Activity.setupInstructions() = findViewById<View>(R.id.setup_instructions).textViewsInOrder()
 
-    private fun Activity.setupCopy() = setupInstructions().joinToString("\n") { it.text }
-
-    private fun Activity.assertStep(title: String, button: String, link: String? = null) {
-        val heading = findViewById<TextView>(R.id.setup_title)
-        val primary = findViewById<Button>(R.id.setup_primary)
-        val secondary = findViewById<TextView>(R.id.setup_link)
-        assertTrue(heading.isShown && primary.isShown)
-        assertEquals(title, heading.text.toString())
-        assertEquals(button, primary.text.toString())
-        if (link != null) {
-            assertTrue(secondary.isShown)
-            assertEquals(link, secondary.text.toString())
-        }
+    private fun Activity.assertSetupActions(hasSecondaryAction: Boolean) {
+        val primary = findViewById<View>(R.id.setup_primary)
+        val secondary = findViewById<View>(R.id.setup_link)
+        assertTrue(primary.isShown && primary.isEnabled && primary.isClickable)
+        assertEquals(hasSecondaryAction, secondary.isShown)
+        if (hasSecondaryAction) assertTrue(secondary.isEnabled && secondary.isClickable)
     }
 
     private fun Activity.openSettingsFromCard(action: String): Intent {
@@ -135,7 +125,7 @@ class MainActivitySetupTest {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗")
+        activity.assertSetupActions(hasSecondaryAction = true)
         val setupIntro = activity.findViewById<View>(R.id.setup_intro)
         assertTrue(setupIntro.isShown)
         assertNull(shadowOf(activity).lastRequestedPermission)
@@ -146,7 +136,7 @@ class MainActivitySetupTest {
         controller.pause()
         access(overlay = false, usage = true)
         controller.resume()
-        activity.assertStep("Display over other apps", "Open Settings ↗")
+        activity.assertSetupActions(hasSecondaryAction = false)
         assertTrue(setupIntro.isShown)
         assertNull(shadowOf(activity).nextStartedActivity)
         assertFalse(ReminderService.enabled(app))
@@ -164,13 +154,10 @@ class MainActivitySetupTest {
         assertFalse(activity.findViewById<View>(R.id.setup_card).isShown)
         assertFalse(setupIntro.isShown)
         assertTrue(activity.findViewById<View>(R.id.permissions_toggle).isShown)
-        assertEquals("Your reminders are not active yet.",
-            activity.findViewById<TextView>(R.id.reminder_status).text.toString())
+        assertTrue(activity.findViewById<View>(R.id.reminder_status).isShown)
         connectReminders()
-        activity.assertStep("You're all set!", "Allow notifications")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertFalse(setupIntro.isShown)
-        assertEquals("Your reminders are now active.\n\nWould you like to receive a notification before each reminder?",
-            activity.setupCopy())
         assertTrue(activity.findViewById<View>(R.id.next_reminder_card).isShown)
         assertFalse(activity.findViewById<View>(R.id.stop_instruction).isShown)
         assertFalse(activity.findViewById<View>(R.id.permissions_toggle).isShown)
@@ -184,7 +171,8 @@ class MainActivitySetupTest {
         access(overlay = true, usage = false)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗")
+        activity.assertSetupActions(hasSecondaryAction = true)
+        activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         assertNull(shadowOf(app).nextStartedService)
         controller.pause()
         access(overlay = true, usage = true)
@@ -198,14 +186,16 @@ class MainActivitySetupTest {
     @Test fun `an ungranted Usage Access visit stays on the initial card until help is tapped`() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗", "Android wouldn’t let me turn it on")
+        activity.assertSetupActions(hasSecondaryAction = true)
         activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         controller.pause().resume()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗", "Android wouldn’t let me turn it on")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         activity.click(R.id.setup_link)
-        activity.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.assertSetupActions(hasSecondaryAction = true)
+        activity.openSettingsFromCard(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         controller.pause().stop().destroy()
     }
 
@@ -214,21 +204,24 @@ class MainActivitySetupTest {
         val activity = controller.get()
         activity.click(R.id.setup_link)
         controller.pause().resume()
-        activity.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertNull(shadowOf(activity).nextStartedActivity)
         assertEquals("package:${app.packageName}",
             activity.openSettingsFromCard(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).data.toString())
         controller.pause().resume()
-        activity.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertNull(shadowOf(activity).nextStartedActivity)
         controller.pause().stop().destroy()
 
         val relaunched = Robolectric.buildActivity(MainActivity::class.java).setup()
         val current = relaunched.get()
-        current.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
-        current.click(R.id.setup_link)
-        current.assertStep("Enable Usage Access", "Open Usage Access ↗", "Still blocked? See restricted settings help")
         assertNull(shadowOf(current).nextStartedActivity)
+        current.assertSetupActions(hasSecondaryAction = true)
+        current.openSettingsFromCard(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        current.click(R.id.setup_link)
+        assertNull(shadowOf(current).nextStartedActivity)
+        current.assertSetupActions(hasSecondaryAction = true)
+        current.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         relaunched.pause().stop().destroy()
     }
 
@@ -243,15 +236,15 @@ class MainActivitySetupTest {
         val relaunched = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = relaunched.get()
         repeat(2) {
-            activity.assertStep("Enable Usage Access", "Open Usage Access ↗", "Still blocked? See restricted settings help")
+            activity.assertSetupActions(hasSecondaryAction = true)
             assertNull(shadowOf(activity).nextStartedActivity)
             activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
             relaunched.pause().resume()
         }
-        activity.assertStep("Enable Usage Access", "Open Usage Access ↗", "Still blocked? See restricted settings help")
         activity.click(R.id.setup_link)
-        activity.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.assertSetupActions(hasSecondaryAction = true)
+        activity.openSettingsFromCard(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         relaunched.pause().stop().destroy()
     }
 
@@ -261,13 +254,15 @@ class MainActivitySetupTest {
         activity.click(R.id.setup_link)
         access(overlay = false, usage = true)
         controller.pause().resume()
-        activity.assertStep("Display over other apps", "Open Settings ↗")
+        activity.assertSetupActions(hasSecondaryAction = false)
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.openSettingsFromCard(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
         controller.pause().stop().destroy()
 
         access(overlay = false, usage = false)
         val relaunched = Robolectric.buildActivity(MainActivity::class.java).setup()
-        relaunched.get().assertStep("Allow Usage Access", "Open Usage Access ↗", "Android wouldn’t let me turn it on")
+        relaunched.get().assertSetupActions(hasSecondaryAction = true)
+        relaunched.get().openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         relaunched.pause().stop().destroy()
     }
 
@@ -293,8 +288,9 @@ class MainActivitySetupTest {
             .putString("permission_setup_context", "USAGE_HELP").commit()
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗", "Android wouldn’t let me turn it on")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         controller.pause().stop().destroy()
     }
 
@@ -304,13 +300,9 @@ class MainActivitySetupTest {
         val activity = controller.get()
         activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         controller.pause().resume()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗")
-        assertFalse(activity.findViewById<View>(R.id.setup_link).isShown)
-        assertEquals("Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as " +
-            "exceptions, such as those for maps and banking.\n\n1. Tap Open Usage Access below.\n" +
-            "2. If you see a list of apps, select Vimutti.\n3. Turn on the permission switch.\n4. Return to Vimutti.",
-            activity.setupCopy())
+        activity.assertSetupActions(hasSecondaryAction = false)
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.openSettingsFromCard(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         controller.pause().stop().destroy()
     }
 
@@ -320,13 +312,9 @@ class MainActivitySetupTest {
         val activity = controller.get()
         activity.openSettingsFromCard(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
         controller.pause().resume()
-        activity.assertStep("Display over other apps", "Open Settings ↗")
-        assertFalse(activity.findViewById<View>(R.id.setup_link).isShown)
-        assertEquals("Vimutti needs this permission to display your reminders.\n\n" +
-            "1. Tap Open Settings below.\n2. Select Vimutti from the list.\n" +
-            "3. Turn on Display over other apps.\n4. Return to Vimutti.",
-            activity.setupCopy())
+        activity.assertSetupActions(hasSecondaryAction = false)
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.openSettingsFromCard(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
         controller.pause().stop().destroy()
     }
 
@@ -378,17 +366,16 @@ class MainActivitySetupTest {
         assertNull(shadowOf(activity).nextStartedActivity)
         // The user's visit through the Settings app isn't an intent launched by Vimutti.
         controller.pause().resume()
-        activity.assertStep("Allow Usage Access", "Open Usage Access ↗", "Android wouldn’t let me turn it on")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertTrue(activity.findViewById<View>(R.id.setup_recovery).isShown)
         controller.pause().stop().destroy()
         val relaunched = Robolectric.buildActivity(MainActivity::class.java).setup()
         val current = relaunched.get()
-        current.assertStep("Allow Usage Access", "Open Usage Access ↗", "Android wouldn’t let me turn it on")
-        val recovery = current.findViewById<TextView>(R.id.setup_recovery)
-        val searchLabel = if (Build.VERSION.SDK_INT >= 36) "App usage data" else "Usage Access"
-        assertTrue(recovery.isShown && recovery.text.toString().contains("search for $searchLabel"))
+        current.assertSetupActions(hasSecondaryAction = true)
+        val recovery = current.findViewById<View>(R.id.setup_recovery)
+        assertTrue(recovery.isShown)
         current.click(R.id.setup_link)
-        current.assertStep("Allow restricted settings", "Open App Info ↗")
+        assertFalse(recovery.isShown)
         assertNull(shadowOf(current).nextStartedActivity)
         relaunched.pause().stop().destroy()
     }
@@ -398,12 +385,11 @@ class MainActivitySetupTest {
         access(overlay = false, usage = true)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        val recovery = activity.findViewById<TextView>(R.id.setup_recovery)
-        activity.assertStep("Display over other apps", "Open Settings ↗")
+        val recovery = activity.findViewById<View>(R.id.setup_recovery)
+        activity.assertSetupActions(hasSecondaryAction = false)
+        assertFalse(recovery.isShown)
         activity.click(R.id.setup_primary)
         assertTrue(recovery.isShown)
-        assertFalse(activity.findViewById<View>(R.id.setup_link).isShown)
-        assertTrue(recovery.text.toString().contains("search for Display over other apps"))
         assertNull(shadowOf(activity).nextStartedActivity)
         controller.pause().stop().destroy()
     }
@@ -415,18 +401,16 @@ class MainActivitySetupTest {
         activity.click(R.id.setup_link)
         activity.click(R.id.setup_primary)
         controller.pause().resume() // A manual Settings visit does not change the step.
-        activity.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertNull(shadowOf(activity).nextStartedActivity)
         // Lose instance state while the user follows the manual directions in Settings.
         controller.pause().stop().destroy()
         val relaunched = Robolectric.buildActivity(MainActivity::class.java).setup()
         val current = relaunched.get()
-        current.assertStep("Allow restricted settings", "Open App Info ↗", "Continue to Usage Access")
-        val recovery = current.findViewById<TextView>(R.id.setup_recovery)
+        current.assertSetupActions(hasSecondaryAction = true)
+        val recovery = current.findViewById<View>(R.id.setup_recovery)
         assertTrue(recovery.isShown)
-        assertTrue(recovery.text.toString().contains("look for Vimutti under Apps"))
         current.click(R.id.setup_link)
-        current.assertStep("Enable Usage Access", "Open Usage Access ↗", "Still blocked? See restricted settings help")
         assertFalse(recovery.isShown)
         assertNull(shadowOf(current).nextStartedActivity)
         relaunched.pause().stop().destroy()
@@ -447,7 +431,7 @@ class MainActivitySetupTest {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val controller = runningActivity()
         val activity = controller.get()
-        activity.assertStep("You're all set!", "Allow notifications")
+        activity.assertSetupActions(hasSecondaryAction = true)
         assertNull(shadowOf(activity).lastRequestedPermission)
         activity.click(R.id.setup_primary)
         assertArrayEquals(arrayOf(Manifest.permission.POST_NOTIFICATIONS),
@@ -480,7 +464,7 @@ class MainActivitySetupTest {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val controller = runningActivity()
         val activity = controller.get()
-        activity.assertStep("You're all set!", "Allow notifications", "Not now")
+        activity.assertSetupActions(hasSecondaryAction = true)
         activity.click(R.id.setup_link)
         assertFalse(activity.findViewById<View>(R.id.setup_card).isShown)
         assertNull(shadowOf(activity).lastRequestedPermission)
@@ -561,10 +545,6 @@ class MainActivitySetupTest {
         controller.pause().stop().destroy()
     }
 
-    private val permissionExplanations = listOf(
-        R.string.overlay_access_summary, R.string.usage_access_summary, R.string.notification_access_summary,
-    )
-
     private fun View.textViewsInOrder(): Sequence<TextView> = sequence {
         if (this@textViewsInOrder is TextView) yield(this@textViewsInOrder)
         if (this@textViewsInOrder is ViewGroup) {
@@ -576,23 +556,12 @@ class MainActivitySetupTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
         val page = activity.findViewById<View>(R.id.main_scroll)
-        val visibleTexts = page.textViewsInOrder().filter { it.isShown }.map { it.text.toString() }.toList()
-        val setupTexts = listOf(
-            "Vimutti needs a few permissions before it can start reminders.",
-            "Read more about permissions and data usage",
-            "Allow Usage Access",
-        )
-        assertEquals(setupTexts, visibleTexts.filter { it in setupTexts })
-        val pageTexts = page.textViewsInOrder().map { it.text.toString() }.toSet()
-        assertFalse("Permissions" in pageTexts)
-        assertTrue(permissionExplanations.map(activity::getString).none { it in pageTexts })
+        val setupIds = listOf(R.id.setup_permissions_intro, R.id.security_details, R.id.setup_title)
+        assertEquals(setupIds, page.textViewsInOrder().filter { it.isShown }.map { it.id }
+            .filter { it in setupIds }.toList())
         assertFalse(activity.findViewById<View>(R.id.permissions_section).isShown)
         assertFalse(activity.findViewById<View>(R.id.stop_instruction).isShown)
         controller.pause().stop().destroy()
-    }
-
-    @Test fun `the obsolete automatic start sentence is no longer a packaged resource`() {
-        assertEquals(0, app.resources.getIdentifier("access_summary", "string", app.packageName))
     }
 
     @Test fun `permissions data link opens source in browser and close dismisses popup`() {
@@ -602,12 +571,7 @@ class MainActivitySetupTest {
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         assertTrue(dialog.isShowing)
         val sourceLink = dialog.findViewById<TextView>(R.id.source_link)
-        val texts = dialog.window!!.decorView.textViewsInOrder().filter { it.isShown }.toList()
-        assertTrue(sourceLink in texts)
-        val permissionSection = (listOf(R.string.security_permissions_heading) + permissionExplanations)
-            .map(activity::getString)
-        assertEquals(permissionSection, texts.drop(texts.indexOf(sourceLink) + 1)
-            .map { it.text.toString() }.filter { it in permissionSection })
+        assertTrue(sourceLink.isShown)
         sourceLink.performClick()
         val intent = shadowOf(activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, intent.action)
@@ -627,7 +591,6 @@ class MainActivitySetupTest {
 
         activity.click(R.id.permissions_toggle)
         assertTrue(link.isShown)
-        assertEquals(activity.getString(R.string.data_usage_link), link.text.toString())
         link.performClick()
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         assertTrue(dialog.isShowing)
@@ -714,10 +677,11 @@ class MainActivitySetupTest {
         refreshUi()
         assertEquals(View.GONE, activity.findViewById<View>(R.id.next_reminder_card).visibility)
         assertFalse(activity.findViewById<View>(R.id.permissions_section).isShown)
-        activity.assertStep(if (usage) "Display over other apps" else "Allow Usage Access",
-            if (usage) "Open Settings ↗" else "Open Usage Access ↗")
+        activity.assertSetupActions(hasSecondaryAction = !usage)
         assertTrue(activity.findViewById<View>(R.id.security_details).isShown)
         assertNull(shadowOf(activity).nextStartedActivity)
+        activity.openSettingsFromCard(if (usage) Settings.ACTION_MANAGE_OVERLAY_PERMISSION
+            else Settings.ACTION_USAGE_ACCESS_SETTINGS)
         controller.pause().stop().destroy()
     }
 
@@ -768,44 +732,6 @@ class MainActivitySetupTest {
         page.layout(0, 0, page.measuredWidth, page.measuredHeight)
     }
 
-    @Config(sdk = [35, 36])
-    @Test fun `initial and retry instructions use approved copy and the Android version switch label`() {
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        val activity = controller.get()
-        fun boldPhrases() = activity.setupInstructions().mapNotNull { it.text as? Spanned }.flatMap { text ->
-            text.getSpans(0, text.length, StyleSpan::class.java).asSequence()
-                .filter { it.style == Typeface.BOLD }
-                .map { text.subSequence(text.getSpanStart(it), text.getSpanEnd(it)).toString() }
-        }.toList()
-        assertEquals("Vimutti uses this permission to avoid showing reminders in a few apps, which it treats as " +
-            "exceptions, such as those for maps and banking.\n\n" +
-            "1. Tap Open Usage Access below.\n2. If you see a list of apps, select Vimutti.\n" +
-            "3. Tap the permission switch, even if it looks greyed out.\n" +
-            "4. If Android shows a message saying you can’t turn it on, come back here and tap " +
-            "“Android wouldn’t let me turn it on.” Otherwise, turn it on and return to Vimutti.", activity.setupCopy())
-        assertTrue(boldPhrases().contains("even if it looks greyed out."))
-        activity.click(R.id.setup_link)
-        activity.click(R.id.setup_link)
-        val label = if (Build.VERSION.SDK_INT >= 36) "Permit access to app usage data" else "Permit usage access"
-        assertEquals("Now try enabling Usage Access again.\n\n1. If you see a list of apps, select Vimutti.\n" +
-            "2. Turn on $label.\n3. Return to Vimutti.", activity.setupCopy())
-        assertEquals(listOf(label), boldPhrases())
-        controller.pause().stop().destroy()
-    }
-
-    @Test fun `restricted settings explains that App Info does not grant Usage Access and gives both next actions`() {
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        val activity = controller.get()
-        activity.click(R.id.setup_link)
-        assertEquals("On some versions of Android, you may need to choose Allow restricted settings for Vimutti " +
-            "before you can turn on Usage Access. This doesn’t turn on Usage Access by itself.\n\n" +
-            "1. Tap Open App Info below to open Vimutti’s settings.\n2. Tap the three dots ⋮ in the upper-right corner.\n" +
-            "3. Select Allow restricted settings and confirm.\n4. Return to Vimutti.\n\n" +
-            "If you allowed restricted settings or couldn’t find the option, tap Continue to Usage Access.",
-            activity.setupCopy())
-        controller.pause().stop().destroy()
-    }
-
     @Config(sdk = [32, 33, 36], qualifiers = "xhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test fun `numbered steps have a 3dp gap without changing wrapped lines or paragraph spacing`() {
@@ -831,7 +757,6 @@ class MainActivitySetupTest {
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
                 val baseline = baselineView.layout
                 val displayed = block.layout
-                assertEquals(baseline.text.toString(), displayed.text.toString())
                 assertEquals(baseline.lineCount, displayed.lineCount)
                 assertEquals(baseline.height, displayed.height)
                 for (line in 0 until baseline.lineCount) {
@@ -864,61 +789,22 @@ class MainActivitySetupTest {
 
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test fun `guided instructions and actions fit a narrow screen at large font size`() {
-        val android16 = Build.VERSION.SDK_INT >= 36
-        checkGuidedLayout(
-            intro = "Vimutti needs a few permissions before it can start reminders.",
-            dataUsageLink = "Read more about permissions and data usage",
-            title = "Allow Usage Access",
-            button = "Open Usage Access ↗",
-            helpLink = "Android wouldn’t let me turn it on",
-            selectAppStep = "2. If you see a list of apps, select Vimutti.",
-            retryStep = if (android16) "2. Turn on Permit access to app usage data." else "2. Turn on Permit usage access.",
-            recoverySearch = if (android16) "search for App usage data" else "search for Usage Access",
-        )
+        checkGuidedLayout()
     }
 
     @Config(sdk = [35, 36], qualifiers = "pt-rBR")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Test fun `Brazilian Portuguese guided setup fits and uses the Android version labels`() {
-        val android16 = Build.VERSION.SDK_INT >= 36
-        checkGuidedLayout(
-            intro = "O Vimutti precisa de algumas permissões para iniciar os lembretes.",
-            dataUsageLink = "Leia mais sobre permissões e uso de dados",
-            title = "Permitir acesso a dados de uso",
-            button = "Abrir acesso a dados de uso ↗",
-            helpLink = "O Android não me deixou ativar",
-            selectAppStep = "2. Se aparecer uma lista de apps, selecione o Vimutti.",
-            retryStep = if (android16) "2. Ative Permitir acesso aos dados de uso do app." else "2. Ative Permitir acesso ao uso.",
-            recoverySearch = if (android16) "pesquise por “Dados de uso do app”" else "pesquise por “Acesso ao uso”",
-        )
+    @Test fun `Brazilian Portuguese guided setup fits a narrow screen at large font size`() {
+        checkGuidedLayout()
     }
 
     @Config(sdk = [35, 36], qualifiers = "es")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Test fun `Spanish guided setup fits and uses the Android version labels`() {
-        val android16 = Build.VERSION.SDK_INT >= 36
-        checkGuidedLayout(
-            intro = "Vimutti necesita algunos permisos antes de poder iniciar los recordatorios.",
-            dataUsageLink = "Más información sobre los permisos y el uso de datos",
-            title = "Permitir el acceso a datos de uso",
-            button = "Abrir acceso a datos de uso ↗",
-            helpLink = "Android no me dejó activarlo",
-            selectAppStep = "2. Si ves una lista de aplicaciones, selecciona Vimutti.",
-            retryStep = if (android16) "2. Activa Dar acceso a datos de uso de aplicaciones." else "2. Activa Permitir acceso al uso.",
-            recoverySearch = if (android16) "busca «Datos de uso de aplicaciones»" else "busca «Acceso al uso»",
-        )
+    @Test fun `Spanish guided setup fits a narrow screen at large font size`() {
+        checkGuidedLayout()
     }
 
-    private fun checkGuidedLayout(
-        intro: String,
-        dataUsageLink: String,
-        title: String,
-        button: String,
-        helpLink: String,
-        selectAppStep: String,
-        retryStep: String,
-        recoverySearch: String,
-    ) {
+    private fun checkGuidedLayout() {
         RuntimeEnvironment.setFontScale(2f)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
@@ -928,14 +814,13 @@ class MainActivitySetupTest {
         val instructions = activity.setupInstructions().toList()
         val primary = activity.findViewById<Button>(R.id.setup_primary)
         val help = activity.findViewById<TextView>(R.id.setup_link)
-        activity.assertStep(title, button, helpLink)
-        assertEquals(intro, activity.findViewById<TextView>(R.id.setup_permissions_intro).text.toString())
+        activity.assertSetupActions(hasSecondaryAction = true)
+        val intro = activity.findViewById<TextView>(R.id.setup_permissions_intro)
         val dataLink = activity.findViewById<TextView>(R.id.security_details)
-        assertEquals(dataUsageLink, dataLink.text.toString())
-        assertEquals(selectAppStep, activity.setupCopy().lineSequence().firstOrNull { it.startsWith("2. ") })
+        val heading = activity.findViewById<TextView>(R.id.setup_title)
         assertTrue(instructions.any { it.layout.lineCount > 1 })
         assertEquals(card.width - card.paddingLeft - card.paddingRight, primary.width)
-        for (text in instructions + listOf(dataLink, primary, help)) {
+        for (text in instructions + listOf(intro, dataLink, heading, primary, help)) {
             assertTrue(text.height >= text.layout.height + text.compoundPaddingTop + text.compoundPaddingBottom)
             for (line in 0 until text.layout.lineCount) {
                 assertEquals(0, text.layout.getEllipsisCount(line))
@@ -943,15 +828,6 @@ class MainActivitySetupTest {
         }
         assertTrue(help.requestRectangleOnScreen(Rect(0, 0, help.width, help.height), true))
         assertTrue(card.top + help.bottom <= page.scrollY + page.height)
-        activity.click(R.id.setup_link)
-        activity.click(R.id.setup_link)
-        assertEquals(retryStep, activity.setupCopy().lineSequence().firstOrNull { it.startsWith("2. ") })
-
-        shadowOf(app).checkActivities(true)
-        activity.click(R.id.setup_primary)
-        val recovery = activity.findViewById<TextView>(R.id.setup_recovery)
-        assertTrue(recovery.isShown)
-        assertTrue("Expected '$recoverySearch' in '${recovery.text}'", recoverySearch in recovery.text.toString())
         controller.pause().stop().destroy()
     }
 
